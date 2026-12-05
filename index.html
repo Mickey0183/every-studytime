@@ -83,6 +83,8 @@ main{max-width:1120px;margin:0 auto;padding:clamp(14px,2.4vw,28px) clamp(12px,3v
 
 /* ───────── 공용 ───────── */
 .card{background:var(--card);border:1px solid #edf0f7;border-radius:var(--r);box-shadow:var(--sh2);padding:clamp(16px,2.4vw,26px)}
+.card.prob,.card.concept,.card.finish{max-width:900px;margin-left:auto;margin-right:auto}
+.uhead{max-width:900px;margin-left:auto;margin-right:auto}
 .sectitle{display:flex;align-items:baseline;gap:9px;margin:26px 2px 12px;flex-wrap:wrap}
 .sectitle h2{font-size:18px;letter-spacing:-.4px}
 .sectitle span{color:var(--mut);font-size:13px;font-weight:700}
@@ -469,7 +471,7 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .padbox[hidden]{display:none}
 .padbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:#f7f9ff;border-bottom:1px solid #edf0f8;flex-wrap:wrap}
 .padbar .pt{font-size:11.5px;font-weight:900;color:#5b6ef5;letter-spacing:.03em;margin-right:2px}
-.padbtn{min-height:44px;padding:0 8px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:800;color:#5a6a86}
+.padbtn{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:0 8px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:800;color:#5a6a86}
 .padbtn.on{background:#1e293b;border-color:#1e293b;color:#fff}
 .padbtn.grow{margin-left:auto}
 .padbtn.size{font-size:12px;min-width:30px;padding:0 4px}
