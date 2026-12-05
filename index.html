@@ -701,6 +701,18 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
   background:#eef1ff;color:#3346c9}
 .ucard{position:relative}
 
+/* ══════════════ v3: AI 대화 — 마이크 안내·문장 칩 ══════════════ */
+.sttbar{display:flex;gap:9px;align-items:flex-start;margin:10px 12px 0;padding:10px 12px;border-radius:13px;
+  background:#fff8ec;border:1px solid #f1d9a8;color:#8a5b00;font-size:12.5px;line-height:1.55;font-weight:700}
+.sttbar[hidden]{display:none!important}
+.sttbar .stt-ic{font-size:16px;line-height:1.4}
+.sttbar .stt-tx{flex:1;min-width:0}
+.sttbar b{color:#7a4a00}
+.sttbar .stt-x{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:#fff;color:#8a5b00;font-size:12px;font-weight:900}
+.quickrow .qlb{flex:0 0 auto;align-self:center;font-size:10.5px;font-weight:900;letter-spacing:.04em;color:#8a94a8;padding-right:2px}
+.quickrow button b{color:var(--indigo);font-weight:900;margin-left:3px}
+.msg.me .saybtn{margin-top:6px;background:#fff;border:1px solid #e6eaf3;color:#5b6a85}
+
 /* ══════════════ v3: 뒤로가기 버튼 ══════════════ */
 .ubackbtns{display:flex;gap:6px;flex-wrap:wrap}
 .back.sub{background:#f4f6fb;color:#5b6a85}
@@ -901,9 +913,14 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
   <h3>🗣️ AI 대화 설정</h3>
   <p>기본은 API 키 없이 바로 대화할 수 있어요. 원하면 내 OpenAI 키를 이 기기에만 저장해 자유 대화를 켤 수 있어요.</p>
   <div class="field">
-    <label>목소리 속도 <b id="rateVal">1.0</b></label>
-    <input type="range" id="rateRange" min="0.6" max="1.2" step="0.05" value="0.95" style="padding:0">
+    <label>목소리 톤 <b id="pitchVal">1.28</b> <span style="font-weight:700;color:#94a3b8;font-size:11.5px">(지용이=Leo 1.28 · 성인 1.0)</span></label>
+    <input type="range" id="pitchRange" min="0.7" max="1.6" step="0.02" value="1.28" style="padding:0">
   </div>
+  <div class="field">
+    <label>목소리 속도 <b id="rateVal">0.96</b></label>
+    <input type="range" id="rateRange" min="0.6" max="1.2" step="0.02" value="0.96" style="padding:0">
+  </div>
+  <div class="row" style="margin-top:-4px"><button type="button" class="btn ghost" id="testVoice">🔊 목소리 테스트 (Leo)</button></div>
   <div class="field">
     <label>OpenAI API 키 (선택)</label>
     <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off">
@@ -1738,9 +1755,9 @@ function buildExport(){
 
 /* ═══════════════ 2. AI 영어 대화 ═══════════════ */
 const TKEY='jiyong.talk.v1';
-function loadTalkS(){try{const d=JSON.parse(localStorage.getItem(TKEY)||'{}');return Object.assign({modeId:'kids',sid:null,rate:0.95,ai:false,key:'',tts:true},d);}catch(e){return{modeId:'kids',sid:null,rate:0.95,ai:false,key:'',tts:true};}}
+function loadTalkS(){try{const d=JSON.parse(localStorage.getItem(TKEY)||'{}');return Object.assign({modeId:'kids',sid:null,rate:0.96,ai:false,key:'',tts:true,pitch:null},d);}catch(e){return{modeId:'kids',sid:null,rate:0.96,ai:false,key:'',tts:true,pitch:null};}}
 let TS=loadTalkS();
-function saveT(){try{localStorage.setItem(TKEY,JSON.stringify({modeId:TS.modeId,rate:TS.rate,ai:TS.ai,key:TS.key,tts:TS.tts}));}catch(e){}}
+function saveT(){try{localStorage.setItem(TKEY,JSON.stringify({modeId:TS.modeId,rate:TS.rate,ai:TS.ai,key:TS.key,tts:TS.tts,pitch:TS.pitch}));}catch(e){}}
 let chat=[], turn=0, listening=false, rec=null, busyAI=false;
 const scById=id=>TALK.find(s=>s.id===id);
 function renderTalkSub(){
@@ -1749,6 +1766,8 @@ function renderTalkSub(){
       <button class="${TS.modeId==='adult'?'on':''}" data-act="talkmode" data-m="adult">🧑‍💼 성인·OPIc</button>
     </div>
     ${TS.sid?`<button class="chip" data-act="talkhome">← 시나리오 목록</button>`:''}
+    <button class="chip" data-act="voicetest">🔊 목소리 테스트</button>
+    <button class="chip" data-act="voiceset">🎚️ 톤·속도</button>
     <div class="grow"></div>
     <button class="chip" data-act="talknew">＋ 새 대화</button>`;
 }
@@ -1767,8 +1786,8 @@ function talkHome(){
       <div style="flex:1;min-width:0"><h3>${s.title}</h3><div class="ko">${s.ko}</div><div class="lv">${s.level}</div></div>
       <div class="go">›</div></button>`).join('');
   return `<section class="talkhero"><div class="t1">AI ENGLISH TUTOR</div>
-      <h2>${TS.modeId==='kids'?'지용이와 영어로 수다 떨기 🗣️':'실전 영어 회화 · OPIc 스피킹 🎧'}</h2>
-      <p>${TS.modeId==='kids'?'마이크에 대고 말하거나 글로 써 보세요. AI가 대답하고, 더 좋은 표현을 알려 줘요.':'직장·여행·롤플레이·돌발까지. 말한 뒤 교정 팁과 꼬리질문으로 실전 감각을 키워요.'}</p>
+      <h2>${TS.modeId==='kids'?'10살 영어 친구 Leo와 수다 떨기 🗣️':'실전 영어 회화 · OPIc 스피킹 🎧'}</h2>
+      <p>${TS.modeId==='kids'?'👦 Leo(10살)가 또래 친구 말투로 대답해요. 마이크에 대고 말하거나, 마이크가 안 되면 아래 문장 칩을 눌러도 돼요.':'직장·여행·롤플레이·돌발까지. 말한 뒤 교정 팁과 꼬리질문으로 실전 감각을 키워요.'}</p>
     </section>
     <div class="sectitle"><h2>시나리오를 골라요</h2><span>${list.length}개 · 약 5분</span></div>
     <div class="scgrid">${cards}</div>
@@ -1777,13 +1796,14 @@ function talkHome(){
 function talkChat(sc){
   return `<div class="talkwrap">
     <div class="chat card" style="padding:0;overflow:hidden">
-      <div class="chathead"><div class="ce" style="background:${sc.color}1a">${sc.emoji}</div>
-        <div><b>${sc.title} · ${sc.ko}</b><small>${sc.goal}</small></div>
-        <div class="live"><i></i>AI</div></div>
+      <div class="chathead"><div class="ce" style="background:${sc.color}1a">${TS.modeId==='kids'?'👦':'🧑‍💼'}</div>
+        <div><b>${TS.modeId==='kids'?'Leo · 10살 영어 친구':'Coach · OPIc 코치'}</b><small>${sc.title} · ${sc.ko}</small></div>
+        <div class="live"><i></i>${TS.modeId==='kids'?'Leo':'AI'}</div></div>
+      <div class="sttbar" id="sttbar" hidden><span class="stt-ic">🎙️</span><div class="stt-tx"></div><button type="button" class="stt-x" data-act="sttclose" aria-label="안내 닫기">✕</button></div>
       <div class="msgs" id="msgs"></div>
       <div class="quickrow" id="quickrow"></div>
       <form class="chatinput" id="chatForm">
-        <button type="button" class="micbtn" id="micBtn" aria-label="마이크로 말하기">🎤</button>
+        <button type="button" class="micbtn" id="micBtn" data-act="mic" aria-label="마이크로 말하기">🎤</button>
         <textarea id="chatText" rows="1" placeholder="영어로 말해 보세요" autocomplete="off"></textarea>
         <button type="submit" class="sendbtn" aria-label="보내기">➤</button>
       </form>
@@ -1798,32 +1818,61 @@ function paintMsgs(){
   const box=$('#msgs'); if(!box) return;
   box.innerHTML=chat.map((m,i)=>{
     if(m.who==='ai'){
-      return `<div class="msg ai"><div class="av">🤖</div><div class="bub">${esc(m.text)}
+      return `<div class="msg ai"><div class="av">${TS.modeId==='kids'?'👦':'🤖'}</div><div class="bub">${esc(m.text)}
         ${m.tip?`<div class="tipcard"><b>BETTER EXPRESSION</b>${m.tip.better?`<div class="fx">${esc(m.tip.better)}</div>`:''}<div class="wy">${esc(m.tip.why)}</div></div>`:''}
         ${m.hint?`<div class="hintcard">💡 힌트: ${esc(m.hint)}</div>`:''}
         ${m.say?`<button class="saybtn" data-act="say" data-i="${i}">🔈 다시 듣기</button>`:''}
       </div></div>`;
     }
-    return `<div class="msg me"><div class="av">🧒</div><div class="bub">${esc(m.text)}</div></div>`;
+    return `<div class="msg me"><div class="av">🧒</div><div class="bub">${esc(m.text)}
+      <button class="saybtn" data-act="sayme" data-i="${i}">🔊 내 문장</button></div></div>`;
   }).join('');
   box.scrollTop=box.scrollHeight;
   const q=$('#quickrow');
-  if(q){const sc=scById(TS.sid); q.innerHTML=(sc?sc.hints:[]).map(h=>`<button type="button" data-act="quick" data-t="${esc(h)}">${esc(h)}</button>`).join('');}
+  if(q){
+    const sc=scById(TS.sid);
+    const base=(sc?sc.hints:[]).slice(0,3);
+    const extra=TS.modeId==='kids'?['I like it!','Can you say that again?']:['Let me think for a second.','Could you explain that?'];
+    const chips=base.concat(extra);
+    q.innerHTML='<span class="qlb">한 번 눌러 말해 보기</span>'+chips.map(h=>`<button type="button" data-act="chipsay" data-t="${esc(h)}">${esc(h)} <b>➤</b></button>`).join('');
+  }
 }
 function pushAI(text,hint,tip,say,tipOnly){
   chat.push({who:'ai',text,hint,tip,say:say===false?null:(text||'')});
   if(!tipOnly) turn++;
   if(TS.tts&&text&&!tipOnly) speak(text);
 }
+function pickEnVoice(){
+  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
+  const want=/Samantha|Google US English|Microsoft (Aria|Jenny|Zira|Michelle)|Karen|Moira|Tessa/i;
+  return vs.find(x=>/en-US/i.test(x.lang)&&want.test(x.name)) || vs.find(x=>/en-US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)) || null;
+}
+function voiceTone(){
+  const kid=(TS.modeId==='kids');
+  return {pitch:(TS.pitch!=null?+TS.pitch:(kid?1.28:1.0)), rate:(TS.rate||(kid?0.96:0.95))};
+}
 function speak(text){
   if(!('speechSynthesis' in window)||!text) return;
   try{speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text.replace(/\n/g,' '));
-    u.lang='en-US'; u.rate=TS.rate||0.95; u.pitch=1.03;
-    const vs=speechSynthesis.getVoices()||[];
-    const v=vs.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google US|Microsoft Aria|Jenny|Zira/i.test(x.name))||vs.find(x=>/^en/i.test(x.lang));
-    if(v)u.voice=v; speechSynthesis.speak(u);
+    const t=voiceTone();
+    u.lang='en-US'; u.rate=t.rate; u.pitch=t.pitch;
+    const v=pickEnVoice(); if(v)u.voice=v;
+    speechSynthesis.speak(u);
   }catch(e){}
+}
+function openVoiceSet(){
+  const m=$('#setModal'); if(!m) return;
+  if($('#rateRange')){$('#rateRange').value=TS.rate; $('#rateVal').textContent=(+TS.rate).toFixed(2);}
+  const pr=voiceTone().pitch;
+  if($('#pitchRange')){$('#pitchRange').value=pr; $('#pitchVal').textContent=pr.toFixed(2);}
+  m.classList.add('show');
+}
+function voiceTest(){
+  const line=TS.modeId==='kids'?"Hi Jiyong! I'm Leo. Let's talk in English!":'Hello, this is your OPIc speaking coach. Let us begin.';
+  const t=voiceTone();
+  speak(line);
+  toast((TS.modeId==='kids'?'👦 Leo 목소리':'코치 목소리')+' · 톤 '+t.pitch.toFixed(2)+' / 속도 '+t.rate.toFixed(2));
 }
 function findCorrection(text){
   const low=text.toLowerCase();
@@ -1882,7 +1931,7 @@ function localReply(text,sc){
   return {text:say+'\n'+follow, tip:corr, hint};
 }
 async function aiReply(text,sc){
-  const sys='You are a friendly English conversation tutor for a Korean learner. Persona: '+(sc.id.startsWith('kid-')?'an 11-year-old Korean boy named Jiyong':'a Korean IT professional in his 40s preparing for OPIc AL')+'. Topic: '+sc.title+'. Reply in simple natural English, 2-3 sentences, then ask ONE follow-up question. End with a new line starting with "TIP:" and give one short tip in Korean about a better expression or grammar. Never use Korean except in the TIP line.';
+  const sys='You are a friendly English conversation tutor for a Korean learner. Persona: '+(sc.id.startsWith('kid-')?'Leo, a cheerful 10-year-old American boy who is Jiyong\'s English-speaking buddy (talk like a friendly kid: short sentences, simple words, playful encouragement)':'a Korean IT professional in his 40s preparing for OPIc AL')+'. Topic: '+sc.title+'. Reply in simple natural English, 2-3 sentences, then ask ONE follow-up question. End with a new line starting with "TIP:" and give one short tip in Korean about a better expression or grammar. Never use Korean except in the TIP line.';
   const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TS.key},
     body:JSON.stringify({model:'gpt-4o-mini',messages:[{role:'system',content:sys},{role:'user',content:text}],temperature:0.8,max_tokens:180})});
   if(!r.ok) throw new Error('api '+r.status);
@@ -1905,23 +1954,52 @@ async function sendChat(text){
   pushAI(reply.text,reply.hint,reply.tip,true);
   busyAI=false; paintMsgs();
 }
+const STT_MSG={
+  unsupported:'지금 브라우저는 <b>음성 인식</b>을 지원하지 않아요. <b>Chrome 브라우저</b>에서 마이크 권한을 허용해 주세요. (현재 브라우저에서는 아래 <b>문장 칩</b> 또는 입력으로 대화할 수 있어요)',
+  insecure:'마이크는 <b>https 주소</b>에서만 쓸 수 있어요. <b>Chrome 브라우저</b>에서 마이크 권한을 허용해 주세요. (아래 <b>문장 칩</b> 또는 입력으로도 대화할 수 있어요)',
+  denied:'마이크 권한이 꺼져 있어요. 주소창의 자물쇠 → <b>마이크 허용</b>으로 바꾸고 다시 눌러 주세요. (아래 <b>문장 칩</b> 또는 입력으로도 대화할 수 있어요)',
+  nocapture:'마이크를 찾지 못했어요. 이어폰 마이크나 폰 마이크를 확인해 주세요. (아래 <b>문장 칩</b> 또는 입력으로도 대화할 수 있어요)',
+  network:'음성 인식 서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요. (아래 <b>문장 칩</b>으로도 대화할 수 있어요)',
+  failed:'마이크를 시작하지 못했어요. <b>Chrome 브라우저</b>에서 다시 시도해 주세요. (아래 <b>문장 칩</b> 또는 입력으로도 대화할 수 있어요)'
+};
+function showSttBar(kind){
+  const el=$('#sttbar'); if(!el) return;
+  el.innerHTML='<span class="stt-ic">🎙️</span><div class="stt-tx">'+(STT_MSG[kind]||STT_MSG.failed)+'</div><button type="button" class="stt-x" data-act="sttclose" aria-label="안내 닫기">✕</button>';
+  el.hidden=false;
+}
+function hideSttBar(){const el=$('#sttbar'); if(el){el.hidden=true;}}
+function micReset(){
+  listening=false;
+  const btn=$('#micBtn');
+  if(btn){btn.classList.remove('rec');btn.removeAttribute('disabled');btn.textContent='🎤';btn.setAttribute('aria-label','마이크로 말하기');}
+}
 function startMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){ toast('이 브라우저는 음성 인식을 지원하지 않아요. 텍스트로 입력해 주세요.'); return; }
-  if(listening){ try{rec.stop();}catch(e){} return; }
+  if(!SR){ showSttBar('unsupported'); toast('이 브라우저는 음성 인식을 지원하지 않아요 — 아래 문장 칩으로 대화해요'); return; }
+  if(!window.isSecureContext){ showSttBar('insecure'); toast('https 주소에서만 마이크를 쓸 수 있어요'); return; }
+  if(listening){ try{rec&&rec.stop();}catch(e){} micReset(); return; }
   try{
     rec=new SR(); rec.lang='en-US'; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
     const btn=$('#micBtn');
-    rec.onstart=()=>{listening=true;btn.classList.add('rec');toast('듣고 있어요… 영어로 말해 보세요');};
+    rec.onstart=()=>{listening=true; hideSttBar(); if(btn){btn.classList.add('rec');btn.textContent='🔴';} toast('듣고 있어요… 영어로 말해 보세요');};
     rec.onresult=e=>{
       let txt=''; for(let i=0;i<e.results.length;i++) txt+=e.results[i][0].transcript;
-      const box=$('#chatText'); box.value=txt;
-      if(e.results[e.results.length-1].isFinal){ setTimeout(()=>{ if(box.value.trim()) sendChat(box.value); },350); }
+      const box=$('#chatText'); if(box) box.value=txt;
+      if(e.results[e.results.length-1].isFinal){ setTimeout(()=>{ const b=$('#chatText'); if(b&&b.value.trim()) sendChat(b.value); },350); }
     };
-    rec.onerror=e=>{ listing=false; btn.classList.remove('rec'); toast(e.error==='not-allowed'?'마이크 권한을 허용해 주세요.':'음성 인식이 잠시 멈췄어요. 다시 눌러 주세요.'); };
-    rec.onend=()=>{listening=false;btn.classList.remove('rec');};
+    rec.onnomatch=()=>{ toast('잘 못 들었어요. 한 번 더 말해 볼까요?'); };
+    rec.onerror=ev=>{
+      const er=(ev&&ev.error)||'unknown';
+      if(er==='not-allowed'||er==='service-not-allowed'){ showSttBar('denied'); toast('마이크 권한을 허용해 주세요'); }
+      else if(er==='audio-capture'){ showSttBar('nocapture'); toast('마이크를 찾지 못했어요'); }
+      else if(er==='network'){ showSttBar('network'); toast('음성 인식 연결이 끊겼어요'); }
+      else if(er==='no-speech'){ toast('소리가 잘 안 들렸어요. 다시 눌러 말해 보세요'); }
+      else { showSttBar('failed'); toast('음성 인식이 잠시 멈췄어요 — 다시 눌러 주세요'); }
+      micReset();
+    };
+    rec.onend=()=>{ micReset(); };
     rec.start();
-  }catch(e){ toast('마이크를 시작할 수 없어요.'); }
+  }catch(e){ showSttBar('failed'); micReset(); }
 }
 
 /* ═══════════════ 3. OPIc AL ═══════════════ */
@@ -2097,6 +2175,12 @@ document.addEventListener('click',e=>{
   else if(act==='talkhome'){TS.sid=null;chat=[];turn=0;saveT();renderAll();}
   else if(act==='talknew'){chat=[];turn=0;renderAll();}
   else if(act==='quick'){const box=$('#chatText');if(box){box.value=t.dataset.t;box.focus();}}
+  else if(act==='mic'){startMic();}
+  else if(act==='sttclose'){hideSttBar();}
+  else if(act==='chipsay'){const s=t.dataset.t; if(s){ const box=$('#chatText'); if(box) box.value=''; speechSynthesis&&speechSynthesis.cancel(); sendChat(s); } }
+  else if(act==='sayme'){const m=chat[+t.dataset.i]; if(m) speakEn(m.text,Math.max(0.8,(TS.rate||0.95)-0.05));}
+  else if(act==='voicetest'){voiceTest();}
+  else if(act==='voiceset'){openVoiceSet();}
   else if(act==='say'){const m=chat[+t.dataset.i];if(m)speak(m.text);}
   /* OPIc */
   else if(act==='ohome'){stopTimer();OS.set=null;OS.qi=0;saveO();renderAll();window.scrollTo({top:0});}
@@ -2205,15 +2289,21 @@ $('#mYes').addEventListener('click',()=>{S.done={};S.wrong={};S.combo=0;S.fail={
 $('#ttsBtn').addEventListener('click',()=>{TS.tts=!TS.tts;saveT();$('#ttsBtn').textContent=TS.tts?'🔈':'🔇';toast(TS.tts?'AI 음성을 켰어요':'AI 음성을 껐어요');});
 $('#talkSetBtn').addEventListener('click',()=>{
   $('#rateRange').value=TS.rate; $('#rateVal').textContent=(+TS.rate).toFixed(2);
+  const pr=voiceTone().pitch;
+  if($('#pitchRange')){$('#pitchRange').value=pr; $('#pitchVal').textContent=pr.toFixed(2);}
   $('#apiKey').value=TS.key||''; $('#engLocal').classList.toggle('on',!TS.ai); $('#engAI').classList.toggle('on',!!TS.ai);
   $('#setModal').classList.add('show');
 });
 $('#rateRange').addEventListener('input',e=>$('#rateVal').textContent=(+e.target.value).toFixed(2));
+if($('#pitchRange')) $('#pitchRange').addEventListener('input',e=>$('#pitchVal').textContent=(+e.target.value).toFixed(2));
+if($('#testVoice')) $('#testVoice').addEventListener('click',()=>voiceTest());
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=()=>{}; }
 $('#engLocal').addEventListener('click',()=>{$('#engAI').classList.remove('on');$('#engLocal').classList.add('on');});
 $('#engAI').addEventListener('click',()=>{$('#engLocal').classList.remove('on');$('#engAI').classList.add('on');});
 $('#setClose').addEventListener('click',()=>$('#setModal').classList.remove('show'));
 $('#setSave').addEventListener('click',()=>{
   TS.rate=+$('#rateRange').value||0.95; TS.key=$('#apiKey').value.trim(); TS.ai=$('#engAI').classList.contains('on');
+  if($('#pitchRange')) TS.pitch=+$('#pitchRange').value||null;
   saveT(); $('#setModal').classList.remove('show');
   toast(TS.ai&&!TS.key?'키가 없어 내장 튜터로 대화해요':(TS.ai?'OpenAI 대화를 켰어요':'내장 튜터로 대화해요'));
 });
