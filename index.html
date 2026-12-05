@@ -995,7 +995,8 @@ function syncRewards(){
       if(n&&ps.every(p=>S.done[p.id])&&!S.rew.units[u.id]){S.rew.units[u.id]=true;gained++;}
     }
   }
-  if(gained){saveS();TR.tickets+=gained;todayLog().tickets+=gained;
+  if(gained){
+    TR.tickets+=gained; todayLog().tickets+=gained; saveS();
     let made=0;while(TR.tickets>=20){TR.tickets-=20;made++;TR.passes.push({id:'pass'+Date.now()+Math.random().toString(36).slice(2,6),place:'',status:'unused',createdAt:new Date().toISOString()});}
     saveTR();
     if(made)toast('🎉 서울 여행권이 생겼어요! 여행 일기 탭에서 확인해요');
