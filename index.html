@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3f6fc">
+<title>지용이 선행 학습 · 5·6학년 수학·영어</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f3f6fc; --card:#fff; --ink:#1e2a46; --mut:#6d7c9b; --line:#e3e9f6;
+  --acc:#5b6ef5; --acc2:#8f7bff; --soft:#eef1ff; --soft2:#f7f8ff;
+  --ok:#12a594; --oksoft:#e4f8f3; --no:#e2565a; --nosoft:#ffecec;
+  --warn:#c47f00; --warnsoft:#fff6e2;
+  --r:26px; --sh:0 10px 28px rgba(30,42,70,.09); --sh2:0 2px 8px rgba(30,42,70,.05);
+}
+body[data-subj="eng"]{--acc:#0f9d8b;--acc2:#43c9a8;--soft:#e6f7f4;--soft2:#f4fdfa}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden;
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3,p{margin:0}
+
+/* ── 상단 바 ── */
+.appbar{display:flex;align-items:center;gap:16px;padding:10px 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:230px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:grid;place-items:center;font-size:24px;box-shadow:0 6px 16px rgba(91,110,245,.28)}
+.brand b{display:block;font-size:19px;letter-spacing:-.3px}
+.brand small{color:var(--mut);font-size:12.5px}
+.seg{display:flex;background:var(--bg);border-radius:16px;padding:5px;gap:4px}
+.segbtn{padding:12px 20px;border-radius:12px;font-weight:800;font-size:16px;color:var(--mut);transition:.18s}
+.segbtn.on{background:#fff;color:var(--acc);box-shadow:var(--sh2)}
+.hud{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{display:flex;align-items:center;gap:7px;background:var(--soft2);border:1px solid var(--line);
+  padding:9px 16px;border-radius:999px;font-weight:800}
+.pill .n{font-size:20px;color:var(--acc)}
+.pill.combo{background:#fff4e8;border-color:#ffe0bd;color:#c96a00}
+.iconbtn{width:44px;height:44px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:19px}
+
+/* ── 탭 ── */
+.tabbar{display:flex;align-items:center;gap:8px;padding:10px 24px 0;background:var(--bg)}
+.tab{padding:12px 20px;border-radius:14px 14px 0 0;font-weight:800;color:var(--mut);font-size:16px;position:relative}
+.tab.on{background:var(--card);color:var(--ink);box-shadow:0 -3px 12px rgba(30,42,70,.05)}
+.tab .cnt{background:var(--no);color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:4px}
+.gprog{margin-left:auto;width:180px;height:8px;background:#e4e9f5;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.gprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:.4s}
+
+main{flex:1;overflow-y:auto;padding:22px 26px 60px;-webkit-overflow-scrolling:touch}
+.wrap{max-width:1040px;margin:0 auto}
+
+
+/* 분수 표기 */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .1em;
+  font-size:.9em;line-height:1.08;font-weight:900;letter-spacing:0}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .22em}
+.frac>span:last-child{padding:0 .22em}
+.mix{white-space:nowrap}
+.mix>.wh{margin-right:.12em}
+
+/* ── 홈 ── */
+.hero{background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:var(--r);padding:28px 32px;color:#fff;
+  display:flex;gap:24px;align-items:center;flex-wrap:wrap;box-shadow:0 16px 36px rgba(91,110,245,.25)}
+.hero h1{font-size:27px;letter-spacing:-.5px}
+.hero p{opacity:.92;font-size:16px;margin-top:6px}
+.hero .hstats{margin-left:auto;display:flex;gap:12px}
+.hstat{background:rgba(255,255,255,.18);border-radius:18px;padding:12px 20px;text-align:center;min-width:92px}
+.hstat b{display:block;font-size:26px}
+.hstat span{font-size:12.5px;opacity:.9}
+.sectitle{display:flex;align-items:baseline;gap:10px;margin:26px 4px 14px}
+.sectitle h2{font-size:20px}
+.sectitle span{color:var(--mut);font-size:14px}
+.ugrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.ucard{display:flex;gap:16px;background:var(--card);border-radius:22px;padding:18px 20px;text-align:left;
+  box-shadow:var(--sh2);border:1px solid #eef1f9;transition:.16s;width:100%}
+.ucard:active{transform:scale(.985)}
+.ucard .ue{width:56px;height:56px;flex:0 0 56px;border-radius:18px;background:var(--soft);display:grid;place-items:center;font-size:28px}
+.ucard .uc{font-size:12px;font-weight:800;color:var(--acc);letter-spacing:.06em}
+.ucard h3{font-size:17.5px;letter-spacing:-.3px;margin:2px 0 2px;line-height:1.35}
+.ucard .ut{font-size:13.5px;color:var(--mut)}
+.ubar{height:7px;background:#eef1f9;border-radius:99px;overflow:hidden;margin-top:9px}
+.ubar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+.umeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:5px;font-weight:700}
+.umeta .st{color:#e8a100}
+
+/* ── 단원 ── */
+.uhead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.back{padding:10px 16px;border-radius:14px;background:#fff;box-shadow:var(--sh2);font-weight:800;font-size:15px}
+.uhead .code{background:var(--soft);color:var(--acc);font-weight:900;padding:7px 12px;border-radius:10px;font-size:13px}
+.uhead h2{font-size:22px;letter-spacing:-.4px}
+.dots{margin-left:auto;display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#d8e0f0;border:0;padding:0}
+.dot.on{background:var(--acc);transform:scale(1.35)}
+.dot.done{background:var(--ok)}
+
+.card{background:var(--card);border-radius:var(--r);padding:22px 26px;box-shadow:var(--sh);border:1px solid #eef1f9;margin-bottom:16px}
+.card.enter{animation:pop .28s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+
+.chead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.chead .ic{width:44px;height:44px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.chead .ct{font-size:12.5px;font-weight:800;color:var(--acc);letter-spacing:.08em}
+.chead h3{font-size:20px;letter-spacing:-.3px}
+.lead{font-size:18px;line-height:1.75;margin:6px 0 8px}
+.concept .sv{max-width:100%;height:auto;display:block;margin:12px auto}
+.svrow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.svrow .sv{margin:0;max-width:250px}
+.svvs{font-weight:900;color:var(--mut)}
+.rulebox{display:flex;gap:10px;background:var(--soft2);border-radius:14px;padding:12px 16px;margin:9px 0;font-size:16.5px;line-height:1.6}
+.rulebox .ri{flex:0 0 auto;font-weight:900;color:var(--acc)}
+.exbox{background:#fbfcff;border:1.5px dashed #d7e0f3;border-radius:14px;padding:13px 16px;margin:12px 0;font-size:16.5px;line-height:1.7}
+.exbox.warn{background:var(--warnsoft);border-color:#f3d79a;color:#8a5b00}
+.exbox b{color:var(--acc)}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.colbox{background:var(--soft2);border-radius:14px;padding:13px 16px;font-size:16px;line-height:1.75}
+.small{font-size:13px;color:var(--mut)}
+.cap{text-align:center;color:var(--mut);font-size:13.5px;font-weight:700;letter-spacing:.04em;margin-top:6px}
+.formulagrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.formulagrid>div{background:var(--soft2);border-radius:14px;padding:12px 16px;font-size:15.5px;line-height:1.7}
+.formulagrid b{color:var(--acc)}
+.placeval{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;text-align:center;font-size:26px;font-weight:800;letter-spacing:.06em;margin:10px 0}
+.placeval .dot{width:auto;height:auto;background:none;transform:none;color:var(--acc)}
+.placeval .zero{color:#c4cbdb;text-decoration:line-through}
+.placeval .small{display:block;font-size:13px;letter-spacing:0;font-weight:600;margin-top:4px}
+
+.formula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:2px dashed var(--line);
+  padding:12px 14px;border-radius:16px;margin:10px 0;font-size:17px}
+.formula .fc{background:var(--soft);color:var(--acc);font-weight:900;padding:7px 14px;border-radius:12px}
+.formula .op{color:#a4b0c8;font-weight:900}
+.formula.past .fc{background:#fff1ec;color:#c4551f}
+.formula.future .fc{background:#eaf6ff;color:#1f76c9}
+.gtable{width:100%;border-collapse:collapse;margin:12px 0;font-size:15.5px;background:#fff;border-radius:14px;overflow:hidden}
+.gtable th{background:var(--soft);color:var(--acc);text-align:left;padding:10px 12px;font-size:13.5px;letter-spacing:.03em}
+.gtable td{padding:10px 12px;border-top:1px solid #eef1f9;line-height:1.55;vertical-align:top}
+.gtable td b{color:var(--acc)}
+
+/* ── 플래시카드 ── */
+.flashgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 4px}
+.flash{perspective:900px;height:88px;background:none}
+.flash .inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flash.flip .inner{transform:rotateY(180deg)}
+.flash .face{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;justify-content:center;
+  padding:10px 16px;backface-visibility:hidden;border:1.5px solid var(--line)}
+.flash .front{background:#fff}
+.flash .front b{font-size:19px}
+.flash .front span{font-size:12.5px;color:var(--mut)}
+.flash .back{background:var(--soft);transform:rotateY(180deg);border-color:transparent}
+.flash .back b{font-size:17px;color:var(--acc)}
+.flash .back span{font-size:12.5px;color:#4a5878;line-height:1.4}
+
+/* ── 문제 ── */
+.phead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.tagchip{background:var(--soft);color:var(--acc);font-weight:800;padding:6px 12px;border-radius:99px;font-size:13px}
+.tagchip.chal{background:#fff1e6;color:#c26a00}
+.tagchip.read{background:#eaf3ff;color:#2563b8}
+.tagchip.write{background:#f2ecff;color:#6b45c8}
+.pnum{margin-left:auto;color:var(--mut);font-weight:800;font-size:14px}
+.donechip{background:var(--oksoft);color:var(--ok);font-weight:800;font-size:13px;padding:5px 10px;border-radius:99px}
+.prompt{font-size:20.5px;line-height:1.65;margin-bottom:6px}
+.passage{background:#fbfcff;border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:16px;
+  padding:14px 20px;margin:4px 0 18px;font-size:18.5px;line-height:1.85;color:#26324c}
+.passage p{margin:6px 0}
+.ptitle{font-weight:900;font-size:19px;color:var(--acc);margin-bottom:4px}
+
+.part{position:relative;margin:11px 0;padding:2px 0}
+.part .q{font-size:19px;line-height:1.65;display:block;margin-bottom:8px}
+.part .mark{position:absolute;right:0;top:0;font-size:24px;font-weight:900;display:none}
+.part.ok .mark{display:block;color:var(--ok)}
+.part.no .mark{display:block;color:var(--no)}
+.part.ok .q{color:#0d7c6f}
+.part.no .q{color:#b23a3d}
+.inp{width:100%;height:58px;font-size:22px;font-weight:700;padding:0 18px;border-radius:16px;
+  border:2px solid var(--line);background:#fbfcff;color:var(--ink);outline:none;font-family:inherit}
+.inp:focus{border-color:var(--acc);background:#fff;box-shadow:0 0 0 4px var(--soft)}
+.part.ok .inp{border-color:var(--ok);background:var(--oksoft)}
+.part.no .inp{border-color:var(--no);background:var(--nosoft)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.opts.one{grid-template-columns:1fr}
+.opt{min-height:56px;border-radius:15px;border:2px solid var(--line);background:#fbfcff;font-size:18.5px;font-weight:700;
+  padding:10px 16px;text-align:left;line-height:1.4;transition:.14s}
+.opt:active{transform:scale(.99)}
+.opt.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.part.ok .opt.sel{border-color:var(--ok);background:var(--oksoft);color:#0b7c6f}
+.part.no .opt.sel{border-color:var(--no);background:var(--nosoft);color:#b23a3d}
+.line{min-height:70px;border:2px dashed #d5deef;border-radius:16px;background:#fbfcff;padding:10px 12px;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.line:empty::before{content:"단어를 눌러 순서대로 놓아 보세요";color:#a8b3c9;font-size:14.5px;font-weight:700}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.tok{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 15px;font-size:18px;font-weight:700;
+  box-shadow:var(--sh2);transition:.14s}
+.tok:active{transform:scale(.96)}
+.line .tok{background:var(--soft);border-color:transparent;color:var(--acc);box-shadow:none}
+.part.ok .line .tok{background:var(--oksoft);color:#0b7c6f}
+.part.no .line .tok{background:var(--nosoft);color:#b23a3d}
+.phint{display:none;margin-top:9px;background:var(--warnsoft);color:#875200;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.55}
+.phint.show{display:block}
+
+.pactions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{height:54px;padding:0 24px;border-radius:16px;font-weight:900;font-size:17px;display:inline-flex;align-items:center;gap:8px;transition:.14s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 8px 20px rgba(91,110,245,.28)}
+.btn.ghost{background:#fff;border:2px solid var(--line);color:var(--mut)}
+.btn.big{height:64px;font-size:18.5px;width:100%;justify-content:center}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.nextwrap{display:none;margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
+.nextwrap.show{display:block;animation:pop .3s ease}
+.okbanner{display:flex;align-items:center;gap:10px;background:var(--oksoft);color:#0b7c6f;border-radius:14px;
+  padding:13px 16px;font-weight:900;font-size:17px;margin-bottom:12px}
+.okbanner.bad{background:var(--nosoft);color:#b23a3d}
+
+/* 결과 */
+.finish{text-align:center;padding:34px 26px}
+.finish .big{font-size:64px;line-height:1}
+.finish h2{font-size:28px;margin:10px 0 6px;letter-spacing:-.5px}
+.finish p{color:var(--mut);font-size:17px}
+.fstats{display:flex;gap:12px;justify-content:center;margin:20px 0 8px;flex-wrap:wrap}
+.fstat{background:var(--soft2);border-radius:18px;padding:14px 24px;min-width:120px}
+.fstat b{display:block;font-size:26px;color:var(--acc)}
+.fstat span{font-size:13px;color:var(--mut);font-weight:700}
+
+/* 오답 */
+.empty{text-align:center;padding:60px 20px;color:var(--mut)}
+.empty .e{font-size:58px}
+.empty h3{font-size:22px;color:var(--ink);margin:8px 0 6px}
+.wlist{display:grid;grid-template-columns:1fr;gap:12px}
+.wcard{display:flex;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:16px 20px;box-shadow:var(--sh2);
+  border:1px solid #eef1f9;text-align:left;width:100%}
+.wcard .we{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:var(--nosoft);display:grid;place-items:center;font-size:23px}
+.wcard .wt{font-size:12.5px;font-weight:800;color:var(--no)}
+.wcard h4{font-size:16.5px;margin:2px 0 6px;line-height:1.4;font-weight:800}
+.wcard .wq{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wcard .go{margin-left:auto;background:var(--soft);color:var(--acc);font-weight:900;padding:12px 18px;border-radius:14px;font-size:15px}
+
+/* 별 터짐 */
+.burst{position:fixed;left:50%;top:38%;pointer-events:none;z-index:99}
+.burst span{position:absolute;font-size:34px;color:#f5b301;text-shadow:0 2px 8px rgba(245,179,1,.45);animation:fly .95s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.35) rotate(var(--r))}}
+.shake{animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(20,30,55,.45);display:none;place-items:center;z-index:200;padding:20px}
+.modal.show{display:grid}
+.mbox{background:#fff;border-radius:24px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.mbox h3{font-size:20px;margin-bottom:8px}
+.mbox p{color:var(--mut);font-size:15px;margin-bottom:18px}
+.mbox .row{display:flex;gap:10px}
+.mbox .row .btn{flex:1;justify-content:center;height:54px;font-size:16px}
+
+@media (max-width:820px){
+  .ugrid{grid-template-columns:1fr}
+  .twocol,.formulagrid,.flashgrid{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr}
+  .appbar{gap:10px;padding:10px 14px}
+  .brand{min-width:0}
+  .brand small{display:none}
+  main{padding:14px 14px 50px}
+  .hero{padding:20px}
+  .hero h1{font-size:22px}
+  .hero .hstats{width:100%;margin-left:0}
+  .prompt{font-size:19px}
+  .card{padding:20px 18px;border-radius:22px}
+  .gprog{display:none}
+}
+</style></head><body data-subj="math">
+<header class="appbar">
+  <div class="brand"><span class="logo">📚</span><div><b>지용이 선행 학습</b><small>5·6학년 수학 · 영어</small></div></div>
+  <div class="seg">
+    <button class="segbtn on" data-act="subj" data-subj="math">🧮 수학</button>
+    <button class="segbtn" data-act="subj" data-subj="eng">🔤 영어</button>
+  </div>
+  <div class="hud">
+    <div class="pill"><span style="color:#f5b301;font-size:18px">★</span><b class="n" id="starN">0</b><span id="starT">/0</span></div>
+    <div class="pill combo" id="comboPill">🔥 <b id="comboN">0</b></div>
+    <button class="iconbtn" id="soundBtn" title="소리">🔊</button>
+    <button class="iconbtn" id="resetBtn" title="기록 지우기">↺</button>
+  </div>
+</header>
+<nav class="tabbar">
+  <button class="tab on" data-act="tab" data-tab="learn">📖 학습</button>
+  <button class="tab" data-act="tab" data-tab="wrong">🔁 오답 복습장 <span class="cnt" id="wrongCnt">0</span></button>
+  <div class="gprog"><i id="gbar"></i></div>
+</nav>
+<main id="view"><div class="wrap"></div></main>
+<div class="modal" id="modal"><div class="mbox">
+  <h3>기록을 모두 지울까요?</h3>
+  <p>모은 별과 오답 기록이 사라져요.<br>처음부터 다시 시작해요.</p>
+  <div class="row"><button class="btn ghost" id="mNo">취소</button><button class="btn primary" id="mYes">지우기</button></div>
+</div></div>
+<script>const DATA={"math": {"name": "수학", "icon": "🧮", "units": [{"id": "m1", "code": "5-1", "emoji": "🧮", "title": "자연수의 혼합 계산", "tagline": "계산에도 순서가 있다!", "goal": "덧셈·뺄셈·곱셈·나눗셈이 섞인 식을 순서에 맞게 계산할 수 있어요.", "concept": "\n    <p class=\"lead\">식 안에 계산이 여러 개 있으면, <b>아무 데나 먼저 계산하면 답이 달라져요.<\/b> 그래서 수학자들이 순서를 정해 두었답니다.<\/p>\n    <svg class=\"sv\" viewBox=\"0 0 620 120\" role=\"img\" font-size=\"15\"><rect x=\"10\" y=\"34\" width=\"120\" height=\"48\" rx=\"24\" fill=\"#fff3e8\" stroke=\"#e8590c\" stroke-width=\"2.5\"/><text x=\"70\" y=\"65\" text-anchor=\"middle\" fill=\"#b8470b\" font-weight=\"700\">① 괄호<\/text><path d=\"M140 58 L180 58\" stroke=\"#c9d2e0\" stroke-width=\"3\" marker-end=\"url(#a1)\"/><rect x=\"190\" y=\"34\" width=\"180\" height=\"48\" rx=\"24\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"2.5\"/><text x=\"280\" y=\"65\" text-anchor=\"middle\" fill=\"#3346c9\" font-weight=\"700\">② 곱셈 · 나눗셈<\/text><path d=\"M380 58 L420 58\" stroke=\"#c9d2e0\" stroke-width=\"3\" marker-end=\"url(#a1)\"/><rect x=\"430\" y=\"34\" width=\"180\" height=\"48\" rx=\"24\" fill=\"#eafaf7\" stroke=\"#12a594\" stroke-width=\"2.5\"/><text x=\"520\" y=\"65\" text-anchor=\"middle\" fill=\"#0b7c6f\" font-weight=\"700\">③ 덧셈 · 뺄셈<\/text><defs><marker id=\"a1\" markerWidth=\"10\" markerHeight=\"10\" refX=\"8\" refY=\"4\" orient=\"auto\"><path d=\"M0,0 L9,4 L0,8 z\" fill=\"#9aa8bd\"/><\/marker><\/defs><text x=\"310\" y=\"110\" text-anchor=\"middle\" fill=\"#7c8aa0\">같은 순서끼리는 왼쪽 → 오른쪽<\/text><\/svg>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 괄호가 있으면 <b>괄호 안<\/b>을 가장 먼저 계산해요.<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 곱셈과 나눗셈을 덧셈·뺄셈보다 <b>먼저<\/b> 계산해요.<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">③<\/span> 같은 순서끼리는 <b>왼쪽에서 오른쪽<\/b>으로 계산해요.<\/div>\n    <div class=\"exbox\"><b>예시<\/b> &nbsp; 12 + 3 × 4 = 12 + <u>12<\/u> = 24 &nbsp;|&nbsp; (12 + 3) × 4 = <u>15<\/u> × 4 = 60<\/div>\n    ", "problems": [{"id": "m1-1", "tag": "기본 확인", "prompt": "다음을 계산하세요.", "parts": [{"q": "① 18 + 6 × 3 =", "ans": ["36", "36입니다"], "hint": "곱셈 6 × 3을 먼저 계산해요.", "kind": "input", "choices": null}, {"q": "② 40 − 24 ÷ 4 =", "ans": ["34"], "hint": "나눗셈이 덧셈·뺄셈보다 먼저예요.", "kind": "input", "choices": null}, {"q": "③ (15 + 9) ÷ 3 =", "ans": ["8"], "hint": "괄호 안부터!", "kind": "input", "choices": null}]}, {"id": "m1-2", "tag": "기본 확인", "prompt": "계산 순서에 주의하며 계산하세요.", "parts": [{"q": "① 72 ÷ 8 + 5 × 2 =", "ans": ["19"], "hint": "나눗셈과 곱셈을 각각 먼저 계산해요.", "kind": "input", "choices": null}, {"q": "② 100 − (7 + 3) × 4 =", "ans": ["60"], "hint": "괄호 → 곱셈 → 뺄셈 순서!", "kind": "input", "choices": null}, {"q": "③ 36 ÷ (12 − 9) + 7 =", "ans": ["19"], "hint": "괄호 안을 먼저 계산한 뒤 나눗셈!", "kind": "input", "choices": null}]}, {"id": "m1-3", "tag": "생각 넓히기", "prompt": "지용이의 문구점 쇼핑과 괄호 퍼즐이에요.", "parts": [{"q": "① 지용이는 1,000원짜리 공책 3권과 600원짜리 지우개 2개를 샀어요. 5,000원을 냈을 때 거스름돈은 얼마인지 <b>하나의 식<\/b>으로 구하세요. (거스름돈만 숫자로 쓰면 돼요)", "ans": ["800", "800원"], "hint": "5,000 − (공책 값 + 지우개 값) 꼴로 식을 만들어 보세요.", "kind": "input", "choices": null}, {"q": "② 30 − 6 × 2 + 4 에 괄호를 <b>한 번만<\/b> 넣어 계산 결과가 가장 크게 될 때의 값을 구하세요.", "ans": ["52"], "hint": "(30 − 6)처럼 큰 수에서 빼고 나서 곱해 보세요.", "kind": "input", "choices": null}]}]}, {"id": "m2", "code": "5-1", "emoji": "🔢", "title": "약수와 배수 (최대공약수·최소공배수)", "tagline": "나누는 수, 곱해서 나오는 수", "goal": "약수와 배수의 뜻을 알고, 최대공약수와 최소공배수를 구할 수 있어요.", "concept": "\n    <p class=\"lead\"><b>약수<\/b>는 어떤 수를 나누어 떨어지게 하는 수, <b>배수<\/b>는 어떤 수를 1배, 2배, 3배… 한 수예요.<\/p>\n    <svg class=\"sv\" viewBox=\"0 0 620 150\" role=\"img\" font-size=\"14\"><text x=\"108\" y=\"24\" text-anchor=\"middle\" fill=\"#243447\" font-weight=\"700\">12 = 3 × 4<\/text><circle cx=\"20\" cy=\"50\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"64\" cy=\"50\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"108\" cy=\"50\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"20\" cy=\"84\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"64\" cy=\"84\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"108\" cy=\"84\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"20\" cy=\"118\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"64\" cy=\"118\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"108\" cy=\"118\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"20\" cy=\"152\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"64\" cy=\"152\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><circle cx=\"108\" cy=\"152\" r=\"13\" fill=\"#5b6ef5\" opacity=\"0.85\"/><text x=\"330\" y=\"24\" text-anchor=\"middle\" fill=\"#243447\" font-weight=\"700\">12 = 2 × 6<\/text><circle cx=\"268\" cy=\"44\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"302\" cy=\"44\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"268\" cy=\"70\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"302\" cy=\"70\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"268\" cy=\"96\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"302\" cy=\"96\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"268\" cy=\"122\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"302\" cy=\"122\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"268\" cy=\"148\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"302\" cy=\"148\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"268\" cy=\"174\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><circle cx=\"302\" cy=\"174\" r=\"10\" fill=\"#12a594\" opacity=\"0.85\"/><text x=\"520\" y=\"24\" text-anchor=\"middle\" fill=\"#243447\" font-weight=\"700\">12 = 1 × 12<\/text><circle cx=\"520\" cy=\"34\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"43\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"52\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"61\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"70\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"79\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"88\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"97\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"106\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"115\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"124\" r=\"4\" fill=\"#e8590c\"/><circle cx=\"520\" cy=\"133\" r=\"4\" fill=\"#e8590c\"/><text x=\"108\" y=\"146\" text-anchor=\"middle\" fill=\"#7c8aa0\">똑같이 나눠 담는 방법<\/text><text x=\"330\" y=\"146\" text-anchor=\"middle\" fill=\"#7c8aa0\">1, 2, 3, 4, 6, 12 → 약수<\/text><\/svg>\n    <div class=\"twocol\">\n      <div class=\"colbox\"><b>12의 약수<\/b><br>1, 2, 3, 4, 6, 12<br><span class=\"small\">12 = 1×12 = 2×6 = 3×4<\/span><\/div>\n      <div class=\"colbox\"><b>4의 배수<\/b><br>4, 8, 12, 16, 20 …<br><span class=\"small\">끝없이 이어져요<\/span><\/div>\n    <\/div>\n    <div class=\"rulebox\"><span class=\"ri\">★<\/span> <b>최대공약수<\/b> = 공통인 약수 중 가장 큰 수 → <b>똑같이 나누기·자르기<\/b><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">★<\/span> <b>최소공배수<\/b> = 공통인 배수 중 가장 작은 수 → <b>다시 만나기·같이 반복<\/b><\/div>\n    <div class=\"exbox\"><b>구하는 법<\/b> 24와 36을 나눗셈으로 계속 나누면 → 공약수 2×2×3 = <b>최대공약수 12<\/b>, 나눈 몫 2와 3까지 곱하면 12×2×3 = <b>최소공배수 72<\/b><\/div>\n    ", "problems": [{"id": "m2-1", "tag": "기본 확인", "prompt": "약수와 배수의 기본을 확인해요.", "parts": [{"q": "① 36의 약수를 모두 쓰세요. (작은 수부터, 쉼표로 구분)", "ans": ["1,2,3,4,6,9,12,18,36", "1234691218 36"], "hint": "36 = 1×36 = 2×18 = 3×12 = 4×9 = 6×6 처럼 짝을 지어 찾아보세요.", "kind": "input", "choices": null}, {"q": "② 24와 36의 최대공약수와 최소공배수를 차례로 쓰세요. (예: 12 / 72)", "ans": ["12/72", "12 72", "12,72"], "hint": "공약수 2, 2, 3으로 나눠 보세요.", "kind": "input", "choices": null}]}, {"id": "m2-2", "tag": "기본 확인", "prompt": "최소공배수와 최대공약수를 구하세요.", "parts": [{"q": "① 8과 12의 최소공배수", "ans": ["24"], "hint": "8의 배수와 12의 배수를 나란히 적어 보세요.", "kind": "input", "choices": null}, {"q": "② 45와 60의 최대공약수", "ans": ["15"], "hint": "5로 나누고, 3으로 또 나눠 보세요.", "kind": "input", "choices": null}, {"q": "③ 7과 15의 최대공약수 / 최소공배수 (예: 1 / 105)", "ans": ["1/105", "1 105", "1,105"], "hint": "두 수의 공약수가 1뿐이면 최소공배수는 두 수의 곱!", "kind": "input", "choices": null}]}, {"id": "m2-3", "tag": "생각 넓히기", "prompt": "생활 속 약수·배수 문제예요.", "parts": [{"q": "① 길이가 48cm인 끈과 72cm인 끈을 남는 부분 없이 <b>똑같은 길이<\/b>로 자르려고 해요. 한 도막을 최대한 길게 자를 때 한 도막의 길이는 몇 cm일까요?", "ans": ["24", "24cm"], "hint": "48과 72의 최대공약수를 구하세요.", "kind": "input", "choices": null}, {"q": "② 그때 모두 몇 도막이 될까요?", "ans": ["5", "5도막"], "hint": "48÷24와 72÷24를 더해 보세요.", "kind": "input", "choices": null}, {"q": "③ 12분마다 오는 버스와 18분마다 오는 버스가 <b>오전 9시<\/b>에 함께 출발했어요. 다음에 다시 함께 출발하는 시각은? (예: 9시 36분)", "ans": ["9시36분", "오전9시36분", "9:36"], "hint": "12와 18의 최소공배수를 구해 보세요.", "kind": "input", "choices": null}]}]}, {"id": "m3", "code": "5-1", "emoji": "🍕", "title": "약분과 통분", "tagline": "조각의 크기를 맞춰요", "goal": "약분과 통분의 뜻을 알고, 분수를 간단히 하거나 분모를 같게 만들 수 있어요.", "concept": "\n    <p class=\"lead\"><b>약분<\/b>은 분모와 분자를 같은 수로 나누어 더 간단한 분수로 만드는 것, <b>통분<\/b>은 분모가 다른 분수들의 분모를 같게 만드는 것이에요.<\/p>\n    <div class=\"cap\">같은 피자, 다른 표현<\/div>\n    <div class=\"svrow\"><svg class=\"sv\" viewBox=\"0 0 150 66\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"148\" height=\"38\" rx=\"8\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"37.5\" y1=\"1\" x2=\"37.5\" y2=\"39\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"75.0\" y1=\"1\" x2=\"75.0\" y2=\"39\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"112.5\" y1=\"1\" x2=\"112.5\" y2=\"39\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><rect x=\"2.0\" y=\"3\" width=\"33.5\" height=\"34\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><rect x=\"39.5\" y=\"3\" width=\"33.5\" height=\"34\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><rect x=\"77.0\" y=\"3\" width=\"33.5\" height=\"34\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><text x=\"75.0\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#3346c9\">3/4<\/text><\/svg><span class=\"svvs\">vs<\/span><svg class=\"sv\" viewBox=\"0 0 150 66\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"148\" height=\"38\" rx=\"8\" fill=\"#fff3e8\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"18.8\" y1=\"1\" x2=\"18.8\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"37.5\" y1=\"1\" x2=\"37.5\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"56.2\" y1=\"1\" x2=\"56.2\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"75.0\" y1=\"1\" x2=\"75.0\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"93.8\" y1=\"1\" x2=\"93.8\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"112.5\" y1=\"1\" x2=\"112.5\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"131.2\" y1=\"1\" x2=\"131.2\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><rect x=\"2.0\" y=\"3\" width=\"14.8\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><rect x=\"20.8\" y=\"3\" width=\"14.8\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><rect x=\"39.5\" y=\"3\" width=\"14.8\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><rect x=\"58.2\" y=\"3\" width=\"14.8\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><rect x=\"77.0\" y=\"3\" width=\"14.8\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><rect x=\"95.8\" y=\"3\" width=\"14.8\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><text x=\"75.0\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#b8470b\">6/8<\/text><\/svg><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 분모와 분자를 <b>같은 수<\/b>로 나누면 크기는 그대로! 6/8 → (÷2) → 3/4<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 더 이상 나눌 수 없는 분수를 <b>기약분수<\/b>라고 해요.<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">③<\/span> 통분할 때는 두 분모의 <b>최소공배수<\/b>를 공통 분모로 쓰면 편해요.<\/div>\n    <div class=\"exbox\"><b>예시<\/b> &nbsp; 3/5 와 1/2 → 분모의 최소공배수 10 → 6/10 과 5/10<\/div>\n    ", "problems": [{"id": "m3-1", "tag": "기본 확인", "prompt": "약분과 통분을 연습해요.", "parts": [{"q": "① <span class=\"frac\"><span>12<\/span><span>18<\/span><\/span> 을 기약분수로 나타내면?", "ans": ["2/3"], "hint": "분모와 분자를 6으로 나눠 보세요.", "kind": "input", "choices": null}, {"q": "② <span class=\"frac\"><span>15<\/span><span>24<\/span><\/span> 을 기약분수로 나타내면?", "ans": ["5/8"], "hint": "3으로 나누면 5/8이에요.", "kind": "input", "choices": null}, {"q": "③ <span class=\"frac\"><span>3<\/span><span>5<\/span><\/span> 와 <span class=\"frac\"><span>1<\/span><span>2<\/span><\/span> 를 통분하면? (예: 6/10, 5/10)", "ans": ["6/10,5/10", "6/10와5/10", "6/105/10"], "hint": "분모 5와 2의 최소공배수는 10이에요.", "kind": "input", "choices": null}]}, {"id": "m3-2", "tag": "기본 확인", "prompt": "조금 더 큰 수로 연습해요.", "parts": [{"q": "① <span class=\"frac\"><span>27<\/span><span>36<\/span><\/span> 을 기약분수로", "ans": ["3/4"], "hint": "9로 나눠 보세요.", "kind": "input", "choices": null}, {"q": "② <span class=\"frac\"><span>7<\/span><span>12<\/span><\/span> 와 <span class=\"frac\"><span>5<\/span><span>8<\/span><\/span> 를 통분하면? (예: 14/24, 15/24)", "ans": ["14/24,15/24", "14/24와15/24"], "hint": "12와 8의 최소공배수는 24예요.", "kind": "input", "choices": null}, {"q": "③ <span class=\"frac\"><span>5<\/span><span>6<\/span><\/span> 와 <span class=\"frac\"><span>3<\/span><span>8<\/span><\/span> 를 통분하면? (예: 20/24, 9/24)", "ans": ["20/24,9/24", "20/24와9/24"], "hint": "6과 8의 최소공배수는 24예요.", "kind": "input", "choices": null}]}, {"id": "m3-3", "tag": "생각 넓히기", "prompt": "분수로 크기를 비교해요.", "parts": [{"q": "① 민서는 피자 <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> 을, 지용이는 <span class=\"frac\"><span>5<\/span><span>8<\/span><\/span> 을 먹었어요. 누가 얼마나 더 많이 먹었나요? (예: 민서가 1/8만큼 더)", "ans": ["민서가1/8만큼더", "민서가1/8더", "민서1/8"], "hint": "통분해서 비교하면 누가 더 많이 먹었는지 보여요.", "kind": "input", "choices": null}, {"q": "② 분모가 12인 분수 □/12를 기약분수로 나타내면 <span class=\"frac\"><span>2<\/span><span>3<\/span><\/span> 이에요. □에 알맞은 수는?", "ans": ["8"], "hint": "12는 3×4, 분자도 똑같이 4배!", "kind": "input", "choices": null}]}]}, {"id": "m4", "code": "5-1", "emoji": "🥛", "title": "분수의 덧셈과 뺄셈", "tagline": "조각 수를 더하고 빼요", "goal": "분모가 같은 분수, 다른 분수, 대분수의 덧셈과 뺄셈을 할 수 있어요.", "concept": "\n    <p class=\"lead\">분모가 같으면 <b>분자끼리<\/b> 더하고 빼요. 분모가 다르면 <b>통분을 먼저<\/b> 해요.<\/p>\n    <div class=\"svrow\"><svg class=\"sv\" viewBox=\"0 0 140 64\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"138\" height=\"36\" rx=\"8\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"28.0\" y1=\"1\" x2=\"28.0\" y2=\"37\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"56.0\" y1=\"1\" x2=\"56.0\" y2=\"37\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"84.0\" y1=\"1\" x2=\"84.0\" y2=\"37\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"112.0\" y1=\"1\" x2=\"112.0\" y2=\"37\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><rect x=\"2.0\" y=\"3\" width=\"24.0\" height=\"32\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><rect x=\"30.0\" y=\"3\" width=\"24.0\" height=\"32\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><text x=\"70.0\" y=\"58\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#3346c9\">2/5<\/text><\/svg><span class=\"svvs\">vs<\/span><svg class=\"sv\" viewBox=\"0 0 140 64\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"138\" height=\"36\" rx=\"8\" fill=\"#fff3e8\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"46.7\" y1=\"1\" x2=\"46.7\" y2=\"37\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"93.3\" y1=\"1\" x2=\"93.3\" y2=\"37\" stroke=\"#e8590c\" stroke-width=\"2\"/><rect x=\"2.0\" y=\"3\" width=\"42.7\" height=\"32\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><text x=\"70.0\" y=\"58\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#b8470b\">1/3<\/text><\/svg><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 분모가 같을 때: 분자끼리 계산 → 2/5 + 1/5 = 3/5<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 분모가 다를 때: 통분 먼저 → 1/2 + 1/3 = 3/6 + 2/6 = 5/6<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">③<\/span> 대분수: 자연수는 자연수끼리, 분수는 분수끼리 → <span class=\"mix\"><span class=\"wh\">2<\/span><span class=\"frac\"><span>1<\/span><span>3<\/span><\/span><\/span> + <span class=\"mix\"><span class=\"wh\">1<\/span><span class=\"frac\"><span>1<\/span><span>4<\/span><\/span><\/span> = <span class=\"mix\"><span class=\"wh\">3<\/span><span class=\"frac\"><span>7<\/span><span>12<\/span><\/span><\/span><\/div>\n    <div class=\"exbox\"><b>주의<\/b> 빼기에서 분자가 모자라면 자연수 1을 분수로 바꿔 빌려 와요. <span class=\"mix\"><span class=\"wh\">3<\/span><span class=\"frac\"><span>1<\/span><span>2<\/span><\/span><\/span> = <span class=\"mix\"><span class=\"wh\">2<\/span><span class=\"frac\"><span>3<\/span><span>2<\/span><\/span><\/span><\/div>\n    ", "problems": [{"id": "m4-1", "tag": "기본 확인", "prompt": "분모가 같은 분수, 다른 분수를 계산해요.", "parts": [{"q": "① <span class=\"frac\"><span>2<\/span><span>5<\/span><\/span> + <span class=\"frac\"><span>1<\/span><span>5<\/span><\/span> =", "ans": ["3/5"], "hint": "분모가 같으면 분자끼리 더해요.", "kind": "input", "choices": null}, {"q": "② <span class=\"frac\"><span>7<\/span><span>8<\/span><\/span> − <span class=\"frac\"><span>3<\/span><span>8<\/span><\/span> =", "ans": ["4/8", "1/2"], "hint": "답을 약분까지 해 보세요.", "kind": "input", "choices": null}, {"q": "③ <span class=\"frac\"><span>1<\/span><span>2<\/span><\/span> + <span class=\"frac\"><span>1<\/span><span>3<\/span><\/span> =", "ans": ["5/6"], "hint": "분모 2와 3의 최소공배수 6으로 통분!", "kind": "input", "choices": null}]}, {"id": "m4-2", "tag": "기본 확인", "prompt": "대분수와 조금 어려운 계산이에요.", "parts": [{"q": "① <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> − <span class=\"frac\"><span>1<\/span><span>2<\/span><\/span> =", "ans": ["1/4"], "hint": "1/2을 2/4로 통분!", "kind": "input", "choices": null}, {"q": "② <span class=\"mix\"><span class=\"wh\">2<\/span><span class=\"frac\"><span>1<\/span><span>3<\/span><\/span><\/span> + <span class=\"mix\"><span class=\"wh\">1<\/span><span class=\"frac\"><span>1<\/span><span>4<\/span><\/span><\/span> =", "ans": ["3과7/12", "3 7/12", "43/12"], "hint": "자연수끼리, 분수끼리 따로 계산해요.", "kind": "input", "choices": null}, {"q": "③ <span class=\"mix\"><span class=\"wh\">3<\/span><span class=\"frac\"><span>1<\/span><span>2<\/span><\/span><\/span> − <span class=\"mix\"><span class=\"wh\">1<\/span><span class=\"frac\"><span>3<\/span><span>4<\/span><\/span><\/span> =", "ans": ["1과3/4", "1 3/4", "7/4"], "hint": "1/2 − 3/4가 안 되니 1을 빌려오세요.", "kind": "input", "choices": null}]}, {"id": "m4-3", "tag": "생각 넓히기", "prompt": "생활 속 분수 계산이에요.", "parts": [{"q": "① 우유 <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> L 중에서 <span class=\"frac\"><span>1<\/span><span>6<\/span><\/span> L를 마셨어요. 남은 우유는 몇 L일까요?", "ans": ["7/12L", "7/12", "7/12리터"], "hint": "분모 12로 통분한 뒤 빼요.", "kind": "input", "choices": null}, {"q": "② 물 <span class=\"mix\"><span class=\"wh\">1<\/span><span class=\"frac\"><span>1<\/span><span>2<\/span><\/span><\/span> L와 주스 <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> L를 한 통에 부었어요. 모두 몇 L일까요?", "ans": ["2와1/4", "2 1/4", "9/4", "2.25"], "hint": "자연수 1 + 분수 1/2 + 3/4 → 1/2 = 2/4.", "kind": "input", "choices": null}]}]}, {"id": "m5", "code": "5-1", "emoji": "📐", "title": "다각형의 둘레와 넓이", "tagline": "울타리 길이와 바닥 넓이", "goal": "직사각형·평행사변형·삼각형·사다리꼴·마름모의 둘레와 넓이를 구할 수 있어요.", "concept": "\n    <p class=\"lead\"><b>둘레<\/b>는 도형의 가장자리를 한 바퀴 돈 길이, <b>넓이<\/b>는 도형이 차지한 바닥의 크기예요.<\/p>\n    <svg class=\"sv\" viewBox=\"0 0 640 190\" role=\"img\" font-size=\"13\"><rect x=\"20\" y=\"40\" width=\"120\" height=\"80\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"3\"/><text x=\"80\" y=\"36\" text-anchor=\"middle\" fill=\"#3346c9\" font-weight=\"700\">가로 8<\/text><text x=\"166\" y=\"80\" fill=\"#3346c9\" font-weight=\"700\" transform=\"rotate(90 166 80)\">세로 5<\/text><text x=\"80\" y=\"160\" text-anchor=\"middle\" fill=\"#243447\">가로 × 세로<\/text><polygon points=\"225,120 285,40 405,40 345,120\" fill=\"#eafaf7\" stroke=\"#12a594\" stroke-width=\"3\"/><line x1=\"285\" y1=\"40\" x2=\"285\" y2=\"120\" stroke=\"#12a594\" stroke-dasharray=\"5 4\" stroke-width=\"2\"/><text x=\"285\" y=\"160\" text-anchor=\"middle\" fill=\"#243447\">밑변 × 높이<\/text><text x=\"295\" y=\"86\" fill=\"#0b7c6f\" font-weight=\"700\">높이<\/text><polygon points=\"430,120 510,40 590,120\" fill=\"#fff3e8\" stroke=\"#e8590c\" stroke-width=\"3\"/><line x1=\"510\" y1=\"40\" x2=\"510\" y2=\"120\" stroke=\"#e8590c\" stroke-dasharray=\"5 4\" stroke-width=\"2\"/><text x=\"510\" y=\"160\" text-anchor=\"middle\" fill=\"#243447\">밑변 × 높이 ÷ 2<\/text><\/svg><svg class=\"sv\" viewBox=\"0 0 640 190\" role=\"img\" font-size=\"13\"><polygon points=\"90,120 170,45 330,45 400,120\" fill=\"#f2ecff\" stroke=\"#7c5cf0\" stroke-width=\"3\"/><line x1=\"170\" y1=\"45\" x2=\"170\" y2=\"120\" stroke=\"#7c5cf0\" stroke-dasharray=\"5 4\" stroke-width=\"2\"/><text x=\"245\" y=\"165\" text-anchor=\"middle\" fill=\"#243447\">(윗변 + 아랫변) × 높이 ÷ 2<\/text><text x=\"245\" y=\"38\" text-anchor=\"middle\" fill=\"#5b3fc4\" font-weight=\"700\">윗변<\/text><text x=\"245\" y=\"140\" text-anchor=\"middle\" fill=\"#5b3fc4\" font-weight=\"700\">아랫변<\/text><polygon points=\"520,30 610,90 520,150 430,90\" fill=\"#fff0f4\" stroke=\"#d6336c\" stroke-width=\"3\"/><line x1=\"430\" y1=\"90\" x2=\"610\" y2=\"90\" stroke=\"#d6336c\" stroke-dasharray=\"5 4\" stroke-width=\"2\"/><line x1=\"520\" y1=\"30\" x2=\"520\" y2=\"150\" stroke=\"#d6336c\" stroke-dasharray=\"5 4\" stroke-width=\"2\"/><text x=\"520\" y=\"180\" text-anchor=\"middle\" fill=\"#243447\">대각선 × 대각선 ÷ 2<\/text><\/svg>\n    <div class=\"formulagrid\">\n      <div><b>직사각형<\/b><br>둘레 = (가로 + 세로) × 2<br>넓이 = 가로 × 세로<\/div>\n      <div><b>평행사변형<\/b><br>넓이 = 밑변 × 높이<\/div>\n      <div><b>삼각형<\/b><br>넓이 = 밑변 × 높이 ÷ 2<\/div>\n      <div><b>사다리꼴<\/b><br>넓이 = (윗변 + 아랫변) × 높이 ÷ 2<\/div>\n      <div><b>마름모<\/b><br>넓이 = 대각선 × 대각선 ÷ 2<\/div>\n      <div><b>정사각형<\/b><br>둘레 = 한 변 × 4<br>넓이 = 한 변 × 한 변<\/div>\n    <\/div>\n    <div class=\"exbox\"><b>주의<\/b> 높이는 밑변에 <b>수직<\/b>인 길이예요. 비스듬한 변의 길이가 아니에요!<\/div>\n    ", "problems": [{"id": "m5-1", "tag": "기본 확인", "prompt": "기본 도형의 둘레와 넓이를 구해요.", "parts": [{"q": "① 가로 8cm, 세로 5cm인 직사각형의 둘레는 몇 cm, 넓이는 몇 cm²일까요? (예: 26 / 40)", "ans": ["26/40", "26cm/40cm2", "26 40"], "hint": "둘레 = (가로 + 세로) × 2, 넓이 = 가로 × 세로", "kind": "input", "choices": null}, {"q": "② 밑변 9cm, 높이 6cm인 평행사변형의 넓이는?", "ans": ["54", "54cm2"], "hint": "밑변 × 높이", "kind": "input", "choices": null}, {"q": "③ 밑변 12cm, 높이 7cm인 삼각형의 넓이는?", "ans": ["42", "42cm2"], "hint": "÷2를 잊지 마세요!", "kind": "input", "choices": null}]}, {"id": "m5-2", "tag": "기본 확인", "prompt": "사다리꼴·마름모와 역산 문제예요.", "parts": [{"q": "① 윗변 6cm, 아랫변 10cm, 높이 5cm인 사다리꼴의 넓이는?", "ans": ["40", "40cm2"], "hint": "(6 + 10) × 5 ÷ 2", "kind": "input", "choices": null}, {"q": "② 두 대각선이 8cm, 10cm인 마름모의 넓이는?", "ans": ["40", "40cm2"], "hint": "대각선 × 대각선 ÷ 2", "kind": "input", "choices": null}, {"q": "③ 넓이가 72cm²이고 밑변이 12cm인 삼각형의 높이는 몇 cm일까요?", "ans": ["12", "12cm"], "hint": "넓이 × 2 ÷ 밑변", "kind": "input", "choices": null}]}, {"id": "m5-3", "tag": "생각 넓히기", "prompt": "지용이네 텃밭과 정사각형이에요.", "parts": [{"q": "① 가로 12m, 세로 8m인 직사각형 텃밭 한가운데에 한 변이 4m인 정사각형 화단을 만들었어요. 화단을 뺀 텃밭의 넓이는 몇 m²일까요?", "ans": ["80", "80m2"], "hint": "전체 넓이에서 화단 넓이를 빼요.", "kind": "input", "choices": null}, {"q": "② 둘레가 36cm인 정사각형의 넓이는?", "ans": ["81", "81cm2"], "hint": "먼저 한 변의 길이를 구하세요.", "kind": "input", "choices": null}]}, {"id": "m5-4", "tag": "생각 넓히기", "prompt": "거꾸로 생각하는 문제예요.", "parts": [{"q": "① 둘레가 40cm이고 가로가 12cm인 직사각형의 넓이는?", "ans": ["96", "96cm2"], "hint": "(가로 + 세로) × 2 = 40에서 세로를 먼저!", "kind": "input", "choices": null}, {"q": "② 넓이가 60cm², 높이가 6cm, 윗변이 8cm인 사다리꼴의 아랫변은 몇 cm일까요?", "ans": ["12", "12cm"], "hint": "(윗변 + 아랫변) × 높이 ÷ 2 = 60", "kind": "input", "choices": null}]}]}, {"id": "m6", "code": "5-2·6-1", "emoji": "✖️", "title": "분수의 곱셈과 나눗셈", "tagline": "분수끼리 곱하고 나눠요", "goal": "분수와 자연수, 분수와 분수의 곱셈과 나눗셈을 할 수 있어요.", "concept": "\n    <p class=\"lead\">곱셈은 <b>분자끼리, 분모끼리<\/b>. 나눗셈은 <b>나누는 수를 뒤집어 곱해요<\/b>.<\/p>\n    <div class=\"svrow\"><svg class=\"sv\" viewBox=\"0 0 150 66\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"148\" height=\"38\" rx=\"8\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"50.0\" y1=\"1\" x2=\"50.0\" y2=\"39\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><line x1=\"100.0\" y1=\"1\" x2=\"100.0\" y2=\"39\" stroke=\"#5b6ef5\" stroke-width=\"2\"/><rect x=\"2.0\" y=\"3\" width=\"46.0\" height=\"34\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><rect x=\"52.0\" y=\"3\" width=\"46.0\" height=\"34\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><rect x=\"102.0\" y=\"3\" width=\"46.0\" height=\"34\" rx=\"5\" fill=\"#5b6ef5\" opacity=\"0.85\"/><text x=\"75.0\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#3346c9\">3/4<\/text><\/svg><span class=\"svvs\">vs<\/span><svg class=\"sv\" viewBox=\"0 0 150 66\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"148\" height=\"38\" rx=\"8\" fill=\"#fff3e8\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"37.5\" y1=\"1\" x2=\"37.5\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"75.0\" y1=\"1\" x2=\"75.0\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><line x1=\"112.5\" y1=\"1\" x2=\"112.5\" y2=\"39\" stroke=\"#e8590c\" stroke-width=\"2\"/><rect x=\"2.0\" y=\"3\" width=\"33.5\" height=\"34\" rx=\"5\" fill=\"#e8590c\" opacity=\"0.85\"/><text x=\"75.0\" y=\"60\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"700\" fill=\"#b8470b\">3/4의 1/3<\/text><\/svg><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 분수 × 자연수 = (분자 × 자연수) ÷ 분모 → 2/5 × 3 = 6/5<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 분수 × 분수 = 분자끼리, 분모끼리 → 2/3 × 3/4 = 6/12 = 1/2<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">③<\/span> 분수 ÷ 분수 = 뒤집어서 곱하기(역수) → 2/3 ÷ 4/5 = 2/3 × 5/4 = 5/6<\/div>\n    <div class=\"exbox\"><b>꿀팁<\/b> 곱하기 전에 <b>약분<\/b>하면 숫자가 작아져서 훨씬 쉬워져요. 나눗셈에서도 ÷ 를 × 로 바꾼 뒤 약분!<\/div>\n    ", "problems": [{"id": "m6-1", "tag": "기본 확인", "prompt": "분수의 곱셈과 나눗셈 기본이에요.", "parts": [{"q": "① <span class=\"frac\"><span>3<\/span><span>8<\/span><\/span> × 4 =", "ans": ["3/2", "1과1/2", "1 1/2", "1.5"], "hint": "분자 3 × 4 = 12, 그다음 약분!", "kind": "input", "choices": null}, {"q": "② <span class=\"frac\"><span>2<\/span><span>5<\/span><\/span> × <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> =", "ans": ["3/10", "0.3"], "hint": "분자끼리, 분모끼리 곱하고 약분!", "kind": "input", "choices": null}, {"q": "③ <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> ÷ 6 =", "ans": ["1/8", "0.125"], "hint": "6 = 6/1의 역수 1/6을 곱해요.", "kind": "input", "choices": null}]}, {"id": "m6-2", "tag": "기본 확인", "prompt": "분수끼리의 나눗셈과 대분수예요.", "parts": [{"q": "① <span class=\"frac\"><span>5<\/span><span>6<\/span><\/span> ÷ <span class=\"frac\"><span>2<\/span><span>3<\/span><\/span> =", "ans": ["5/4", "1과1/4", "1 1/4", "1.25"], "hint": "뒤의 2/3을 3/2로 뒤집어 곱해요.", "kind": "input", "choices": null}, {"q": "② <span class=\"mix\"><span class=\"wh\">2<\/span><span class=\"frac\"><span>1<\/span><span>2<\/span><\/span><\/span> × <span class=\"frac\"><span>2<\/span><span>5<\/span><\/span> =", "ans": ["1"], "hint": "대분수를 가분수로 먼저 바꾸세요.", "kind": "input", "choices": null}, {"q": "③ 4 ÷ <span class=\"frac\"><span>1<\/span><span>3<\/span><\/span> =", "ans": ["12"], "hint": "4 안에 1/3이 몇 번 들어갈까요?", "kind": "input", "choices": null}]}, {"id": "m6-3", "tag": "생각 넓히기", "prompt": "나눠 먹고, 나눠 담는 문제예요.", "parts": [{"q": "① 케이크 <span class=\"frac\"><span>3<\/span><span>4<\/span><\/span> 를 6명이 똑같이 나누어 먹으면 한 사람은 얼마씩 먹을까요?", "ans": ["1/8", "1/8개"], "hint": "나누기 = 똑같이 나누기", "kind": "input", "choices": null}, {"q": "② 물 <span class=\"frac\"><span>5<\/span><span>6<\/span><\/span> L를 한 병에 <span class=\"frac\"><span>1<\/span><span>12<\/span><\/span> L씩 담으면 몇 병에 담을 수 있을까요?", "ans": ["10", "10병"], "hint": "5/6 안에 1/12이 몇 번 들어가나요?", "kind": "input", "choices": null}]}]}, {"id": "m7", "code": "5-2·6-1", "emoji": "🔟", "title": "소수의 곱셈과 나눗셈", "tagline": "소수점의 자리를 세어요", "goal": "소수의 곱셈과 나눗셈을 계산할 수 있어요.", "concept": "\n    <p class=\"lead\">소수끼리 곱할 때는 <b>자연수처럼 계산<\/b>하고, 두 수의 <b>소수점 아래 자릿수 합<\/b>만큼 소수점을 찍어요.<\/p>\n    <div class=\"placeval\"><span>2<\/span><span class=\"dot\">.<\/span><span>4<\/span> &nbsp;×&nbsp; <span>1<\/span><span class=\"dot\">.<\/span><span>5<\/span> &nbsp;=&nbsp; <span>3<\/span><span class=\"dot\">.<\/span><span>6<\/span><span class=\"zero\">0<\/span> → <b>3.6<\/b><br><span class=\"small\">(한 자리) + (한 자리) = 소수점 아래 두 자리<\/span><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 0.6 × 1.5 → 6 × 15 = 90 → 두 자리 → <b>0.90 = 0.9<\/b><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 나눗셈은 나누는 수를 <b>10배, 100배<\/b> 해서 자연수로 만들고, 나누어지는 수도 똑같이!<\/div>\n    <div class=\"exbox\"><b>예시<\/b> 3.6 ÷ 0.9 → 둘 다 10배 → 36 ÷ 9 = <b>4<\/b><\/div>\n    ", "problems": [{"id": "m7-1", "tag": "기본 확인", "prompt": "소수의 곱셈과 나눗셈 기본이에요.", "parts": [{"q": "① 2.4 × 3 =", "ans": ["7.2"], "hint": "24 × 3을 계산하고 소수점을 찍어요.", "kind": "input", "choices": null}, {"q": "② 0.6 × 1.5 =", "ans": ["0.9", "0.90"], "hint": "6 × 15 = 90, 소수점 아래 두 자리!", "kind": "input", "choices": null}, {"q": "③ 4.8 ÷ 4 =", "ans": ["1.2"], "hint": "48 ÷ 4 = 12, 소수점은 그대로 한 자리.", "kind": "input", "choices": null}]}, {"id": "m7-2", "tag": "기본 확인", "prompt": "나누는 수가 소수인 계산이에요.", "parts": [{"q": "① 3.6 ÷ 0.9 =", "ans": ["4"], "hint": "둘 다 10배 해서 36 ÷ 9로!", "kind": "input", "choices": null}, {"q": "② 1.25 × 0.4 =", "ans": ["0.5", "0.50"], "hint": "125 × 4 = 500, 소수점 아래 세 자리!", "kind": "input", "choices": null}, {"q": "③ 7.2 ÷ 1.2 =", "ans": ["6"], "hint": "72 ÷ 12로 바꿔 계산!", "kind": "input", "choices": null}]}, {"id": "m7-3", "tag": "생각 넓히기", "prompt": "생활 속 소수 계산이에요.", "parts": [{"q": "① 1m에 2,300원인 끈을 1.5m 샀어요. 얼마일까요? (숫자만)", "ans": ["3450", "3450원"], "hint": "2,300 × 1.5", "kind": "input", "choices": null}, {"q": "② 주스 1.5L를 0.25L씩 컵에 나누어 담으면 몇 컵일까요?", "ans": ["6", "6컵"], "hint": "1.5 ÷ 0.25 = 150 ÷ 25", "kind": "input", "choices": null}, {"q": "③ 시속 4.5km로 0.5시간 동안 걸었어요. 걸은 거리는?", "ans": ["2.25", "2.25km"], "hint": "거리 = 빠르기 × 시간", "kind": "input", "choices": null}]}]}, {"id": "m8", "code": "6-1", "emoji": "📊", "title": "비와 비율 · 백분율", "tagline": "100칸 중 몇 칸?", "goal": "비율과 백분율을 구하고, 생활 속 문제에 활용할 수 있어요.", "concept": "\n    <p class=\"lead\"><b>비율<\/b> = 비교하는 양 ÷ 기준량. <b>백분율<\/b> = 비율 × 100 (%).<\/p>\n    <svg class=\"sv\" viewBox=\"0 0 162 162\" role=\"img\"><rect x=\"1\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"17\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"33\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"49\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"65\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"81\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"97\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"113\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"129\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"145\" y=\"1\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"1\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"17\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"33\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"49\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"65\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"81\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"97\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"113\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"129\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"145\" y=\"17\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"1\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"17\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"33\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"49\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"65\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"81\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"97\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"113\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"129\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"145\" y=\"33\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"1\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"17\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"33\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"49\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"65\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"81\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"97\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"113\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"129\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"145\" y=\"49\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"1\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"17\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"33\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"49\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"65\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"81\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"97\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"113\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"129\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"145\" y=\"65\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"1\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"17\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"33\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"49\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"65\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"81\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"97\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"113\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"129\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"145\" y=\"81\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#12a594\"/><rect x=\"1\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"17\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"33\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"49\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"65\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"81\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"97\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"113\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"129\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"145\" y=\"97\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"1\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"17\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"33\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"49\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"65\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"81\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"97\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"113\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"129\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"145\" y=\"113\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"1\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"17\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"33\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"49\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"65\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"81\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"97\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"113\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"129\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"145\" y=\"129\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"1\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"17\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"33\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"49\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"65\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"81\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"97\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"113\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"129\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><rect x=\"145\" y=\"145\" width=\"14.5\" height=\"14.5\" rx=\"2\" fill=\"#e8f7f4\"/><\/svg>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 비 3 : 4 → 비율 = 3 ÷ 4 = 0.75 → 백분율 <b>75%<\/b><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> \"~에 대한\", \"~중\" 앞에 있는 것이 <b>기준량<\/b>이에요.<\/div>\n    <div class=\"exbox\"><b>예시<\/b> 20명 중 12명이 참석 → 12 ÷ 20 = 0.6 = <b>60%<\/b><\/div>\n    <div class=\"exbox\"><b>활용<\/b> 20% 인상 = 원래 값 × 1.2 &nbsp;|&nbsp; 20% 할인 = 원래 값 × 0.8<\/div>\n    ", "problems": [{"id": "m8-1", "tag": "기본 확인", "prompt": "비율과 백분율로 바꿔요.", "parts": [{"q": "① 5 : 8의 비율을 소수로 나타내면?", "ans": ["0.625", "5/8"], "hint": "5 ÷ 8", "kind": "input", "choices": null}, {"q": "② 0.4를 백분율로 나타내면?", "ans": ["40%", "40"], "hint": "비율 × 100", "kind": "input", "choices": null}, {"q": "③ <span class=\"frac\"><span>3<\/span><span>5<\/span><\/span> 을 백분율로 나타내면?", "ans": ["60%", "60"], "hint": "3 ÷ 5 = 0.6", "kind": "input", "choices": null}]}, {"id": "m8-2", "tag": "기본 확인", "prompt": "생활 속 비율 문제예요.", "parts": [{"q": "① 20명 중 12명이 참석했어요. 비율과 백분율을 차례로 쓰세요. (예: 0.6 / 60%)", "ans": ["0.6/60%", "0.6 60", "0.6/60"], "hint": "12 ÷ 20을 먼저!", "kind": "input", "choices": null}, {"q": "② 400원짜리 과자 가격이 25% 올랐어요. 오른 가격은?", "ans": ["500", "500원"], "hint": "400 × 1.25", "kind": "input", "choices": null}, {"q": "③ 5,000원짜리 공책을 20% 할인해 샀어요. 낸 돈은?", "ans": ["4000", "4000원"], "hint": "5,000 × 0.8", "kind": "input", "choices": null}]}, {"id": "m8-3", "tag": "생각 넓히기", "prompt": "두 비율을 비교해요.", "parts": [{"q": "① 40문항 중 32문항을 맞힌 시험과, 50문항 중 45문항을 맞힌 시험 중 어느 쪽 정답률이 몇 %p 높을까요? (예: 두번째가 10%p)", "ans": ["두번째가10%p", "둘째가10%p", "두번째10%p", "10%p"], "hint": "각각 백분율로 바꿔 비교하세요.", "kind": "input", "choices": null}, {"q": "② 25경기에서 15승을 한 팀과 20경기에서 12승을 한 팀의 승률을 비교하면? (예: 같다 / 앞팀이 높다)", "ans": ["같다", "같아요", "both"], "hint": "둘 다 백분율로 바꿔 보세요.", "kind": "input", "choices": null}]}]}, {"id": "m9", "code": "6-1", "emoji": "⚖️", "title": "비례식과 비례배분", "tagline": "저울처럼 균형 잡기", "goal": "비례식을 풀고, 전체를 주어진 비로 나눌 수 있어요.", "concept": "\n    <p class=\"lead\">비례식 <b>a : b = c : d<\/b>에서 <b>바깥쪽 두 수의 곱 = 안쪽 두 수의 곱<\/b>이에요.<\/p>\n    <svg class=\"sv\" viewBox=\"0 0 420 170\" role=\"img\" font-size=\"15\"><line x1=\"210\" y1=\"30\" x2=\"210\" y2=\"130\" stroke=\"#243447\" stroke-width=\"4\"/><line x1=\"120\" y1=\"60\" x2=\"300\" y2=\"60\" stroke=\"#243447\" stroke-width=\"4\"/><path d=\"M70 60 L170 60 L150 100 L90 100 Z\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"2.5\"/><path d=\"M250 60 L350 60 L330 100 L270 100 Z\" fill=\"#eafaf7\" stroke=\"#12a594\" stroke-width=\"2.5\"/><text x=\"120\" y=\"88\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#3346c9\">3 × 20<\/text><text x=\"300\" y=\"88\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#0b7c6f\">5 × 12<\/text><text x=\"210\" y=\"158\" text-anchor=\"middle\" fill=\"#7c8aa0\">외항의 곱 = 내항의 곱 → 저울이 수평!<\/text><\/svg>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 3 : 5 = 12 : □ → 3 × □ = 5 × 12 = 60 → □ = 20<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 비례배분: 전체를 <b>비의 합<\/b>으로 나눠 1칸 값을 구한 뒤 각자 곱하기<\/div>\n    <div class=\"exbox\"><b>예시<\/b> 40개를 3 : 5로 나누면 3 + 5 = 8칸 → 40 ÷ 8 = 5(1칸) → <b>15개, 25개<\/b><\/div>\n    ", "problems": [{"id": "m9-1", "tag": "기본 확인", "prompt": "비례식을 완성해요.", "parts": [{"q": "① 3 : 5 = 12 : □", "ans": ["20"], "hint": "3 × □ = 5 × 12", "kind": "input", "choices": null}, {"q": "② 4 : 7 = □ : 21", "ans": ["12"], "hint": "4 × 21 = 7 × □", "kind": "input", "choices": null}, {"q": "③ 2 : 3 = 8 : □", "ans": ["12"], "hint": "2가 8이 되려면 4배!", "kind": "input", "choices": null}]}, {"id": "m9-2", "tag": "기본 확인", "prompt": "비례식과 비례배분을 활용해요.", "parts": [{"q": "① 사과 3개에 1,800원이에요. 같은 값으로 사과 5개를 사려면 얼마일까요?", "ans": ["3000", "3000원"], "hint": "1개 값을 먼저 구해요.", "kind": "input", "choices": null}, {"q": "② 구슬 40개를 지용이와 친구가 3 : 5로 나눠 가져요. 각각 몇 개일까요? (예: 15 / 25)", "ans": ["15/25", "15 25", "15개/25개"], "hint": "3 + 5 = 8칸으로 나눠 보세요.", "kind": "input", "choices": null}]}, {"id": "m9-3", "tag": "생각 넓히기", "prompt": "비례배분을 생활에 적용해요.", "parts": [{"q": "① 60,000원을 지용이와 친구가 2 : 3으로 나누면 각각 얼마일까요? (예: 24000 / 36000)", "ans": ["24000/36000", "24000 36000", "24000원/36000원"], "hint": "2 + 3 = 5칸, 60,000 ÷ 5 = 12,000", "kind": "input", "choices": null}, {"q": "② 지도에서 3cm가 실제 거리 6km를 나타내요. 지도에서 5cm이면 실제로 몇 km일까요?", "ans": ["10", "10km"], "hint": "1cm는 실제로 몇 km일까요?", "kind": "input", "choices": null}, {"q": "③ 삼각형 세 각의 크기의 비가 2 : 3 : 4예요. 세 각은 각각 몇 도일까요? (예: 40, 60, 80)", "ans": ["40,60,80", "40 60 80", "40도,60도,80도"], "hint": "삼각형 세 각의 합은 180도!", "kind": "input", "choices": null}]}]}, {"id": "m10", "code": "6-1·6-2", "emoji": "⭕", "title": "원의 넓이와 직육면체", "tagline": "둥글게, 또 입체로", "goal": "원의 둘레·넓이와 직육면체의 부피·겉넓이를 구할 수 있어요.", "concept": "\n    <p class=\"lead\">원주율 <b>3.14<\/b>는 \"지름이 1일 때 원의 둘레가 3.14\"라는 약속이에요.<\/p>\n    <div class=\"svrow\"><svg class=\"sv\" viewBox=\"0 0 220 200\" role=\"img\"><circle cx=\"110\" cy=\"100\" r=\"60\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"3\"/><line x1=\"110\" y1=\"100\" x2=\"170\" y2=\"100\" stroke=\"#5b6ef5\" stroke-width=\"2.5\"/><circle cx=\"110\" cy=\"100\" r=\"3.5\" fill=\"#5b6ef5\"/><text x=\"140.0\" y=\"91\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#5b6ef5\">r<\/text><\/svg><svg class=\"sv\" viewBox=\"0 0 310 230\" role=\"img\" font-size=\"14\"><polygon points=\"70,70 190,70 190,170 70,170\" fill=\"#eef1ff\" stroke=\"#5b6ef5\" stroke-width=\"3\"/><polygon points=\"70,70 120,30 240,30 190,70\" fill=\"#dfe6ff\" stroke=\"#5b6ef5\" stroke-width=\"3\"/><polygon points=\"190,70 240,30 240,130 190,170\" fill=\"#cdd8ff\" stroke=\"#5b6ef5\" stroke-width=\"3\"/><text x=\"130\" y=\"192\" text-anchor=\"middle\" fill=\"#3346c9\" font-weight=\"700\">가로<\/text><text x=\"60\" y=\"122\" text-anchor=\"end\" fill=\"#3346c9\" font-weight=\"700\">높이<\/text><text x=\"228\" y=\"118\" fill=\"#3346c9\" font-weight=\"700\">세로<\/text><\/svg><\/div>\n    <div class=\"formulagrid\">\n      <div><b>원의 둘레<\/b><br>지름 × 3.14<\/div>\n      <div><b>원의 넓이<\/b><br>반지름 × 반지름 × 3.14<\/div>\n      <div><b>직육면체 부피<\/b><br>가로 × 세로 × 높이<\/div>\n      <div><b>직육면체 겉넓이<\/b><br>(가로×세로 + 가로×높이 + 세로×높이) × 2<\/div>\n    <\/div>\n    <div class=\"exbox\"><b>단위<\/b> 부피 1,000cm³ = 1L &nbsp;|&nbsp; 겉넓이는 여섯 면의 넓이를 모두 더한 값<\/div>\n    ", "problems": [{"id": "m10-1", "tag": "기본 확인", "prompt": "원과 직육면체의 기본 계산이에요.", "parts": [{"q": "① 반지름이 5cm인 원의 넓이는? (cm²)", "ans": ["78.5", "78.5cm2"], "hint": "5 × 5 × 3.14", "kind": "input", "choices": null}, {"q": "② 지름이 10cm인 원의 둘레는? (cm)", "ans": ["31.4", "31.4cm"], "hint": "지름 × 3.14", "kind": "input", "choices": null}, {"q": "③ 가로 4cm, 세로 3cm, 높이 2cm인 직육면체의 부피는? (cm³)", "ans": ["24", "24cm3"], "hint": "가로 × 세로 × 높이", "kind": "input", "choices": null}]}, {"id": "m10-2", "tag": "기본 확인", "prompt": "겉넓이와 역산 문제예요.", "parts": [{"q": "① 가로 4cm, 세로 3cm, 높이 2cm인 직육면체의 겉넓이는? (cm²)", "ans": ["52", "52cm2"], "hint": "(가로×세로 + 가로×높이 + 세로×높이) × 2", "kind": "input", "choices": null}, {"q": "② 반지름이 4cm인 원의 넓이는? (cm²)", "ans": ["50.24", "50.24cm2"], "hint": "4 × 4 × 3.14", "kind": "input", "choices": null}, {"q": "③ 부피가 60cm³이고 밑넓이가 15cm²인 직육면체의 높이는? (cm)", "ans": ["4", "4cm"], "hint": "부피 = 밑넓이 × 높이", "kind": "input", "choices": null}]}, {"id": "m10-3", "tag": "생각 넓히기", "prompt": "원 모양 화단 문제예요.", "parts": [{"q": "① 반지름이 10m인 원 모양 화단의 넓이는 몇 m², 둘레는 몇 m일까요? (예: 314 / 62.8)", "ans": ["314/62.8", "314 62.8", "314m2/62.8m"], "hint": "지름은 20m예요. 넓이는 반지름으로!", "kind": "input", "choices": null}, {"q": "② 넓이가 113.04cm²인 원의 반지름은 몇 cm일까요?", "ans": ["6", "6cm"], "hint": "113.04 ÷ 3.14 = 반지름 × 반지름", "kind": "input", "choices": null}]}, {"id": "m10-4", "tag": "생각 넓히기", "prompt": "수조와 거꾸로 풀기예요.", "parts": [{"q": "① 가로 50cm, 세로 30cm, 높이 40cm인 직육면체 수조에 물을 가득 채우면 몇 L일까요?", "ans": ["60", "60L", "60000cm3"], "hint": "부피를 cm³로 구한 뒤 1,000으로 나눠요.", "kind": "input", "choices": null}, {"q": "② 넓이가 78.5cm²인 원의 반지름은 몇 cm일까요?", "ans": ["5", "5cm"], "hint": "78.5 ÷ 3.14 = 25", "kind": "input", "choices": null}]}]}]}, "eng": {"name": "영어", "icon": "🔤", "units": [{"id": "e1", "code": "Unit 1", "emoji": "🕰️", "title": "be동사 & 일반동사 (현재·과거)", "tagline": "상태는 be, 행동은 일반동사", "goal": "be동사와 일반동사의 현재형·과거형을 구별해 문장을 만들 수 있어요.", "concept": "\n    <p class=\"lead\"><b>be동사<\/b>(am/is/are)는 \"~이다, ~에 있다\"처럼 <b>상태<\/b>를, <b>일반동사<\/b>(play, go…)는 <b>행동<\/b>을 나타내요.<\/p>\n    <div class=\"formula\"><span class=\"fc\">I<\/span><span class=\"op\">+<\/span><span class=\"fc\">am<\/span><span class=\"op\">/<\/span><span class=\"fc\">He, She, It<\/span><span class=\"op\">+<\/span><span class=\"fc\">is<\/span><span class=\"op\">/<\/span><span class=\"fc\">You, We, They<\/span><span class=\"op\">+<\/span><span class=\"fc\">are<\/span><\/div>\n    <div class=\"formula past\"><span class=\"fc\">I, He, She, It<\/span><span class=\"op\">+<\/span><span class=\"fc\">was<\/span><span class=\"op\">/<\/span><span class=\"fc\">You, We, They<\/span><span class=\"op\">+<\/span><span class=\"fc\">were<\/span><\/div>\n    <div class=\"twocol\">\n      <div class=\"colbox\"><b>현재<\/b><br>I <b>play<\/b> soccer.<br>He <b>plays<\/b> soccer. <span class=\"small\">(3인칭 단수 → -s)<\/span><br>They <b>don't<\/b> play.<\/div>\n      <div class=\"colbox\"><b>과거<\/b><br>I <b>played<\/b> soccer. <span class=\"small\">(규칙 -ed)<\/span><br>I <b>went<\/b> to Busan. <span class=\"small\">(불규칙)<\/span><br>I <b>didn't<\/b> go.<\/div>\n    <\/div>\n    <div class=\"exbox\"><b>불규칙 과거형<\/b> go→went, eat→ate, see→saw, have→had, do→did, buy→bought, come→came, take→took, make→made, run→ran, write→wrote<\/div>\n    <div class=\"exbox warn\"><b>함정<\/b> didn't 뒤에는 항상 <b>동사원형<\/b>! (didn't <u>went<\/u> ✗ → didn't <u>go<\/u> ○)<\/div>\n    ", "words": [{"w": "travel", "m": "여행하다", "ex": "I want to travel around the world."}, {"w": "visit", "m": "방문하다", "ex": "We visited our grandmother yesterday."}, {"w": "arrive", "m": "도착하다", "ex": "They arrived at the airport at nine."}, {"w": "leave", "m": "떠나다", "ex": "The train left early in the morning."}, {"w": "ticket", "m": "표, 승차권", "ex": "I bought two tickets for the movie."}, {"w": "luggage", "m": "짐", "ex": "My luggage was very heavy."}, {"w": "journey", "m": "여정, 여행", "ex": "It was a long journey."}, {"w": "museum", "m": "박물관", "ex": "We went to the science museum."}, {"w": "usually", "m": "보통, 대개", "ex": "She usually walks to school."}, {"w": "yesterday", "m": "어제", "ex": "I was busy yesterday."}], "problems": [{"id": "e1-1", "tag": "기본 확인", "prompt": "빈칸에 알맞은 be동사를 쓰세요.", "parts": [{"q": "① I ___ at the museum yesterday.", "ans": ["was"], "hint": "yesterday → 과거, 주어 I", "kind": "input", "choices": null}, {"q": "② They ___ very tired now.", "ans": ["are"], "hint": "now → 현재, 주어 They", "kind": "input", "choices": null}, {"q": "③ She ___ my cousin.", "ans": ["is"], "hint": "주어 She는 3인칭 단수", "kind": "input", "choices": null}, {"q": "④ We ___ at the beach last Sunday.", "ans": ["were"], "hint": "last Sunday → 과거, 주어 We", "kind": "input", "choices": null}, {"q": "⑤ ___ you ready for the trip?", "ans": ["Are"], "hint": "의문문은 be동사가 문장 앞으로!", "kind": "input", "choices": null}]}, {"id": "e1-2", "tag": "기본 확인", "prompt": "다음 동사의 과거형을 쓰세요.", "parts": [{"q": "① go → ___", "ans": ["went"], "hint": "불규칙 동사예요.", "kind": "input", "choices": null}, {"q": "② eat → ___", "ans": ["ate"], "hint": "불규칙 동사예요.", "kind": "input", "choices": null}, {"q": "③ buy → ___", "ans": ["bought"], "hint": "불규칙 동사예요.", "kind": "input", "choices": null}, {"q": "④ study → ___", "ans": ["studied"], "hint": "자음 + y는 y를 i로!", "kind": "input", "choices": null}, {"q": "⑤ run → ___", "ans": ["ran"], "hint": "불규칙 동사예요.", "kind": "input", "choices": null}, {"q": "⑥ take → ___", "ans": ["took"], "hint": "불규칙 동사예요.", "kind": "input", "choices": null}]}, {"id": "e1-3", "tag": "기본 확인", "prompt": "틀린 부분만 바르게 고쳐 쓰세요.", "parts": [{"q": "① She go to the library every Saturday. → (go를 고쳐서)", "ans": ["goes"], "hint": "주어 She는 3인칭 단수", "kind": "input", "choices": null}, {"q": "② I didn't went to school yesterday. → (went를 고쳐서)", "ans": ["go"], "hint": "didn't 뒤에는 동사원형", "kind": "input", "choices": null}, {"q": "③ He don't like carrots. → (don't를 고쳐서)", "ans": ["doesn't", "does not"], "hint": "3인칭 단수 부정은 doesn't", "kind": "input", "choices": null}]}, {"id": "e1-4", "tag": "기본 확인", "prompt": "단어를 바르게 배열해 문장을 만드세요.", "parts": [{"q": "① 우리는 지난주에 부산에 갔다.", "ans": ["We went to Busan last week."], "hint": "주어 → 동사 → 장소 → 때 순서예요.", "kind": "order", "choices": ["We", "went", "to", "Busan", "last", "week."]}, {"q": "② 나는 생선을 좋아하지 않는다.", "ans": ["I do not like fish."], "hint": "일반동사 부정은 do not + 동사원형", "kind": "order", "choices": ["I", "do", "not", "like", "fish."]}]}, {"id": "e1-5", "tag": "기본 확인", "prompt": "현재형 문장을 과거형으로 바꿔 배열하세요.", "parts": [{"q": "① He plays soccer after school. (과거형으로)", "ans": ["He played soccer after school."], "hint": "plays → played, 나머지는 그대로", "kind": "order", "choices": ["He", "played", "soccer", "after", "school."]}, {"q": "② They are at the airport. (과거형으로)", "ans": ["They were at the airport."], "hint": "are → were", "kind": "order", "choices": ["They", "were", "at", "the", "airport."]}, {"q": "③ She has a new ticket. (과거형으로)", "ans": ["She had a new ticket."], "hint": "has → had", "kind": "order", "choices": ["She", "had", "a", "new", "ticket."]}]}, {"id": "e1-6", "tag": "생각 넓히기", "prompt": "우리말을 영어 문장으로 만들어 보세요.", "parts": [{"q": "① 나는 어제 할머니 댁에 갔다.", "ans": ["I went to my grandmother's house yesterday."], "hint": "go의 과거형 went, 장소는 to + 집", "kind": "order", "choices": ["I", "went", "to", "my", "grandmother's", "house", "yesterday."]}, {"q": "② 그녀는 보통 버스로 학교에 간다.", "ans": ["She usually goes to school by bus."], "hint": "빈도부사 usually는 일반동사 앞에!", "kind": "order", "choices": ["She", "usually", "goes", "to", "school", "by", "bus."]}]}]}, {"id": "e2", "code": "Unit 2", "emoji": "📸", "title": "현재진행형 & 미래 표현", "tagline": "지금 하는 일, 곧 할 일", "goal": "현재진행형과 will / be going to를 상황에 맞게 쓸 수 있어요.", "concept": "\n    <p class=\"lead\"><b>현재진행형<\/b>은 \"지금 이 순간 하고 있는 일\"이에요. <b>be동사 + 동사-ing<\/b> 모양을 기억하세요.<\/p>\n    <div class=\"formula\"><span class=\"fc\">주어<\/span><span class=\"op\">+<\/span><span class=\"fc\">am / is / are<\/span><span class=\"op\">+<\/span><span class=\"fc\">동사-ing<\/span><\/div>\n    <div class=\"rulebox\"><span class=\"ri\">-ing<\/span> 대부분 그냥 붙이기: read → reading, play → playing<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">-ing<\/span> e로 끝나면 e를 빼기: make → making, write → writing<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">-ing<\/span> 단모음 + 단자음이면 자음 한 번 더: run → running, sit → sitting<\/div>\n    <div class=\"formula future\"><span class=\"fc\">will<\/span><span class=\"op\">+<\/span><span class=\"fc\">동사원형<\/span><span class=\"op\">|<\/span><span class=\"fc\">be going to<\/span><span class=\"op\">+<\/span><span class=\"fc\">동사원형<\/span><\/div>\n    <div class=\"twocol\">\n      <div class=\"colbox\"><b>will<\/b><br>그 자리에서 결정, 예측<br><i>\"The phone is ringing.\" \"I'll answer it.\"<\/i><\/div>\n      <div class=\"colbox\"><b>be going to<\/b><br>이미 정해 둔 계획<br><i>We are going to visit Jeju next month.<\/i><\/div>\n    <\/div>\n    ", "words": [{"w": "plan", "m": "계획, 계획하다", "ex": "What is your plan for the weekend?"}, {"w": "prepare", "m": "준비하다", "ex": "She is preparing for the trip."}, {"w": "pack", "m": "짐을 싸다", "ex": "I am packing my bag now."}, {"w": "airport", "m": "공항", "ex": "We are going to the airport soon."}, {"w": "flight", "m": "항공편", "ex": "Our flight leaves at seven."}, {"w": "tomorrow", "m": "내일", "ex": "It will rain tomorrow."}, {"w": "weekend", "m": "주말", "ex": "I am going to study this weekend."}, {"w": "weather", "m": "날씨", "ex": "The weather is getting cold."}, {"w": "ready", "m": "준비된", "ex": "Are you ready to go?"}, {"w": "soon", "m": "곧", "ex": "They will arrive soon."}], "problems": [{"id": "e2-1", "tag": "기본 확인", "prompt": "다음 동사에 -ing를 붙여 쓰세요.", "parts": [{"q": "① make → ___", "ans": ["making"], "hint": "e로 끝나면 e를 빼요.", "kind": "input", "choices": null}, {"q": "② run → ___", "ans": ["running"], "hint": "단모음 + 단자음!", "kind": "input", "choices": null}, {"q": "③ swim → ___", "ans": ["swimming"], "hint": "단모음 + 단자음!", "kind": "input", "choices": null}, {"q": "④ write → ___", "ans": ["writing"], "hint": "e로 끝나면 e를 빼요.", "kind": "input", "choices": null}, {"q": "⑤ study → ___", "ans": ["studying"], "hint": "y는 그대로 두고 -ing", "kind": "input", "choices": null}, {"q": "⑥ sit → ___", "ans": ["sitting"], "hint": "단모음 + 단자음!", "kind": "input", "choices": null}]}, {"id": "e2-2", "tag": "기본 확인", "prompt": "괄호 안의 동사를 현재진행형으로 바꿔 문장을 완성하세요.", "parts": [{"q": "① Look! The baby ___ (sleep).", "ans": ["is sleeping"], "hint": "주어 The baby → is", "kind": "input", "choices": null}, {"q": "② I ___ (do) my homework now.", "ans": ["am doing"], "hint": "주어 I → am", "kind": "input", "choices": null}, {"q": "③ They ___ (not / play) soccer now.", "ans": ["are not playing", "aren't playing"], "hint": "부정은 be + not + -ing", "kind": "input", "choices": null}]}, {"id": "e2-3", "tag": "기본 확인", "prompt": "will과 be going to 중 알맞은 것을 고르세요.", "parts": [{"q": "① (전화가 울린다) I ___ answer it!", "ans": ["will"], "hint": "지금 그 자리에서 결정했어요.", "kind": "choice", "choices": ["will", "be going to"]}, {"q": "② We ___ visit Grandma this weekend. (이미 정한 계획)", "ans": ["be going to"], "hint": "이미 정해 둔 계획이에요.", "kind": "choice", "choices": ["will", "be going to"]}]}, {"id": "e2-4", "tag": "기본 확인", "prompt": "단어를 배열해 문장을 만드세요.", "parts": [{"q": "① 우리는 제주도를 방문할 예정이다.", "ans": ["We are going to visit Jeju."], "hint": "be going to + 동사원형", "kind": "order", "choices": ["We", "are", "going", "to", "visit", "Jeju."]}, {"q": "② 내일 비가 올까?", "ans": ["Will it rain tomorrow?"], "hint": "의문문은 Will이 문장 앞으로!", "kind": "order", "choices": ["Will", "it", "rain", "tomorrow?"]}]}, {"id": "e2-5", "tag": "생각 넓히기", "prompt": "틀린 문장을 바르게 고쳐요.", "parts": [{"q": "① He is runing now. → (runing을 고쳐서)", "ans": ["running"], "hint": "단모음 + 단자음이면 한 번 더!", "kind": "input", "choices": null}, {"q": "② 다음 중 바르게 고친 문장은?", "ans": ["I will go to school tomorrow."], "hint": "will 뒤에 오는 동사의 모양을 보세요.", "kind": "choice", "choices": ["I will go to school tomorrow.", "I will going to school tomorrow.", "I will to go to school tomorrow.", "I am will go to school tomorrow."]}]}]}, {"id": "e3", "code": "Unit 3", "emoji": "🔑", "title": "조동사 (can, may, must, should)", "tagline": "동사를 도와주는 동사", "goal": "can, may, must, should의 뜻과 쓰임을 구별해 쓸 수 있어요.", "concept": "\n    <p class=\"lead\">조동사는 <b>동사를 도와주는 동사<\/b>예요. 뒤에는 <b>항상 동사원형<\/b>이 와요.<\/p>\n    <table class=\"gtable\">\n      <tr><th>조동사<\/th><th>뜻 · 쓰임<\/th><th>예문<\/th><\/tr>\n      <tr><td><b>can<\/b><\/td><td>~할 수 있다(능력), ~해도 된다(허락)<\/td><td>I <b>can<\/b> swim.<\/td><\/tr>\n      <tr><td><b>may<\/b><\/td><td>~해도 된다(허락), ~일지도 모른다(추측)<\/td><td><b>May<\/b> I come in?<\/td><\/tr>\n      <tr><td><b>must<\/b><\/td><td>~해야 한다(의무) / must not ~하면 안 된다(금지)<\/td><td>You <b>must<\/b> wear a helmet.<\/td><\/tr>\n      <tr><td><b>should<\/b><\/td><td>~하는 게 좋겠다(충고)<\/td><td>You <b>should<\/b> drink water.<\/td><\/tr>\n    <\/table>\n    <div class=\"exbox\"><b>규칙<\/b> 조동사 뒤에는 -s, -ed, to를 붙이지 않아요. <b>She can swim.<\/b> (can swims ✗)<\/div>\n    <div class=\"exbox warn\"><b>must vs should<\/b> must는 꼭 해야 하는 일(규칙·법), should는 하면 좋은 일(권유)이에요.<\/div>\n    ", "words": [{"w": "borrow", "m": "빌리다", "ex": "May I borrow your pen?"}, {"w": "wear", "m": "입다, 착용하다", "ex": "You must wear a helmet."}, {"w": "helmet", "m": "안전모", "ex": "Put on your helmet before you ride."}, {"w": "medicine", "m": "약", "ex": "You should take this medicine."}, {"w": "careful", "m": "조심하는", "ex": "Be careful on the stairs."}, {"w": "early", "m": "일찍", "ex": "You should go to bed early."}, {"w": "practice", "m": "연습하다", "ex": "You must practice every day."}, {"w": "possible", "m": "가능한", "ex": "It is possible to finish today."}, {"w": "quiet", "m": "조용한", "ex": "Please be quiet in the library."}, {"w": "together", "m": "함께", "ex": "We can do it together."}], "problems": [{"id": "e3-1", "tag": "기본 확인", "prompt": "빈칸에 알맞은 조동사를 고르세요.", "parts": [{"q": "① You ___ wear a seat belt. (안전 규칙)", "ans": ["must"], "hint": "안전 규칙은 꼭 지켜야 해요.", "kind": "choice", "choices": ["can", "may", "must", "should"]}, {"q": "② ___ I borrow your pen? (공손한 허락)", "ans": ["May"], "hint": "공손히 허락을 구할 때 쓰는 조동사!", "kind": "choice", "choices": ["Can", "May", "Must", "Should"]}, {"q": "③ You look tired. You ___ go to bed early.", "ans": ["should"], "hint": "권하면 좋을 때 쓰는 조동사!", "kind": "choice", "choices": ["can", "may", "must", "should"]}, {"q": "④ Birds ___ fly.", "ans": ["can"], "hint": "새가 가진 능력이에요.", "kind": "choice", "choices": ["can", "may", "must", "should"]}]}, {"id": "e3-2", "tag": "기본 확인", "prompt": "틀린 부분만 바르게 고쳐 쓰세요.", "parts": [{"q": "① She can swims well. → (swims를 고쳐서)", "ans": ["swim"], "hint": "조동사 뒤는 동사원형", "kind": "input", "choices": null}, {"q": "② You must to finish it today. → (to finish를 고쳐서)", "ans": ["finish", "must finish"], "hint": "must 뒤에 to는 필요 없어요.", "kind": "input", "choices": null}, {"q": "③ He should goes home now. → (goes를 고쳐서)", "ans": ["go"], "hint": "should 뒤는 동사원형", "kind": "input", "choices": null}]}, {"id": "e3-3", "tag": "기본 확인", "prompt": "같은 뜻이 되도록 조동사를 사용해 배열하세요.", "parts": [{"q": "① It is necessary for you to wear a helmet. (must 사용)", "ans": ["You must wear a helmet."], "hint": "\"꼭 해야 한다\" → must", "kind": "order", "choices": ["You", "must", "wear", "a", "helmet."]}, {"q": "② It is a good idea to drink water. (should 사용)", "ans": ["You should drink water."], "hint": "\"하면 좋다\" → should", "kind": "order", "choices": ["You", "should", "drink", "water."]}]}, {"id": "e3-4", "tag": "기본 확인", "prompt": "단어를 배열해 문장을 만드세요.", "parts": [{"q": "① 너는 나를 도와줄 수 있니?", "ans": ["Can you help me?"], "hint": "의문문은 조동사가 앞으로!", "kind": "order", "choices": ["Can", "you", "help", "me?"]}, {"q": "② 우리는 여기서 담배를 피우면 안 된다.", "ans": ["We must not smoke here."], "hint": "금지는 must not", "kind": "order", "choices": ["We", "must", "not", "smoke", "here."]}]}, {"id": "e3-5", "tag": "생각 넓히기", "prompt": "우리말을 영어로 만들어 보세요.", "parts": [{"q": "① 나는 수영할 수 있다.", "ans": ["I can swim."], "hint": "능력은 can", "kind": "order", "choices": ["I", "can", "swim."]}, {"q": "② 너는 일찍 자는 게 좋겠어.", "ans": ["You should go to bed early."], "hint": "충고는 should", "kind": "order", "choices": ["You", "should", "go", "to", "bed", "early."]}]}]}, {"id": "e4", "code": "Unit 4", "emoji": "📏", "title": "비교급과 최상급", "tagline": "더 크다, 가장 크다", "goal": "형용사·부사의 비교급과 최상급을 만들어 비교할 수 있어요.", "concept": "\n    <p class=\"lead\">두 개를 비교하면 <b>비교급(-er / more)<\/b>, 셋 이상 중 최고를 말하면 <b>최상급(-est / the most)<\/b>이에요.<\/p>\n    <table class=\"gtable\">\n      <tr><th>종류<\/th><th>만드는 법<\/th><th>예<\/th><\/tr>\n      <tr><td>짧은 단어(1음절)<\/td><td>-er / -est<\/td><td>tall → taller → tallest<\/td><\/tr>\n      <tr><td>단모음 + 단자음<\/td><td>자음 한 번 더 + -er / -est<\/td><td>big → bigger → biggest<\/td><\/tr>\n      <tr><td>자음 + y<\/td><td>y → i + -er / -est<\/td><td>happy → happier → happiest<\/td><\/tr>\n      <tr><td>긴 단어(2음절 이상)<\/td><td>more / the most + 형용사<\/td><td>expensive → more expensive → the most expensive<\/td><\/tr>\n      <tr><td>불규칙<\/td><td>모양이 바뀜<\/td><td>good → better → best / bad → worse → worst<\/td><\/tr>\n    <\/table>\n    <div class=\"formula\"><span class=\"fc\">A<\/span><span class=\"op\">+<\/span><span class=\"fc\">비교급<\/span><span class=\"op\">+<\/span><span class=\"fc\">than<\/span><span class=\"op\">+<\/span><span class=\"fc\">B<\/span><\/div>\n    <div class=\"formula\"><span class=\"fc\">A<\/span><span class=\"op\">+<\/span><span class=\"fc\">the 최상급<\/span><span class=\"op\">+<\/span><span class=\"fc\">in / of + 범위<\/span><\/div>\n    <div class=\"exbox\">He is <b>taller than<\/b> me. &nbsp;|&nbsp; This is <b>the most interesting<\/b> book <b>in<\/b> the library.<\/div>\n    ", "words": [{"w": "cheap", "m": "싼", "ex": "This bag is cheaper than that one."}, {"w": "expensive", "m": "비싼", "ex": "That watch is very expensive."}, {"w": "heavy", "m": "무거운", "ex": "My bag is heavier than yours."}, {"w": "light", "m": "가벼운", "ex": "This box is lighter than that box."}, {"w": "fast", "m": "빠른", "ex": "A plane is faster than a train."}, {"w": "slow", "m": "느린", "ex": "The bus is slower than the subway."}, {"w": "popular", "m": "인기 있는", "ex": "This song is the most popular now."}, {"w": "delicious", "m": "맛있는", "ex": "This is the most delicious cake."}, {"w": "wide", "m": "넓은", "ex": "The river is wider than the road."}, {"w": "narrow", "m": "좁은", "ex": "This street is narrower than that one."}], "problems": [{"id": "e4-1", "tag": "기본 확인", "prompt": "비교급과 최상급을 차례로 쓰세요. (예: taller / tallest)", "parts": [{"q": "① tall → ___ / ___", "ans": ["taller/tallest", "taller tallest", "taller, tallest"], "hint": "짧은 단어는 뒤에 붙여요.", "kind": "input", "choices": null}, {"q": "② big → ___ / ___", "ans": ["bigger/biggest", "bigger biggest", "bigger, biggest"], "hint": "단모음 + 단자음!", "kind": "input", "choices": null}, {"q": "③ happy → ___ / ___", "ans": ["happier/happiest", "happier happiest", "happier, happiest"], "hint": "y를 i로 바꿔요.", "kind": "input", "choices": null}, {"q": "④ expensive → ___ / ___", "ans": ["more expensive/most expensive", "moreexpensive/mostexpensive"], "hint": "긴 단어는 앞에 more/most!", "kind": "input", "choices": null}, {"q": "⑤ good → ___ / ___", "ans": ["better/best", "better best", "better, best"], "hint": "불규칙!", "kind": "input", "choices": null}, {"q": "⑥ many → ___ / ___", "ans": ["more/most", "more most", "more, most"], "hint": "불규칙!", "kind": "input", "choices": null}]}, {"id": "e4-2", "tag": "기본 확인", "prompt": "괄호 안의 말을 알맞은 형태로 바꿔 쓰세요.", "parts": [{"q": "① My bag is ___ (heavy) than yours.", "ans": ["heavier"], "hint": "y → i + -er", "kind": "input", "choices": null}, {"q": "② This is the ___ (good) movie of the year.", "ans": ["best"], "hint": "최상급 불규칙", "kind": "input", "choices": null}, {"q": "③ This book is ___ (interesting) than that one.", "ans": ["more interesting"], "hint": "긴 단어는 more", "kind": "input", "choices": null}]}, {"id": "e4-3", "tag": "기본 확인", "prompt": "틀린 부분만 바르게 고쳐 쓰세요.", "parts": [{"q": "① She is more tall than her brother. → (more tall을 고쳐서)", "ans": ["taller", "more tall을taller로"], "hint": "short 단어에는 -er!", "kind": "input", "choices": null}, {"q": "② He is the taller in his class. → (the taller를 고쳐서)", "ans": ["the tallest", "tallest"], "hint": "여럿 중 1등이면 최상급", "kind": "input", "choices": null}, {"q": "③ This is the most cheap bag. → (the most cheap을 고쳐서)", "ans": ["the cheapest", "cheapest"], "hint": "cheap은 짧은 단어!", "kind": "input", "choices": null}]}, {"id": "e4-4", "tag": "기본 확인", "prompt": "단어를 배열해 문장을 만드세요.", "parts": [{"q": "① 내 남동생은 나보다 키가 크다.", "ans": ["My brother is taller than me."], "hint": "A + 비교급 + than + B", "kind": "order", "choices": ["My", "brother", "is", "taller", "than", "me."]}, {"q": "② 이것은 가장 흥미로운 책이다.", "ans": ["This is the most interesting book."], "hint": "최상급은 the + most + 형용사", "kind": "order", "choices": ["This", "is", "the", "most", "interesting", "book."]}]}, {"id": "e4-5", "tag": "생각 넓히기", "prompt": "두 문장을 비교급을 사용해 한 문장으로 만드세요.", "parts": [{"q": "① Tom is 160 cm. Jiyong is 150 cm. (tall)", "ans": ["Tom is taller than Jiyong."], "hint": "키가 더 큰 쪽을 앞에!", "kind": "order", "choices": ["Tom", "is", "taller", "than", "Jiyong."]}, {"q": "② This bike is 200,000 won. That bike is 150,000 won. (expensive)", "ans": ["This bike is more expensive than that bike."], "hint": "비싼 쪽이 앞, long word → more", "kind": "order", "choices": ["This", "bike", "is", "more", "expensive", "than", "that", "bike."]}]}]}, {"id": "e5", "code": "Unit 5", "emoji": "❓", "title": "의문사 의문문 & 전치사", "tagline": "누가, 무엇을, 어디서", "goal": "의문사를 사용해 질문하고, 알맞은 전치사를 쓸 수 있어요.", "concept": "\n    <p class=\"lead\">의문사가 들어간 질문은 <b>의문사 + be동사/조동사 + 주어 + 동사<\/b> 순서예요.<\/p>\n    <table class=\"gtable\">\n      <tr><th>의문사<\/th><th>뜻<\/th><th>예문<\/th><\/tr>\n      <tr><td><b>Who<\/b><\/td><td>누구<\/td><td><b>Who<\/b> is that boy?<\/td><\/tr>\n      <tr><td><b>What<\/b><\/td><td>무엇, 무슨<\/td><td><b>What<\/b> is your favorite subject?<\/td><\/tr>\n      <tr><td><b>When<\/b><\/td><td>언제<\/td><td><b>When<\/b> is your birthday?<\/td><\/tr>\n      <tr><td><b>Where<\/b><\/td><td>어디<\/td><td><b>Where<\/b> do you live?<\/td><\/tr>\n      <tr><td><b>Why<\/b><\/td><td>왜 (답은 Because~)<\/td><td><b>Why<\/b> are you late?<\/td><\/tr>\n      <tr><td><b>How<\/b><\/td><td>어떻게, 얼마나<\/td><td><b>How<\/b> do you go to school?<\/td><\/tr>\n    <\/table>\n    <div class=\"formula\"><span class=\"fc\">의문사<\/span><span class=\"op\">+<\/span><span class=\"fc\">do/does/did · be · will<\/span><span class=\"op\">+<\/span><span class=\"fc\">주어<\/span><span class=\"op\">+<\/span><span class=\"fc\">동사<\/span><\/div>\n    <div class=\"exbox\"><b>전치사<\/b> at(시각·지점) on(요일·날짜) in(달·계절·도시) under(아래) between A and B(사이) next to(옆) with(함께) from(에서)<\/div>\n    ", "words": [{"w": "birthday", "m": "생일", "ex": "When is your birthday?"}, {"w": "subject", "m": "과목", "ex": "Math is my favorite subject."}, {"w": "library", "m": "도서관", "ex": "I read books in the library."}, {"w": "between", "m": "~사이에", "ex": "The bank is between the school and the park."}, {"w": "under", "m": "~아래에", "ex": "The cat is under the table."}, {"w": "next to", "m": "~옆에", "ex": "Sit next to me, please."}, {"w": "because", "m": "~때문에", "ex": "I was late because I missed the bus."}, {"w": "always", "m": "항상", "ex": "She always smiles."}, {"w": "famous", "m": "유명한", "ex": "This city is famous for its food."}, {"w": "minute", "m": "분", "ex": "It takes ten minutes by bus."}], "problems": [{"id": "e5-1", "tag": "기본 확인", "prompt": "빈칸에 알맞은 의문사를 고르세요.", "parts": [{"q": "① ___ is your birthday?", "ans": ["When"], "hint": "날짜를 묻고 있어요.", "kind": "choice", "choices": ["Who", "What", "When", "Where"]}, {"q": "② ___ do you go to school? — By bus.", "ans": ["How"], "hint": "답이 By bus라는 방법이에요.", "kind": "choice", "choices": ["Who", "When", "How", "Why"]}, {"q": "③ ___ are you sad? — Because I lost my phone.", "ans": ["Why"], "hint": "답이 Because로 시작해요.", "kind": "choice", "choices": ["What", "Why", "How", "Who"]}, {"q": "④ ___ is your favorite subject?", "ans": ["What"], "hint": "과목(것)을 묻는 말이에요.", "kind": "choice", "choices": ["Who", "What", "When", "How"]}, {"q": "⑤ ___ is that man? — He is my uncle.", "ans": ["Who"], "hint": "사람을 묻는 말이에요.", "kind": "choice", "choices": ["Who", "What", "Where", "How"]}]}, {"id": "e5-2", "tag": "기본 확인", "prompt": "단어를 배열해 의문문을 만드세요.", "parts": [{"q": "① 너는 그 표를 어디서 샀니?", "ans": ["Where did you buy the ticket?"], "hint": "의문사 + did + 주어 + 동사원형", "kind": "order", "choices": ["Where", "did", "you", "buy", "the", "ticket?"]}, {"q": "② 그녀는 언제 도착할까?", "ans": ["When will she arrive?"], "hint": "의문사 + will + 주어 + 동사원형", "kind": "order", "choices": ["When", "will", "she", "arrive?"]}, {"q": "③ 이 책은 얼마니?", "ans": ["How much is this book?"], "hint": "가격은 How much", "kind": "order", "choices": ["How", "much", "is", "this", "book?"]}]}, {"id": "e5-3", "tag": "기본 확인", "prompt": "빈칸에 알맞은 전치사를 고르세요.", "parts": [{"q": "① The cat is ___ the table. (테이블 아래)", "ans": ["under"], "hint": "테이블보다 아래쪽!", "kind": "choice", "choices": ["in", "on", "under", "between"]}, {"q": "② I get up ___ 7 o'clock.", "ans": ["at"], "hint": "시각(몇 시) 앞에는?", "kind": "choice", "choices": ["at", "on", "in", "under"]}, {"q": "③ My birthday is ___ May.", "ans": ["in"], "hint": "달 이름 앞에는?", "kind": "choice", "choices": ["at", "on", "in", "under"]}, {"q": "④ The bank is ___ the school and the park.", "ans": ["between"], "hint": "학교와 공원, 두 곳 사이!", "kind": "choice", "choices": ["at", "between", "under", "in"]}]}, {"id": "e5-4", "tag": "기본 확인", "prompt": "대화의 빈칸에 알맞은 의문사를 쓰세요.", "parts": [{"q": "① A: ___ are you late?  B: Because I missed the bus.", "ans": ["Why"], "hint": "답이 Because!", "kind": "input", "choices": null}, {"q": "② A: ___ do you live?  B: I live in Suwon.", "ans": ["Where"], "hint": "장소를 묻는 말", "kind": "input", "choices": null}]}, {"id": "e5-5", "tag": "생각 넓히기", "prompt": "우리말을 영어 의문문으로 만들어 보세요.", "parts": [{"q": "① 너는 어디에 사니?", "ans": ["Where do you live?"], "hint": "의문사 + do + 주어 + 동사원형", "kind": "order", "choices": ["Where", "do", "you", "live?"]}, {"q": "② 왜 어제 학교에 가지 않았니?", "ans": ["Why didn't you go to school yesterday?"], "hint": "과거 의문문은 didn't + 동사원형", "kind": "order", "choices": ["Why", "didn't", "you", "go", "to", "school", "yesterday?"]}]}]}, {"id": "e6", "code": "Unit 6", "emoji": "📖", "title": "짧은 영문 독해 3편 + 영작", "tagline": "여행 · 일상 · 과학 이야기", "goal": "짧은 글을 읽고 중요한 정보를 찾아 답할 수 있어요.", "concept": "\n    <p class=\"lead\">독해는 <b>세 번 읽기<\/b>가 좋아요. ① 누가·언제·어디 ② 무엇을 했나 ③ 왜·어떻게 느꼈나.<\/p>\n    <div class=\"rulebox\"><span class=\"ri\">①<\/span> 모르는 단어가 나와도 멈추지 말고 <b>문맥<\/b>으로 짐작해요.<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">②<\/span> 시간 단서(<b>last weekend, now, tomorrow<\/b>)로 시제를 확인해요.<\/div>\n    <div class=\"rulebox\"><span class=\"ri\">③<\/span> 대명사(it, they, he)가 <b>무엇을 가리키는지<\/b> 표시하며 읽어요.<\/div>\n    <div class=\"exbox\"><b>이 단원 단어<\/b> temple 사원 · stone 돌 · scared 무서운 · owner 주인 · worried 걱정하는 · planet 행성 · rise 떠오르다 · remember 기억하다<\/div>\n    ", "words": [{"w": "temple", "m": "사원, 절", "ex": "We visited an old temple."}, {"w": "stone", "m": "돌", "ex": "The stone stairs were old."}, {"w": "scared", "m": "무서운, 겁먹은", "ex": "I was scared at first."}, {"w": "owner", "m": "주인", "ex": "The owner of the wallet was a boy."}, {"w": "worried", "m": "걱정하는", "ex": "I was really worried."}, {"w": "planet", "m": "행성", "ex": "Our planet is always moving."}, {"w": "rise", "m": "떠오르다", "ex": "The sun rises in the east."}, {"w": "remember", "m": "기억하다", "ex": "Remember to bring your ticket."}], "problems": [{"id": "e6-1", "tag": "독해 1 · 여행", "prompt": "\n        <div class=\"passage\"><div class=\"ptitle\">A Weekend in Gyeongju<\/div>\n        <p>Last weekend, Jiyong and his family visited Gyeongju. They took a train early in the morning. The weather was sunny and warm. First, they went to Bulguksa Temple. The stone stairs were old and beautiful. Jiyong's father told him an old story about the temple.<\/p>\n        <p>After lunch, they rented bicycles and rode around a lake. Jiyong was a little scared at first, but soon he was laughing. In the evening, they ate a big dinner and went to bed early. \"Next time, I want to stay one more day,\" Jiyong said.<\/p><\/div>", "parts": [{"q": "① Where did Jiyong's family go last weekend?", "ans": ["Gyeongju"], "hint": "첫 문장에서 확인!", "kind": "choice", "choices": ["Gyeongju", "Busan", "Jeju", "Seoul"]}, {"q": "② How did they travel there?", "ans": ["By train"], "hint": "두 번째 문장!", "kind": "choice", "choices": ["By train", "By bus", "By car", "By plane"]}, {"q": "③ What did they do after lunch?", "ans": ["They rented bicycles and rode around a lake"], "hint": "점심 후 문단을 보세요.", "kind": "choice", "choices": ["They visited a temple", "They rented bicycles and rode around a lake", "They went shopping", "They took a train home"]}]}, {"id": "e6-2", "tag": "독해 2 · 일상", "prompt": "\n        <div class=\"passage\"><div class=\"ptitle\">The Lost Wallet<\/div>\n        <p>On Monday morning, Mina found a wallet on the street near her school. It had some money and a student card in it. She looked at the name on the card. The owner was a boy in the sixth grade.<\/p>\n        <p>Mina took the wallet to the school office. After lunch, the boy came to her classroom and said, \"Thank you so much. I was really worried.\" Mina smiled. She did not get any money for it, but she felt very happy. Helping someone is the best feeling.<\/p><\/div>", "parts": [{"q": "① What did Mina find on the street?", "ans": ["a wallet"], "hint": "첫 문장!", "kind": "choice", "choices": ["a wallet", "a phone", "a book", "a bag"]}, {"q": "② Where did she take it?", "ans": ["to the school office"], "hint": "두 번째 문단 첫 문장!", "kind": "choice", "choices": ["to the school office", "to the police station", "to her home", "to the library"]}, {"q": "③ How did Mina feel at the end?", "ans": ["happy"], "hint": "\"she felt very happy\"", "kind": "choice", "choices": ["happy", "sad", "angry", "tired"]}]}, {"id": "e6-3", "tag": "독해 3 · 과학", "prompt": "\n        <div class=\"passage\"><div class=\"ptitle\">Why Do We Have Day and Night?<\/div>\n        <p>The Earth is always turning around like a big ball. It takes 24 hours to turn around once. When one side of the Earth faces the sun, it is day on that side. The other side is dark, so it is night there. This is why we have day and night.<\/p>\n        <p>The Earth also moves around the sun. One trip around the sun takes about 365 days. That is one year. So the next time you see the sun rise, remember: our planet is moving all the time.<\/p><\/div>", "parts": [{"q": "① How long does the Earth take to turn around once?", "ans": ["24 hours"], "hint": "두 번째 문장!", "kind": "choice", "choices": ["24 hours", "365 days", "12 hours", "7 days"]}, {"q": "② Why is it night on the other side of the Earth?", "ans": ["Because that side faces away from the sun"], "hint": "\"The other side is dark...\"", "kind": "choice", "choices": ["Because that side faces away from the sun", "Because the sun goes to sleep", "Because the moon covers the sun", "Because the Earth stops moving"]}, {"q": "③ How long does one trip around the sun take?", "ans": ["about 365 days"], "hint": "두 번째 문단!", "kind": "choice", "choices": ["about 365 days", "24 hours", "about 100 years", "about 30 days"]}]}, {"id": "e6-4", "tag": "영작", "prompt": "배운 문법을 사용해 우리말을 영어로 만들어 보세요.", "parts": [{"q": "① 나는 작년에 제주도에 갔다.", "ans": ["I went to Jeju last year."], "hint": "go의 과거형 went, last year", "kind": "order", "choices": ["I", "went", "to", "Jeju", "last", "year."]}, {"q": "② 그녀는 지금 숙제를 하고 있다.", "ans": ["She is doing her homework now."], "hint": "현재진행형 be + -ing", "kind": "order", "choices": ["She", "is", "doing", "her", "homework", "now."]}, {"q": "③ 내일 비가 올까?", "ans": ["Will it rain tomorrow?"], "hint": "미래 의문문 Will + 주어", "kind": "order", "choices": ["Will", "it", "rain", "tomorrow?"]}]}]}]}};</script><script>
+const KEY='jiyong.study.v1';
+const PRAISE=['정답이에요! 완전 잘했어 👏','딱 맞았어! ⭐ 하나 더!','역시 지용이 👍','완벽해! 다음 문제로 가자!','우와, 이건 어려운 건데! 🎉','머리 좋은데? 😎'];
+const CHEER=['거의 다 왔어! 힌트를 볼까?','음, 한 번 더 생각해 보자 💪','아까워! 계산을 다시 확인해 봐','조금만 더! 할 수 있어 😤'];
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const subjOf=id=>id.charAt(0)==='m'?'math':'eng';
+function loadS(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');return Object.assign({subj:'math',done:{},wrong:{},combo:0,sound:true},d);}catch(e){return{subj:'math',done:{},wrong:{},combo:0,sound:true};}}
+let S=loadS();
+let view={tab:'learn',unit:null,step:0,review:null};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function units(){return DATA[S.subj].units;}
+function unitById(id){return units().find(u=>u.id===id);}
+function findP(pid){for(const u of units()){const p=u.problems.find(x=>x.id===pid);if(p)return{unit:u,prob:p};}return null;}
+function totalP(subj){return DATA[subj].units.reduce((a,u)=>a+u.problems.length,0);}
+function doneP(subj){return DATA[subj].units.reduce((a,u)=>a+u.problems.filter(p=>S.done[p.id]).length,0);}
+function wrongIds(){return Object.keys(S.wrong).filter(id=>subjOf(id)===S.subj&&findP(id));}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+/* ── 렌더 ── */
+function render(){
+  document.body.dataset.subj=S.subj;
+  $$('.segbtn').forEach(b=>b.classList.toggle('on',b.dataset.subj===S.subj));
+  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===view.tab));
+  const v=$('#view');
+  let html='';
+  if(view.review) html=reviewView();
+  else if(view.tab==='wrong') html=wrongView();
+  else if(view.unit) html=unitView();
+  else html=homeView();
+  v.innerHTML='<div class="wrap">'+html+'</div>';
+  v.scrollTop=0;
+  hud();
+}
+
+function hud(){
+  const t=totalP(S.subj), d=doneP(S.subj), w=wrongIds().length;
+  $('#starN').textContent=d; $('#starT').textContent='/'+t;
+  $('#comboN').textContent=S.combo||0;
+  $('#wrongCnt').textContent=w;
+  $('#gbar').style.width=(t?Math.round(d/t*100):0)+'%';
+  $('#soundBtn').textContent=S.sound?'🔊':'🔇';
+}
+
+function homeView(){
+  const us=units(), t=totalP(S.subj), d=doneP(S.subj), w=wrongIds().length;
+  let cards=us.map(u=>{
+    const n=u.problems.length, dn=u.problems.filter(p=>S.done[p.id]).length;
+    const pct=Math.round(dn/n*100);
+    return `<button class="ucard" data-act="open" data-id="${u.id}">
+      <div class="ue">${u.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="uc">${u.code}</div>
+        <h3>${u.title}</h3>
+        <div class="ut">${u.tagline}</div>
+        <div class="ubar"><i style="width:${pct}%"></i></div>
+        <div class="umeta"><span>${dn} / ${n} 문제</span><span class="st">★ ${dn}</span></div>
+      </div></button>`;
+  }).join('');
+  return `<div class="hero">
+      <div><h1>${S.subj==='math'?'수학':'영어'} 선행, 오늘은 몇 단원?</h1>
+      <p>문제를 맞히면 ⭐별이 쌓여요. 틀린 문제는 자동으로 <b>오답 복습장</b>에 모여요.</p></div>
+      <div class="hstats">
+        <div class="hstat"><b>${d}</b><span>모은 별</span></div>
+        <div class="hstat"><b>${t-d}</b><span>남은 문제</span></div>
+        <div class="hstat"><b>${w}</b><span>복습할 문제</span></div>
+      </div></div>
+    <div class="sectitle"><h2>${S.subj==='math'?'🧮 수학 10단원':'🔤 영어 6유닛'}</h2><span>카드를 눌러 시작!</span></div>
+    <div class="ugrid">${cards}</div>`;
+}
+
+function unitView(){
+  const u=unitById(view.unit);
+  if(!u){view.unit=null;return homeView();}
+  const n=u.problems.length;
+  const dots=[0,1,2].map(()=>'');
+  let dotsHtml='';
+  for(let i=0;i<=n+1;i++){
+    const cls=i===view.step?'dot on':(i===0?'dot done':'dot');
+    dotsHtml+=`<button class="${cls}" data-act="step" data-step="${i}" aria-label="단계 ${i}"></button>`;
+  }
+  const head=`<div class="uhead">
+      <button class="back" data-act="home">← 단원 목록</button>
+      <span class="code">${u.code}</span>
+      <h2>${u.emoji} ${u.title}</h2>
+      <div class="dots">${dotsHtml}</div>
+    </div>`;
+  let body='';
+  if(view.step===0) body=conceptCard(u);
+  else if(view.step>n) body=finishCard(u);
+  else body=probCard(u,u.problems[view.step-1],view.step,n,false);
+  return head+body;
+}
+
+function conceptCard(u){
+  const flash=u.words?`<div class="sectitle" style="margin:20px 0 6px"><h2 style="font-size:17px">🔤 필수 단어 ${u.words.length}개</h2><span>카드를 눌러 뜻을 확인!</span></div>
+    <div class="flashgrid">${u.words.map(w=>`<button class="flash" data-act="flip"><div class="inner">
+      <div class="face front"><b>${esc(w.w)}</b><span>눌러서 뜻 보기</span></div>
+      <div class="face back"><b>${esc(w.m)}</b><span>${esc(w.ex)}</span></div></div></button>`).join('')}</div>`:'';
+  return `<div class="card concept enter">
+    <div class="chead"><div class="ic">💡</div><div><div class="ct">개념 먼저 읽기</div><h3>${u.goal}</h3></div></div>
+    ${u.concept}
+    ${flash}
+    <div style="margin-top:22px"><button class="btn primary big" data-act="step" data-step="1">문제 풀기 시작 →</button></div>
+  </div>`;
+}
+
+function probCard(u,p,idx,n,isReview){
+  const solved=!!S.done[p.id];
+  const tagCls=p.tag.includes('생각')?'chal':(p.tag.includes('독해')?'read':(p.tag.includes('영작')?'write':''));
+  const parts=p.parts.map((pt,i)=>partHtml(pt,i)).join('');
+  return `<div class="card prob enter" data-prob="${p.id}">
+    <div class="phead">
+      <span class="tagchip ${tagCls}">${p.tag}</span>
+      ${isReview?'<span class="tagchip" style="background:#ffecec;color:#b23a3d">복습</span>':''}
+      <span class="pnum">${isReview?'':`문제 ${idx} / ${n}`}</span>
+      ${solved?'<span class="donechip">✓ 해결함</span>':''}
+    </div>
+    <div class="prompt">${p.prompt}</div>
+    ${parts}
+    <div class="pactions">
+      <button class="btn ghost" data-act="hint">💡 힌트</button>
+      <button class="btn primary" data-act="check">정답 확인</button>
+    </div>
+    <div class="nextwrap">
+      <div class="okbanner" id="banner"></div>
+      <button class="btn primary big" data-act="next">${isReview?'오답 복습장으로 →':(idx>=n?'단원 마무리 →':'다음 문제 →')}</button>
+    </div>
+  </div>`;
+}
+
+function partHtml(p,i){
+  const hint=p.hint?`<div class="phint">💡 ${p.hint}</div>`:'';
+  if(p.kind==='choice'){
+    const one=p.choices.every(c=>c.length<=14)?'':' one';
+    return `<div class="part" data-part="${i}" data-kind="choice">
+      <div class="q">${p.q}</div>
+      <div class="opts${one}">${p.choices.map(c=>`<button class="opt" data-act="opt" data-val="${esc(c)}">${c}</button>`).join('')}</div>
+      ${hint}<span class="mark"></span></div>`;
+  }
+  if(p.kind==='order'){
+    const toks=shuffle(p.choices).map(t=>`<button class="tok" data-act="tok" data-tok="${esc(t)}">${esc(t)}</button>`).join('');
+    return `<div class="part" data-part="${i}" data-kind="order">
+      <div class="q">${p.q}</div>
+      <div class="line" data-line></div>
+      <div class="pool">${toks}</div>
+      ${hint}<span class="mark"></span></div>`;
+  }
+  return `<div class="part" data-part="${i}" data-kind="input">
+    <label class="q">${p.q}</label>
+    <input class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${S.subj==='math'?'답을 입력하세요 (분수는 3/5처럼)':'답을 입력하세요'}">
+    ${hint}<span class="mark"></span></div>`;
+}
+
+function finishCard(u){
+  const n=u.problems.length, dn=u.problems.filter(p=>S.done[p.id]).length;
+  const wn=u.problems.filter(p=>S.wrong[p.id]).length;
+  const idx=units().findIndex(x=>x.id===u.id);
+  const nextU=units()[idx+1];
+  return `<div class="card finish enter">
+    <div class="big">${wn===0?'🏆':'🎉'}</div>
+    <h2>${wn===0?'완벽해요!':'단원 완성!'}</h2>
+    <p>${u.title} — ${dn} / ${n} 문제를 해결했어요.</p>
+    <div class="fstats">
+      <div class="fstat"><b>${dn}</b><span>해결한 문제</span></div>
+      <div class="fstat"><b>${wn}</b><span>복습할 문제</span></div>
+      <div class="fstat"><b>${doneP(S.subj)}</b><span>모은 별</span></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn ghost" style="flex:1;justify-content:center" data-act="home">단원 목록</button>
+      ${wn?`<button class="btn ghost" style="flex:1;justify-content:center" data-act="tab" data-tab="wrong">🔁 오답 복습</button>`:''}
+      ${nextU?`<button class="btn primary" style="flex:1;justify-content:center" data-act="open" data-id="${nextU.id}">다음 단원 →</button>`:`<button class="btn primary" style="flex:1;justify-content:center" data-act="home">처음으로</button>`}
+    </div>
+  </div>`;
+}
+
+function wrongView(){
+  const ids=wrongIds();
+  if(!ids.length) return `<div class="empty"><div class="e">🌱</div><h3>오답이 없어요!</h3>
+    <p>틀린 문제가 생기면 여기에 자동으로 모여요.<br>맞히면 목록에서 사라져요.</p>
+    <div style="margin-top:18px"><button class="btn primary" data-act="tab" data-tab="learn">📖 학습하러 가기</button></div></div>`;
+  const cards=ids.map(id=>{
+    const {unit,prob}=findP(id);
+    const first=prob.parts[0]?plainQ(prob.parts[0].q):'';
+    return `<button class="wcard" data-act="review" data-id="${id}">
+      <div class="we">🔁</div>
+      <div style="flex:1;min-width:0">
+        <div class="wt">${unit.code} · ${unit.title}</div>
+        <h4>${prob.tag}</h4>
+        <div class="wq">${esc(first)}</div>
+      </div>
+      <div class="go">다시 풀기</div></button>`;
+  }).join('');
+  return `<div class="sectitle"><h2>🔁 오답 복습장</h2><span>${ids.length}문제 · 맞히면 사라져요</span></div>
+    <div class="exbox" style="margin-top:0">💡 <b>팁</b> 틀린 문제는 그날 한 번, 3일 뒤 한 번 더 풀면 오래 기억에 남아요.</div>
+    <div class="wlist">${cards}</div>`;
+}
+
+function plainQ(html){
+  const d=document.createElement('div'); d.innerHTML=html;
+  d.querySelectorAll('.frac').forEach(f=>{
+    const p=[...f.children].map(c=>c.textContent.trim());
+    f.replaceWith(document.createTextNode(p[0]+'/'+p[1]));
+  });
+  return d.textContent.replace(/\s+/g,' ').trim();
+}
+
+function reviewView(){
+  const f=findP(view.review);
+  if(!f){view.review=null;return wrongView();}
+  return `<div class="uhead"><button class="back" data-act="backwrong">← 오답 복습장</button>
+    <span class="code">${f.unit.code}</span><h2>다시 풀기</h2></div>`+probCard(f.unit,f.prob,1,1,true);
+}
+
+/* ── 상호작용 ── */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(!t) return;
+  const act=t.dataset.act;
+  if(act==='subj'){S.subj=t.dataset.subj;view={tab:'learn',unit:null,step:0,review:null};save();render();}
+  else if(act==='tab'){view.tab=t.dataset.tab;view.review=null;if(view.tab==='learn')view.unit=null;render();}
+  else if(act==='open'){view.tab='learn';view.unit=t.dataset.id;view.step=0;view.review=null;render();}
+  else if(act==='home'){view.unit=null;view.step=0;view.review=null;render();}
+  else if(act==='step'){view.step=+t.dataset.step;render();}
+  else if(act==='flip'){t.classList.toggle('flip');}
+  else if(act==='hint'){const c=t.closest('.card');c.querySelectorAll('.phint').forEach(h=>h.classList.add('show'));}
+  else if(act==='opt'){const part=t.closest('.part');part.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));t.classList.add('sel');part.dataset.sel=t.dataset.val;}
+  else if(act==='tok'){const part=t.closest('.part');const pool=part.querySelector('.pool');const line=part.querySelector('.line');
+    (t.parentElement.classList.contains('pool')?line:pool).appendChild(t);}
+  else if(act==='check'){checkProblem(t.closest('.card'));}
+  else if(act==='next'){nextStep(t.closest('.card'));}
+  else if(act==='review'){view.tab='wrong';view.review=t.dataset.id;render();}
+  else if(act==='backwrong'){view.review=null;render();}
+});
+
+function norm(s){
+  return String(s).toLowerCase()
+    .replace(/[\s,\u00a0]/g,'')
+    .replace(/[()]/g,'')
+    .replace(/원|개|병|명|도막|컵|쪽|가지|번|살|cm2|cm²|cm|m2|m²|km|kg|ml|L|%|도|시|분/g,'')
+    .replace(/[.?!]/g,'')
+    .replace(/[과와]/g,'');
+}
+function matchPart(p,val){
+  if(p.kind==='choice') return val===p.ans[0];
+  const n=norm(val);
+  if(!n) return false;
+  return p.ans.some(a=>norm(a)===n);
+}
+function partValue(el){
+  const k=el.dataset.kind;
+  if(k==='choice') return el.dataset.sel||'';
+  if(k==='order') return [...el.querySelectorAll('.line .tok')].map(b=>b.dataset.tok).join(' ');
+  return el.querySelector('input').value;
+}
+
+function checkProblem(card){
+  const pid=card.dataset.prob;
+  const f=findP(pid); if(!f) return;
+  const p=f.prob;
+  const banner=card.querySelector('#banner');
+  const vals=p.parts.map((pt,i)=>partValue(card.querySelector(`[data-part="${i}"]`)));
+  if(vals.some(v=>!String(v).trim())){
+    banner.className='okbanner bad';
+    banner.innerHTML=`<span style="font-size:22px">✍️</span> 빈칸을 모두 채운 뒤 확인해 보자!`;
+    card.querySelector('.nextwrap').classList.add('show');
+    return;
+  }
+  let all=true;
+  p.parts.forEach((pt,i)=>{
+    const el=card.querySelector(`[data-part="${i}"]`);
+    const val=vals[i];
+    const ok=matchPart(pt,val);
+    el.classList.toggle('ok',ok); el.classList.toggle('no',!ok);
+    el.querySelector('.mark').textContent=ok?'✓':'✗';
+    const h=el.querySelector('.phint'); if(h&&!ok)h.classList.add('show');
+    if(!ok)all=false;
+  });
+  if(all){
+    const firstTime=!S.done[pid];
+    S.done[pid]=true; delete S.wrong[pid];
+    if(firstTime) S.combo=(S.combo||0)+1;
+    save();
+    card.classList.add('solved');
+    banner.className='okbanner';
+    banner.innerHTML=`<span style="font-size:22px">⭐</span> ${PRAISE[Math.floor(Math.random()*PRAISE.length)]}`;
+    card.querySelector('.nextwrap').classList.add('show');
+    card.querySelector('[data-act="check"]').disabled=true;
+    card.querySelectorAll('.inp,.opt,.tok').forEach(x=>x.style.pointerEvents='none');
+    burst(firstTime?6:3);
+    ding(true);
+    if(firstTime) hud();
+    card.scrollIntoView({behavior:'smooth',block:'start'});
+  } else {
+    if(!S.wrong[pid]) S.wrong[pid]=true;
+    S.combo=0; save();
+    banner.className='okbanner bad';
+    banner.innerHTML=`<span style="font-size:22px">🤔</span> ${CHEER[Math.floor(Math.random()*CHEER.length)]}`;
+    card.querySelector('.nextwrap').classList.add('show');
+    card.classList.remove('solved');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    ding(false);
+    hud();
+  }
+}
+
+function nextStep(card){
+  if(view.review){view.review=null;render();return;}
+  view.step=view.step+1;
+  render();
+}
+
+function burst(n){
+  const wrap=document.createElement('div');wrap.className='burst';
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');s.textContent=['★','✦','★','✧'][i%4];
+    s.style.setProperty('--x',(Math.random()*260-130).toFixed(0)+'px');
+    s.style.setProperty('--y',(-80-Math.random()*140).toFixed(0)+'px');
+    s.style.setProperty('--r',(Math.random()*80-40).toFixed(0)+'deg');
+    s.style.left='0';s.style.top='0';s.style.animationDelay=(i*40)+'ms';
+    wrap.appendChild(s);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(()=>wrap.remove(),1300);
+}
+
+let AC=null;
+function ding(ok){
+  if(!S.sound) return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.type='sine';
+    o.frequency.setValueAtTime(ok?880:300,AC.currentTime);
+    if(ok)o.frequency.setValueAtTime(1180,AC.currentTime+0.09);
+    g.gain.setValueAtTime(0.06,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.22);
+    o.start();o.stop(AC.currentTime+0.24);
+  }catch(e){}
+}
+
+$('#soundBtn').addEventListener('click',()=>{S.sound=!S.sound;save();hud();});
+$('#resetBtn').addEventListener('click',()=>{$('#modal').classList.add('show');});
+$('#mNo').addEventListener('click',()=>$('#modal').classList.remove('show'));
+$('#mYes').addEventListener('click',()=>{S.done={};S.wrong={};S.combo=0;save();$('#modal').classList.remove('show');
+  view={tab:'learn',unit:null,step:0,review:null};render();});
+
+render();
+</script></body></html>
