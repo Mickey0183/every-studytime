@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>12월 버스 지도 · Every Studytime</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="all" onerror="this.remove()">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b6ef5'/%3E%3Crect x='16' y='14' width='32' height='28' rx='8' fill='%23ffd24d'/%3E%3Crect x='21' y='20' width='9' height='8' rx='2' fill='%23fff'/%3E%3Crect x='34' y='20' width='9' height='8' rx='2' fill='%23fff'/%3E%3Ccircle cx='24' cy='46' r='4' fill='%23fff'/%3E%3Ccircle cx='40' cy='46' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="../index.html">← 학습</a>
+  <div class="ttl">🚌 12월 버스 지도<small>2호선 한 바퀴 · 하루에 한 역</small></div>
+  <div class="sp"></div>
+  <a class="navlink on" href="index.html">🗺️ <span>지도</span></a>
+  <a class="navlink" href="company.html">🏭 <span>회사</span></a>
+  <a class="tickpill" href="company.html" title="버스 티켓"><span>🎟️</span><b id="tkTop">0</b></a>
+</div>
+
+<main class="wrap">
+  <div id="hero"></div>
+
+  <div class="mapcard">
+    <div class="map-wrap"><svg id="map" class="map" viewBox="0 0 1000 640" role="img" aria-label="12월 버스 여행 지도"></svg></div>
+    <div class="maplegend">
+      <span><i style="background:#0f9d76"></i>숙제 완료 · 도착</span>
+      <span><i style="background:#5667f2"></i>오늘의 정류장</span>
+      <span><i style="background:#f0a500"></i>이동 중</span>
+      <span><i style="background:#fff;border:1.5px solid #c2ccdd"></i>아직 안 온 역</span>
+      <span>역을 누르면 설명이 나와요</span>
+    </div>
+  </div>
+
+  <div id="stcardBox"></div>
+  <div id="strip"></div>
+
+  <div class="sectitle"><h2>🎟️ 버스 티켓</h2><span>문제를 풀면 쌓여요</span></div>
+  <div id="tick"></div>
+
+  <div class="sectitle"><h2>📊 단원 진도체크</h2><span>첫 시도에 맞힌 문제만 세요</span></div>
+  <div class="tabs"><button class="tab on" data-subj="math">🧮 수학 20단원</button><button class="tab" data-subj="eng">🔤 영어 6유닛</button></div>
+  <div id="unitsMath"></div>
+  <div id="unitsEng" style="display:none"></div>
+
+  <div class="sectitle"><h2>🏭 오늘의 버스 회사</h2><span>매일 다른 회사가 찾아와요</span></div>
+  <div id="co"></div>
+
+  <div class="src">
+    <h4>지도 안내</h4>
+    <div style="font-size:12.5px;color:#66748f;font-weight:600;line-height:1.7;margin-top:6px">
+      역 이름과 순서는 실제 서울 지하철 <b>2호선</b>과 같아요. 지도 위 위치는 아이가 보기 쉽도록 그린 <b>노선 모식도</b>라서 실제 거리와는 조금 달라요.
+      버스 사진과 출처·라이선스는 <a href="company.html">회사 페이지</a> 아래에 모아 두었어요.
+    </div>
+  </div>
+  <div class="foot">Every Studytime · 가족 전용 학습 공간 · 검색 노출 없음</div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="route.js"></script>
+<script src="units.js"></script>
+<script src="state.js"></script>
+<script src="companies.js"></script>
+<script src="map.js"></script>
+</body></html>

@@ -1077,6 +1077,7 @@ b,strong{font-weight:800}
   <div class="hud" id="hudLearn">
     <div class="pill"><span style="color:#e8a100;font-size:16px">★</span><b class="n" id="starN">0</b><span id="starT">/0</span></div>
     <div class="pill combo">🔥 <b id="comboN">0</b></div>
+    <a class="pill" id="tkPill" href="bus/" title="버스 지도 · 모은 티켓" aria-label="버스 지도" style="background:#fff8e6;border-color:#f2dca6;color:#8a5b00;font-weight:900;text-decoration:none"><span>🎟️</span><b class="n" id="tkN" style="color:#8a5b00">0</b></a>
     <button class="iconbtn" id="soundBtn" aria-label="소리 켜기/끄기">🔊</button>
     <button class="iconbtn" id="resetBtn" aria-label="학습 기록 지우기">↺</button>
   </div>
@@ -1318,11 +1319,13 @@ function renderLearnSub(){
     <button class="chip ${lv.tab==='wrong'?'on':''}" data-act="tab" data-tab="wrong">🔁 오답 <span class="cnt">${w}</span></button>
     <button class="chip hwchip" data-act="today">📅 오늘의 숙제</button>
     <button class="chip" data-act="bus">🚌 버스 상식</button>
+    <a class="chip" href="bus/" style="text-decoration:none">🗺️ 버스 지도</a>
     <div class="gprog"><i style="width:${t?Math.round(d/t*100):0}%"></i></div>`;
 }
 function hudLearn(){
   $('#starN').textContent=doneP(S.subj); $('#starT').textContent='/'+totalP(S.subj);
   $('#comboN').textContent=S.combo||0; $('#soundBtn').textContent=S.sound?'🔊':'🔇';
+  const _tk=$('#tkN'); if(_tk) _tk.textContent=TR.tickets;
 }
 function renderLearn(){
   hudLearn();
@@ -1385,7 +1388,7 @@ function homeView(){
             <span class="mchip ${streak>0?'hot':''}">🔥 연속 ${streak}일</span>
             <span class="mchip">✍️ 오늘 푼 ${ts}</span>
             <span class="mchip">⭐ ${d} / ${t}</span>
-            <span class="mchip">🎟️ ${TR.tickets} / 20</span>
+            <a class="mchip" href="bus/" style="text-decoration:none">🎟️ ${TR.tickets} / 20 · 지도 →</a>
             <span class="mchip">🔁 오답 ${w}</span>
           </div>
         </div>
