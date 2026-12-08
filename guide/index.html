@@ -321,6 +321,49 @@ table.voc td.e{font-size:14.5px}
   .part .q{font-size:16.5px}
   .why{font-size:16px}
 }
+
+/* ── v4: 지용이 전송 알림 · 요청 · 아빠 답장 ── */
+#pop{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:18px;background:rgba(15,23,42,.5)}
+#pop.show{display:grid}
+.popcard{width:100%;max-width:380px;max-height:86vh;overflow:auto;background:#fff;border-radius:24px;padding:24px 22px 18px;
+  box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.popcard .pi{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;font-size:32px;
+  background:linear-gradient(135deg,#e6f8f1,#c8f0e2)}
+.popcard h2{font-size:20px;letter-spacing:-.5px;text-align:center;color:#0f172a}
+.popcard .psub{margin-top:4px;text-align:center;font-size:12.5px;font-weight:800;color:#64748b}
+.popcard .pbig{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.popcard .pbig div{background:#f6f8fc;border-radius:12px;padding:10px 8px;text-align:center}
+.popcard .pbig b{display:block;font-size:19px;font-weight:900;color:#0b7c6f;letter-spacing:-.5px}
+.popcard .pbig span{font-size:11px;font-weight:800;color:#64748b}
+.popcard .psec{margin-top:14px;font-size:12px;font-weight:900;letter-spacing:.06em;color:#64748b}
+.popcard .punit{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.popcard .punit span{background:#eef1fb;color:#3b4a86;font-size:12px;font-weight:800;border-radius:8px;padding:5px 9px}
+.popcard .preq{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.popcard .preq span{background:#fff1f7;color:#a3216a;font-size:13px;font-weight:900;border-radius:99px;padding:8px 13px}
+.popcard .pnote{margin-top:8px;background:#fff8fc;border:1px solid #ffd9e7;border-radius:12px;padding:10px 12px;
+  font-size:14.5px;font-weight:800;color:#7d2b4f;line-height:1.55}
+.popcard .pbtn{width:100%;min-height:50px;margin-top:16px;border-radius:14px;font-weight:900;font-size:15.5px;color:#fff;
+  background:linear-gradient(135deg,#0f9d76,#0b7c6f)}
+.popcard .pbtn2{width:100%;min-height:44px;margin-top:8px;border-radius:12px;font-weight:800;font-size:13.5px;color:#64748b;background:#f1f5f9}
+.reqcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 6px 20px rgba(28,37,55,.05)}
+.reqcard .rt{font-weight:900;font-size:16px;letter-spacing:-.3px;margin-bottom:8px}
+.reqlist{display:flex;flex-direction:column;gap:7px}
+.reqlist .it{display:flex;gap:9px;align-items:flex-start;background:#fff8fc;border:1px solid #ffe2ee;border-radius:12px;padding:10px 12px}
+.reqlist .it .w{flex:1;min-width:0}
+.reqlist .it b{display:block;font-size:14.5px;color:#7d2b4f;font-weight:900;line-height:1.45}
+.reqlist .it small{font-size:11.5px;color:#a86585;font-weight:800}
+.reqlist .it .when{font-size:11px;color:#94a3b8;font-weight:800;white-space:nowrap}
+.dadchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.dadchip{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid #ffd3e4;background:#fff;font-size:13.5px;
+  font-weight:900;color:#a3216a}
+.dadchip.on{background:linear-gradient(135deg,#ff5c9e,#ff85b3);border-color:#ff5c9e;color:#fff}
+.dadnote{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-family:inherit;
+  font-size:14.5px;background:#fbfcff;resize:vertical}
+.dadsend{margin-top:10px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:900;font-size:15px;color:#fff;
+  background:linear-gradient(135deg,#ff5c9e,#ff85b3)}
+.dadsend:disabled{opacity:.6}
+.dadsentmsg{margin-top:8px;font-size:13px;font-weight:800;color:#0b7c6f}
+.dadlog{margin-top:10px;font-size:12px;font-weight:700;color:#64748b;line-height:1.6}
 </style></head><body class="locked">
 <div id="lock">
   <form class="lockcard" id="lockForm" autocomplete="off">
@@ -388,7 +431,7 @@ function paint(){
   document.getElementById('tools').style.display=cur==='dash'?'none':'flex';
   applyHide();
   window.scrollTo({top:0});
-  if(cur==='dash') renderDash();
+  if(cur==='dash'){ renderDash(); if(typeof ensureCloud==='function') ensureCloud(); }
 }
 document.addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]'); if(tb&&NAV){cur=tb.dataset.tab;paint();}
@@ -432,6 +475,14 @@ async function submit(){
     NAV=data.nav;BOOKS=data.books;
     document.body.classList.remove('locked');
     paint(); pwEl.value=''; clearErr();
+    /* 서버(Apps Script)에서 지용이 최신 기록·알림을 받아 옵니다 */
+    if(typeof fetchCloud==='function'){
+      try{
+        await fetchCloud();
+        if(cur==='dash') renderDash();
+        showSubmitPopup();
+      }catch(e){}
+    }
   }catch(ex){
     pwEl.value=''; errEl.style.color='';
     err('비밀번호가 맞지 않아요. 다시 확인해 주세요.');
@@ -446,10 +497,66 @@ setTimeout(()=>pwEl.focus(),80);
 
 /* ═════════ 지용이 학습 현황 대시보드 ═════════ */
 const LKEY='jiyong.study.v1', TRKEY='jiyong.trip.v1', OKEY='jiyong.opic.v1', DADKEY='jiyong.dad.v1', IMPKEY='jiyong.dad.import.v1', AIKEY='jiyong.ai.v1';
+const SYNC_URL='https://script.google.com/macros/s/AKfycby4S39xihie3qSirIaV5VlGViPQc5DsJlbgJfjvt-dgQ8djCGwVp5Vt-ozlGvPSzV80Hg/exec';
+const DADSENDKEY='jiyong.dad.send.v1';
+const DAD_REPLIES=[
+  {id:'best', t:'👍 오늘 최고야!'},
+  {id:'snack', t:'🍔 간식 약속!'},
+  {id:'bus', t:'🚌 주말에 버스 타자!'},
+  {id:'free', t:'🎮 자유시간 30분 OK!'},
+  {id:'love', t:'❤️ 사랑해 Kevin!'}
+];
+let CLOUD=null, CLOUD_AT=null, CLOUD_ERR=null;
+
+async function fetchCloud(){
+  try{
+    const res=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});
+    const j=await res.json();
+    if(j&&j.ok){ CLOUD=j; CLOUD_AT=new Date().toISOString(); CLOUD_ERR=null; return j; }
+    CLOUD_ERR='서버 응답을 읽지 못했어요';
+  }catch(e){ CLOUD_ERR='인터넷 연결을 확인해 주세요'; }
+  return null;
+}
+let cloudTried=false;
+async function ensureCloud(){
+  if(CLOUD||cloudTried) return;
+  cloudTried=true;
+  await fetchCloud();
+  if(cur==='dash') renderDash();
+  showSubmitPopup();
+}
+function cloudData(){
+  if(!CLOUD||!CLOUD.record) return null;
+  const r=CLOUD.record, st=r.study||{}, rw=r.reward||{}, oc=(r.opic||{}).done||{};
+  const out={done:Object.assign({},st.done||{}), wrong:Object.assign({},st.wrong||{}), log:{},
+    tickets:+(rw.tickets||0), credits:+(rw.credits||0),
+    passes:(rw.passes||[]).slice(), posts:(rw.posts||[]).slice(),
+    opicDone:Object.keys(oc).filter(function(k){return oc[k];}).length,
+    aiCount:0, aiDone:0, aiWrong:0, importedAt:CLOUD.updatedAt||null, cloud:true};
+  const lg=st.log||{};
+  for(const k in lg){ const a=out.log[k]||(out.log[k]={solved:[],units:{},tickets:0});
+    a.solved=Array.from(new Set(lg[k].solved||[])); a.tickets=lg[k].tickets||0; a.units=Object.assign({},lg[k].units||{}); }
+  return out;
+}
+function hwSource(){
+  if(CLOUD&&CLOUD.record&&CLOUD.record.hw) return CLOUD.record.hw;
+  return ls('jiyong.hw.v3')||((ls(IMPKEY)||{}).hw)||{};
+}
+function fmtTime(iso){
+  const d=new Date(iso); if(isNaN(d)) return '';
+  const h=d.getHours(), m=String(d.getMinutes()).padStart(2,'0');
+  return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m;
+}
+function fmtDay(iso){
+  const d=new Date(iso); if(isNaN(d)) return '';
+  return (d.getMonth()+1)+'월 '+d.getDate()+'일';
+}
+
 function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
 function todayKey(off){const d=new Date();if(off)d.setDate(d.getDate()+off);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function mergeData(){
+  const cd=cloudData(); if(cd) return cd;
   const s=ls(LKEY)||{}, t=ls(TRKEY)||{}, o=ls(OKEY)||{}, a=ls(AIKEY)||{}, imp=ls(IMPKEY)||null;
   const out={done:{},wrong:{},log:{},tickets:+(t.tickets||0),credits:+(t.credits||0),
     passes:(t.passes||[]).slice(),posts:(t.posts||[]).slice(),opicDone:Object.keys(o.done||{}).filter(k=>o.done[k]).length,
@@ -491,7 +598,7 @@ function renderDash(){
   const todayCheck=dad[tk]||{};
   const recentPosts=D.posts.slice(-3).reverse().map(p=>`<div class="it"><b>${p.title||'여행기'}</b><span>${p.place||''} ${p.date||''}</span></div>`).join('');
 
-  const hwAll=ls('jiyong.hw.v3')||((ls(IMPKEY)||{}).hw)||{};
+  const hwAll=hwSource();
   const _hwKey='d'+tk.replace(/-/g,'');
   const hwDay=(hwAll&&hwAll.days&&hwAll.days[_hwKey])?hwAll.days[_hwKey]:null;
   const hwTotal=(hwDay&&hwDay.total)||5, hwN=(hwDay&&hwDay.n)||0;
@@ -542,6 +649,10 @@ function renderDash(){
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn2 pri" id="saveDad">오늘 점검 저장</button>
         <button class="btn2" id="copySummary">현황 요약 복사</button></div>
     </div>
+    <div class="sectitle" style="display:flex;gap:10px;align-items:baseline;margin:22px 2px 10px"><h2 style="font-size:17px">💌 지용이가 보낸 마음</h2><span style="font-size:12px;color:#64748b">전송할 때마다 여기에 모여요</span></div>
+    <div class="reqcard" id="reqCard"></div>
+    <div class="sectitle" style="display:flex;gap:10px;align-items:baseline;margin:22px 2px 10px"><h2 style="font-size:17px">💌 아들에게 답장·응원 보내기</h2><span style="font-size:12px;color:#64748b">보내면 Kevin 화면에 팝업으로 떠요</span></div>
+    <div class="dcard" id="dadSendCard"></div>
     <div class="sectitle" style="display:flex;gap:10px;align-items:baseline;margin:22px 2px 10px"><h2 style="font-size:17px">📥 다른 기기 기록 불러오기</h2><span style="font-size:12px;color:#64748b">지용이 화면의 📤 코드를 붙여넣기</span></div>
     <div class="dcard">
       <div style="font-size:12.5px;color:#64748b;margin-bottom:8px">지용이 기기에서 <b>여행 일기 → 📤 기록 보내기</b>로 복사한 코드를 넣어 주세요. 같은 기기라면 자동으로 이미 보여요.</div>
@@ -549,7 +660,14 @@ function renderDash(){
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn2 pri" id="doImport">기록 불러오기</button>
         <button class="btn2" id="clearImport">불러온 기록 지우기</button></div>
     </div>`;
-  document.getElementById('refreshDash').onclick=renderDash;
+  document.getElementById('refreshDash').onclick=async()=>{
+    const btn=document.getElementById('refreshDash');
+    if(btn){btn.disabled=true;btn.textContent='불러오는 중…';}
+    await fetchCloud(); renderDash();
+    toast2(CLOUD?'서버에서 최신 기록을 불러왔어요':(CLOUD_ERR||'불러오지 못했어요'));
+  };
+  paintReqCard();
+  paintDadCard();
   document.getElementById('saveDad').onclick=()=>{
     const d=ls(DADKEY)||{}; d[tk]={done:document.getElementById('dadCheck').checked,memo:document.getElementById('dadMemo').value,at:new Date().toISOString()};
     localStorage.setItem(DADKEY,JSON.stringify(d)); renderDash(); };
@@ -569,6 +687,121 @@ function renderDash(){
     try{await navigator.clipboard.writeText(txt);toast2('요약을 복사했어요');}catch(e){alert(txt);}
   };
 }
+/* ══════════ 💌 지용이 요청 · 아빠 답장 ══════════ */
+function esc2(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+function loadDadSend(){
+  const d=ls(DADSENDKEY)||{};
+  return {pick:DAD_REPLIES.some(function(r){return r.id===d.pick;})?d.pick:null, note:String(d.note||'').slice(0,120)};
+}
+let DS=loadDadSend();
+function saveDadSend(){try{localStorage.setItem(DADSENDKEY,JSON.stringify(DS));}catch(e){}}
+
+function latestRequests(){
+  const un=CLOUD&&CLOUD.unread&&CLOUD.unread.summary;
+  if(un&&((un.requests||[]).length||un.note)) return {at:(CLOUD.unread.at||CLOUD.unread.serverAt), requests:un.requests||[], note:un.note||''};
+  if(CLOUD&&CLOUD.record&&((CLOUD.record.requests||[]).length||CLOUD.record.note)) return {at:CLOUD.record.savedAt||CLOUD.updatedAt, requests:CLOUD.record.requests||[], note:CLOUD.record.note||''};
+  return null;
+}
+function paintReqCard(){
+  const el=document.getElementById('reqCard'); if(!el) return;
+  if(!CLOUD){
+    el.innerHTML='<div class="rt">☁️ 서버 기록을 불러오지 못했어요</div><div style="font-size:13px;color:#64748b;font-weight:700">'+(CLOUD_ERR||'새로고침을 한 번 눌러 주세요')+'</div>';
+    return;
+  }
+  const last=latestRequests();
+  const log=(CLOUD.requestLog||[]).slice().reverse();
+  const lastHtml=last?`<div class="reqlist"><div class="it"><span style="font-size:20px">💌</span><div class="w">
+      <b>${(last.requests||[]).map(esc2).join(' · ')||'한 줄 메모'}</b>
+      ${last.note?`<small>“${esc2(last.note)}”</small>`:''}
+    </div><span class="when">${fmtDay(last.at)} ${fmtTime(last.at)}</span></div></div>`
+    :'<div style="font-size:13.5px;color:#64748b;font-weight:700">아직 보낸 요청이 없어요. Kevin이 보내면 여기에 바로 떠요.</div>';
+  const hist=log.length>1?`<div class="dadlog"><b>최근 보낸 기록</b><br>${log.slice(0,5).map(function(r){
+    return '· '+(r.requests||[]).map(esc2).join(' · ')+((r.note)?' “'+esc2(r.note)+'”':'')+' — '+fmtDay(r.at)+' '+fmtTime(r.at);
+  }).join('<br>')}</div>`:(log.length?`<div class="dadlog">최근 보낸 시각 ${fmtDay(log[0].at)} ${fmtTime(log[0].at)}</div>`:'');
+  el.innerHTML='<div class="rt">💌 지용이가 보낸 마음 · 요청</div>'+lastHtml+hist;
+}
+function paintDadCard(){
+  const el=document.getElementById('dadSendCard'); if(!el) return;
+  el.innerHTML=`<div style="font-weight:900;font-size:15px;margin-bottom:2px">💌 아들에게 답장·응원 보내기</div>
+    <div style="font-size:12.5px;color:#64748b;font-weight:700">하나를 골라 보내면 Kevin 화면에 팝업이 떠요. 하루에 여러 번도 괜찮아요.</div>
+    <div class="dadchips">${DAD_REPLIES.map(function(r){
+      return '<button class="dadchip'+(DS.pick===r.id?' on':'')+'" data-reply="'+r.id+'">'+r.t+'</button>';
+    }).join('')}</div>
+    <textarea class="dadnote" id="dadNote" maxlength="120" placeholder="한 줄 더 (선택) — 예: 오늘 수학 3문제 잘했어!">${esc2(DS.note)}</textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
+      <button class="dadsend" id="dadSend">아들에게 전송하기</button>
+      <span class="dadsentmsg" id="dadSendMsg"></span>
+    </div>
+    ${(CLOUD&&CLOUD.dadLog&&CLOUD.dadLog.length)?'<div class="dadlog"><b>최근 보낸 답장</b><br>'+CLOUD.dadLog.slice().reverse().slice(0,5).map(function(l){
+      return '· '+esc2(l.text||'')+(l.note?' “'+esc2(l.note)+'”':'')+' — '+fmtDay(l.at)+' '+fmtTime(l.at);}).join('<br>')+'</div>':''}`;
+  el.querySelectorAll('[data-reply]').forEach(function(b){
+    b.onclick=function(){
+      DS.pick=(DS.pick===b.dataset.reply)?null:b.dataset.reply; saveDadSend();
+      el.querySelectorAll('[data-reply]').forEach(function(x){x.classList.toggle('on',x.dataset.reply===DS.pick);});
+    };
+  });
+  const nt=document.getElementById('dadNote');
+  if(nt) nt.oninput=function(){DS.note=nt.value.slice(0,120);saveDadSend();};
+  const sd=document.getElementById('dadSend');
+  if(sd) sd.onclick=async function(){
+    const text=(DAD_REPLIES.find(function(r){return r.id===DS.pick;})||{}).t||'';
+    const note=DS.note.trim();
+    if(!text&&!note){ document.getElementById('dadSendMsg').textContent='보낼 내용을 골라 주세요'; return; }
+    sd.disabled=true; document.getElementById('dadSendMsg').textContent='보내는 중…';
+    try{
+      const res=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'dad_send', text:text, note:note, at:new Date().toISOString()})});
+      const j=await res.json();
+      if(j&&j.ok){
+        document.getElementById('dadSendMsg').textContent='✅ 아들에게 전송 완료!';
+        DS={pick:null,note:''}; saveDadSend();
+        await fetchCloud();
+        setTimeout(function(){ paintDadCard(); },600);
+      }else{
+        document.getElementById('dadSendMsg').textContent='보내지 못했어요. 다시 시도해 주세요';
+      }
+    }catch(e){ document.getElementById('dadSendMsg').textContent='인터넷 연결을 확인해 주세요'; }
+    sd.disabled=false;
+  };
+}
+
+/* 전송 알림 팝업 */
+function showSubmitPopup(){
+  const m=document.getElementById('pop'), c=document.getElementById('popCard');
+  if(!m||!c) return;
+  const un=CLOUD&&CLOUD.unread;
+  if(!un){ m.classList.remove('show'); return; }
+  const sm=un.summary||{};
+  const hw=sm.homework||{};
+  const units=(sm.todayUnits||[]).map(function(u){return '<span>'+esc2(u.title)+' '+u.n+'문제</span>';}).join('')
+    || '<span>오늘 푼 단원 기록이 없어요</span>';
+  const reqs=(sm.requests||[]).map(function(r){return '<span>'+esc2(r)+'</span>';}).join('');
+  const at=un.at||un.serverAt;
+  c.innerHTML=`<div class="pi">📲</div>
+    <h2>지용이가 보냈어요!</h2>
+    <div class="psub">${fmtDay(at)} ${fmtTime(at)} · 아직 확인 전</div>
+    <div class="pbig">
+      <div><b>${sm.todaySolved!=null?sm.todaySolved:'-'}</b><span>오늘 푼 문제</span></div>
+      <div><b>${sm.tickets!=null?sm.tickets:'-'}</b><span>버스 티켓</span></div>
+      <div><b>${hw.n!=null?hw.n+'/'+hw.total:'-'}</b><span>오늘 숙제</span></div>
+    </div>
+    <div class="psec">오늘 푼 단원</div><div class="punit">${units}</div>
+    ${reqs?`<div class="psec">💌 지용이의 요청</div><div class="preq">${reqs}</div>`:''}
+    ${sm.note?`<div class="pnote">“${esc2(sm.note)}”</div>`:''}
+    <button class="pbtn" id="popOk">확인했어요</button>
+    <button class="pbtn2" id="popLater">나중에 볼게요</button>`;
+  m.classList.add('show');
+  document.getElementById('popOk').onclick=async function(){
+    const id=un.id;
+    m.classList.remove('show');
+    if(CLOUD&&CLOUD.unread) CLOUD.unread=null;
+    try{ await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'ack', id:id})}); }catch(e){}
+    renderDash();
+  };
+  document.getElementById('popLater').onclick=function(){ m.classList.remove('show'); };
+}
 function toast2(msg){const el=document.createElement('div');el.textContent=msg;el.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:99px;font:800 13px/1.3 Pretendard,sans-serif;z-index:999';document.body.appendChild(el);setTimeout(()=>el.remove(),1800);}
 </script>
+<div id="pop" role="dialog" aria-modal="true" aria-label="지용이 알림"><div class="popcard" id="popCard"></div></div>
 </body></html>

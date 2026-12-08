@@ -94,6 +94,18 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    var LK = window.BUSLOCK ? window.BUSLOCK.status() : { locked: false };
+    if (LK.locked) {                       /* 오늘 숙제 전에는 회사 사진·설명을 잠가 둡니다 */
+      var lb = document.getElementById('lockbox');
+      if (lb) lb.innerHTML = window.BUSLOCK.gateHtml('company');
+      if ($('#hero')) $('#hero').innerHTML = '';
+      if ($('#grid')) $('#grid').innerHTML = '';
+      if ($('#srcbox')) $('#srcbox').style.display = 'none';
+      Array.prototype.forEach.call(document.querySelectorAll('.sectitle'), function (el) { el.style.display = 'none'; });
+      document.title = '🔒 오늘의 버스 회사 · Every Studytime';
+      if (window.BUSLOCK.watch) window.BUSLOCK.watch(function () { location.reload(); });
+      return;
+    }
     if (!LIST.length) { $('#hero').innerHTML = '<div class="card">회사 목록을 불러오지 못했어요.</div>'; return; }
     $('#hero').innerHTML = detailHtml(showIdx) + nextHtml();
     $('#grid').innerHTML = gridHtml();
