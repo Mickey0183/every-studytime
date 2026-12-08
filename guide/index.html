@@ -701,6 +701,8 @@ function latestRequests(){
   const un=CLOUD&&CLOUD.unread&&CLOUD.unread.summary;
   if(un&&((un.requests||[]).length||un.note)) return {at:(CLOUD.unread.at||CLOUD.unread.serverAt), requests:un.requests||[], note:un.note||''};
   if(CLOUD&&CLOUD.record&&((CLOUD.record.requests||[]).length||CLOUD.record.note)) return {at:CLOUD.record.savedAt||CLOUD.updatedAt, requests:CLOUD.record.requests||[], note:CLOUD.record.note||''};
+  const log=(CLOUD&&CLOUD.requestLog)||[];
+  if(log.length){ const r=log[log.length-1]; return {at:r.at, requests:r.requests||[], note:r.note||''}; }
   return null;
 }
 function paintReqCard(){
