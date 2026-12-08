@@ -616,7 +616,7 @@ function renderDash(){
       </div>
       <div class="dh-bar"><div class="track"><i style="width:${hwPct}%"></i></div><b>${hwPct}%</b></div>
     </div>
-    <div class="dashhead"><div><h2>📊 지용이 학습 현황</h2><div class="sub">${tk} 기준 · 같은 기기 기록은 자동 연동${D.importedAt?' · 보낸 기록 '+String(D.importedAt).slice(0,10)+' 반영':''}</div></div>
+    <div class="dashhead"><div><h2>📊 지용이 학습 현황</h2><div class="sub">${tk} 기준 · 같은 기기 기록은 자동 연동${D.importedAt?' · 서버 최신 '+fmtDay(D.importedAt)+' '+fmtTime(D.importedAt):''}</div></div>
       <div class="sp"></div><button class="btn2" id="refreshDash">↻ 새로고침</button></div>
     <div class="dgrid">
       <div class="dcard dstat"><b>${(tl.solved||[]).length}</b><span>오늘 푼 문제</span></div>
