@@ -75,15 +75,22 @@
   function claimRewards() {
     var S = readS(), gained = 0;
     (window.BUS_UNITS || []).forEach(function (u) {
-      var ids = Object.keys(S.done).filter(function (id) { return id.indexOf(u.id + '-') === 0; });
-      var first = ids.filter(function (id) { return S.first[id]; });
-      if (first.length !== u.n) return; // 단원 전부를 첫 시도로 통과했을 때만
-      var sets = Math.floor(u.n / 3);
+      // 문제 id는 '단원id-번호'라서 3문제 묶음(세트)을 그대로 되짚을 수 있다
+      var firstN = {};
+      Object.keys(S.done).forEach(function (id) {
+        if (!S.first[id]) return;
+        var m = id.match(new RegExp('^' + u.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-(\\d+)$'));
+        if (m) firstN[+m[1]] = true;
+      });
+      var sets = Math.floor(u.n / 3), allFirst = true, i;
+      for (i = 1; i <= u.n; i++) if (!firstN[i]) { allFirst = false; break; }
       for (var s = 0; s < sets; s++) {
+        var chunkOk = true;
+        for (var k = 1; k <= 3; k++) if (!firstN[s * 3 + k]) chunkOk = false;
         var key = u.id + '#' + s;
-        if (!S.rew.sets[key]) { S.rew.sets[key] = true; gained++; }
+        if (chunkOk && !S.rew.sets[key]) { S.rew.sets[key] = true; gained++; }
       }
-      if (!S.rew.units[u.id]) { S.rew.units[u.id] = true; gained++; }
+      if (allFirst && !S.rew.units[u.id]) { S.rew.units[u.id] = true; gained++; }
     });
     if (gained) { wr(SKEY, S); addTickets(gained, 'unit'); }
     return gained;
