@@ -9,6 +9,7 @@
 
   var now = new Date(), todayStr = ST.dstr(now);
   var S = ST.readS(), TR = ST.readTR(), HW = ST.readHW();
+  var LK = window.BUSLOCK ? window.BUSLOCK.status() : { locked: false, n: 0, total: 5, pct: 0 };
   var stations = R.stations;
   var y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
   var monthStart = ST.parseDay(R.month + '-01');
@@ -258,6 +259,17 @@
   var MONTH_KO = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
   function heroHtml() {
     var t = todayState, tt = todayStation, ns = nextStation;
+    if (LK.locked && t.k !== 'done') {
+      return '<section class="today">' +
+        '<div class="eyebrow">TODAY\'S BUS · ' + (inMonth ? MONTH_KO[m - 1] + ' ' + d + '일' : MONTH_KO[monthStart.getMonth()] + ' 여행') + '</div>' +
+        '<h1>오늘 숙제를 마치면 버스가 <b>출발</b>해요 🚌</h1>' +
+        '<p>숙제 <b>' + (LK.total - LK.n) + '문제</b>만 더 풀면 버스가 다음 역으로 달려가요!</p>' +
+        '<div class="lkbar" style="margin-top:14px;max-width:360px"><i style="width:' + LK.pct + '%;background:linear-gradient(90deg,#ffd58a,#e0a020)"></i></div>' +
+        '<div class="row" style="margin-top:14px">' +
+        '  <a class="tbtn solid" href="../index.html?today=1">📅 오늘 숙제 하러 가기 (' + LK.n + ' / ' + LK.total + ')</a>' +
+        '  <a class="tbtn" href="company.html">🏭 버스 회사</a>' +
+        '</div></section>';
+    }
     var title, sub, badge;
     if (t.k === 'done') {
       badge = '오늘 숙제 완료 · 버스 도착!';
@@ -393,7 +405,32 @@
       '</div></div>';
   }
 
+  function lockCompanyHtml() {
+    return '<div class="lkgate">' +
+      '<div class="lkic">🔒</div>' +
+      '<div class="lkt">🏭 오늘의 버스 회사</div>' +
+      '<p class="lk1">오늘 숙제를 끝내면 오늘의 버스 회사 <b>사진과 설명</b>이 열려요!</p>' +
+      '<div class="lkprog"><span>오늘 푼 문제</span><b>' + LK.n + ' / ' + LK.total + '</b></div>' +
+      '<div class="lkbar"><i style="width:' + LK.pct + '%"></i></div>' +
+      '<a class="lkbtn" href="../index.html?today=1">📅 오늘 숙제 하러 가기</a>' +
+      '</div>';
+  }
+
   function renderAll() {
+    if (LK.locked) {
+      $('#hero').innerHTML = heroHtml();
+      var mc = document.querySelector('.mapcard');
+      if (mc) mc.innerHTML = window.BUSLOCK.gateHtml('map');
+      $('#strip').innerHTML = '';
+      var scb = $('#stcardBox'); if (scb) scb.innerHTML = '';
+      $('#tick').innerHTML = ticketsHtml();
+      $('#unitsMath').innerHTML = unitsHtml('math');
+      $('#unitsEng').innerHTML = unitsHtml('eng');
+      $('#co').innerHTML = lockCompanyHtml();
+      var tk = $('#tkTop'); if (tk) tk.textContent = TR.tickets;
+      $$('.daybox').forEach(function (b) { b.addEventListener('click', function () { toast('🔒 오늘 숙제를 끝내면 지도가 열려요!'); }); });
+      return;
+    }
     $('#hero').innerHTML = heroHtml();
     $('#strip').innerHTML = stripHtml();
     $('#tick').innerHTML = ticketsHtml();
@@ -439,7 +476,9 @@
       });
     });
     var rt = null;
+    if (LK.locked && window.BUSLOCK.watch) window.BUSLOCK.watch(function () { location.reload(); });
     window.addEventListener('resize', function () {
+      if (LK.locked) return;
       clearTimeout(rt);
       rt = setTimeout(function () { renderMap(); placeBus(false); }, 220);
     });
