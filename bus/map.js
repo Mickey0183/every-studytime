@@ -167,13 +167,14 @@
     pts = stations.map(function (s) { return pr(s.lat, s.lon); });
     dotBoxes = []; labelBoxes = [];
     pts.forEach(function (p) { dotBoxes.push({ x1: p.x - 8 * UPPX, y1: p.y - 8 * UPPX, x2: p.x + 8 * UPPX, y2: p.y + 8 * UPPX }); });
-    /* 버스가 서는 자리를 미리 비워 둔다 (이름표가 버스를 가리지 않게) */
+    /* 버스가 달리는 자리(어제 역 → 오늘 역)를 미리 비워 둔다 — 이름표가 버스에 가리지 않게 */
     (function () {
       var i = Math.max(1, todayDay) - 1, a = i > 0 ? pts[i - 1] : pts[0], b = pts[i];
-      var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-      var pp = park({ x: b.x, y: b.y, a: ang });
-      var hw = 24 * UPPX, hh = 18 * UPPX;
-      labelBoxes.push({ x1: pp.x - hw, y1: pp.y - hh, x2: pp.x + hw, y2: pp.y + hh });
+      var m = 30 * UPPX;
+      labelBoxes.push({
+        x1: Math.min(a.x, b.x) - m, y1: Math.min(a.y, b.y) - m,
+        x2: Math.max(a.x, b.x) + m, y2: Math.max(a.y, b.y) + m
+      });
     })();
     var li = lastIdx();
     svg.innerHTML = '<g>' + bg() + '</g>' +
@@ -206,7 +207,7 @@
     return best;
   }
   function park(p) {           // 진행 방향 기준 위쪽으로 살짝 비켜 이름표를 가리지 않게
-    var rad = p.a * Math.PI / 180, off = 13 * UPPX;
+    var rad = p.a * Math.PI / 180, off = 19 * UPPX;
     return { x: p.x + Math.sin(rad) * off, y: p.y - Math.cos(rad) * off, a: p.a };
   }
   function drawBus(x, yy, a, bob) {
