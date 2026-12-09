@@ -41,7 +41,7 @@
 
   function areaBar(k, v) {
     var col = v >= 80 ? '#0f9d76' : v >= 66 ? '#5667f2' : v >= 50 ? '#f0a500' : '#d94848';
-    return '<div class="oex-abar"><span class="lb">' + X.AREA_LABEL[k] + '</span>' +
+    return '<div class="oex-abar"><span class="lb">' + X.AREA_LABEL[k] + '<em>' + (X.AREA_EN[k] || '') + '</em></span>' +
       '<span class="tr"><i style="width:' + v + '%;background:' + col + '"></i></span>' +
       '<b style="color:' + col + '">' + v + '</b></div>';
   }
@@ -63,7 +63,7 @@
     return '<section class="oex-hero">' +
       '<div class="oex-eyebrow">OPIC AL MOCK TEST · 실전 모의고사</div>' +
       '<h1>실제 시험 그대로 — <em>15문항 Full</em> · <em>8문항 Short</em></h1>' +
-      '<p>배경 설문 12개 이상 → 난이도 1~6단계 → Eva 음성 질문 → 말로 답하면 <b>예상 등급 · 영역별 점수 · 보완 설명</b>까지. 응시 기록은 이 기기에 쌓여 점수 추이로 보여요.</p>' +
+      '<p>배경 설문 12개 이상 → 난이도 1~6단계 → Eva 음성 질문 → 말로 답하면 <b>AI 평가관이 ACTFL OPIc 기준으로 채점</b>해 예상 등급 · 4대 영역 점수 · 문장 교정까지 보여 줘요. 응시 기록은 이 기기에 쌓여 점수 추이로 보여요.</p>' +
       '<div class="oex-cta"><button class="oexbtn primary" data-act="oxsetup">🎬 실전 시험 보기</button>' +
       '<button class="oexbtn ghost" data-act="oxhist">📊 누적 기록 · 점수 추이</button></div>' +
       stat + draftHtml + '</section>';
@@ -82,7 +82,7 @@
     var rows = last.map(function (r) {
       return '<button class="oex-hrow" data-act="oxdetail" data-id="' + r.id + '">' +
         '<span class="when">' + dstr(r.at) + '</span>' +
-        '<span class="md">' + (r.mode === 'full' ? 'Full' : 'Short') + ' · ' + r.level + '단계</span>' +
+        '<span class="md">' + (r.mode === 'full' ? 'Full' : 'Short') + ' · ' + r.level + '단계' + (r.engine === 'ai' ? ' · 🤖' : '') + '</span>' +
         '<span class="gr ' + gradeClass(r.grade) + '">' + r.grade + '</span>' +
         '<b class="sc">' + r.score + '점</b><span class="go">보기 →</span></button>';
     }).join('');
@@ -149,7 +149,7 @@
 
       '<div class="oex-startbar"><div class="s">' + (OE.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + OE.level + ' · 설문 ' + OE.survey.length + '개</div>' +
       '<button class="oexbtn primary" data-act="oxstart" id="oexStart"' + (ok ? '' : ' disabled') + '>🎬 시험 시작</button></div>' +
-      '<div class="oex-note">질문은 원어민 여성 음성(Eva)으로 들려주고, 답변은 마이크로 말하거나 직접 입력할 수 있어요. 채점은 이 브라우저 안에서 규칙 기반으로 계산되고, 인터넷 없이도 동작합니다.</div>' +
+      '<div class="oex-note">질문은 원어민 여성 음성(Eva)으로 들려주고, 답변은 마이크로 말하거나 직접 입력할 수 있어요. 제출하면 AI 평가관이 ACTFL OPIc 네 가지 기준(과제 수행·맥락/어휘·문단 구성·전달력)으로 채점하고, AI가 응답하지 않으면 이 기기에서 규칙 기반으로 임시 채점해 그 사실을 표시합니다.</div>' +
       '</div>';
   }
 
@@ -294,28 +294,121 @@
     var e = OE.exam;
     var empty = e.ans.filter(function (a) { return !String(a || '').trim(); }).length;
     if (empty && !confirm('아직 ' + empty + '문항이 비어 있어요. 그래도 채점할까요?')) return;
-    var g = X.gradeExam(e.qs, e.ans, e.spoken, e.secs);
-    var rec = {
-      id: 'ox' + Date.now(), at: new Date().toISOString(), mode: e.mode, level: e.level,
-      survey: e.survey, topics: e.topics, grade: g.grade, score: g.score, areas: g.areas,
-      per: g.per, coach: g.coach, words: g.words, answered: g.answered, total: g.total,
-      duration: e.qs.reduce(function (a, q, i) { return a + (e.secs[i] || 0); }, 0)
+    var local = X.gradeExam(e.qs, e.ans, e.spoken, e.secs, e.level);
+    OE.pending = { exam: e, local: local };
+    OE.gradeStart = Date.now(); OE.gradeTry = 1; OE.gradeCode = '';
+    OE.view = 'grading'; OE.qSec = 0;
+    stopClock(); rerender(); window.scrollTo({ top: 0 });
+    startGradeTicker();
+    X.gradeWithAi(e, function (n) {
+      OE.gradeTry = n;
+      var t = document.getElementById('oexTry');
+      if (t) t.textContent = n > 1 ? ('AI가 붐비네요. 다시 시도 중… (' + n + '/3)') : '보통 20~40초 걸려요';
+    }).then(function (res) {
+      stopGradeTicker();
+      if (res && res.ok) commitAi(res); else commitLocal((res && res.code) || 'AI_FAIL');
+    }, function () { stopGradeTicker(); commitLocal('AI_FAIL'); });
+  }
+
+  /* ───────── 채점 진행 화면 ───────── */
+  function startGradeTicker() {
+    stopGradeTicker();
+    OE.gtick = setInterval(function () {
+      var el = document.getElementById('oexElapsed');
+      if (el) el.textContent = Math.round((Date.now() - (OE.gradeStart || Date.now())) / 1000) + '초';
+    }, 500);
+  }
+  function stopGradeTicker() { if (OE.gtick) { clearInterval(OE.gtick); OE.gtick = null; } }
+
+  function gradingHtml() {
+    var p = OE.pending;
+    if (!p) { OE.view = ''; return ''; }
+    var n = OE.gradeTry || 1;
+    return '<div class="oex-wrap"><section class="oex-grading">' +
+      '<div class="oex-gspin"><i></i><i></i><i></i></div>' +
+      '<div class="oex-eyebrow dark">ACTFL OPIc · AI 실전 채점</div>' +
+      '<h2>AI 평가관이 실제 OPIc(ACTFL) 기준으로 채점 중입니다…</h2>' +
+      '<p>과제 수행 · 맥락/어휘 · 문단 구성 · 전달력 네 가지 기준으로 ' + p.exam.qs.length + '문항의 답변을 읽고 있어요.</p>' +
+      '<div class="oex-gmeta"><span>경과 <b id="oexElapsed">0초</b></span><span id="oexTry">' + (n > 1 ? 'AI가 붐비네요. 다시 시도 중… (' + n + '/3)' : '보통 20~40초 걸려요') + '</span></div>' +
+      '<div class="oex-gnote">화면을 닫지 마세요. AI가 응답하지 않으면 이 기기의 규칙 기반 채점으로 자동 전환되고, 그 사실을 리포트에 표시해요.</div>' +
+      '</section></div>';
+  }
+
+  function buildRecord(exam, local, ai) {
+    var per = (local.per || []).map(function (p, i) {
+      var o = {};
+      for (var k in p) o[k] = p[k];
+      if (ai) {
+        var a = null, list = ai.items || [];
+        for (var j = 0; j < list.length; j++) if (Number(list[j].no) === (i + 1)) { a = list[j]; break; }
+        if (a) {
+          if (typeof a.score === 'number') o.score = a.score;
+          o.aiComment = a.comment || '';
+          o.corrections = a.corrections || [];
+        }
+      }
+      return o;
+    });
+    var areas = {}, comments = {};
+    var src = (ai && ai.areas) ? ai.areas : null;
+    X.AREA_ORDER.forEach(function (k) {
+      areas[k] = (src && src[k] && typeof src[k].score === 'number') ? Math.round(src[k].score) : (local.areas[k] || 0);
+      if (src && src[k] && src[k].comment) comments[k] = src[k].comment;
+    });
+    var score = (ai && typeof ai.score === 'number') ? Math.round(ai.score) : local.score;
+    var grade = (ai && ai.grade) ? ai.grade : X.gradeOf(score);
+    return {
+      id: 'ox' + Date.now(), at: new Date().toISOString(), mode: exam.mode, level: exam.level,
+      survey: exam.survey, topics: exam.topics, grade: grade, score: score, areas: areas, areaComments: comments,
+      per: per, coach: X.coachFor(areas),
+      improvements: (ai && ai.improvements) || [], aiSummary: (ai && ai.summary) || '',
+      engine: ai ? 'ai' : 'local', aiModel: ai ? (ai.model || ai.label || '') : '',
+      words: local.words, answered: local.answered, total: local.total,
+      duration: exam.qs.reduce(function (a, q, i) { return a + (exam.secs[i] || 0); }, 0)
     };
+  }
+
+  function finishWithRecord(rec) {
     X.addRecord(rec);
-    OE.result = rec; OE.exam = null; OE.view = 'report'; OE.qSec = 0;
-    stopClock(); X.clearDraft();
-    rerender(); window.scrollTo({ top: 0 });
+    var onGrading = OE.view === 'grading';
+    OE.result = rec; OE.pending = null; OE.exam = null; OE.qSec = 0;
+    X.clearDraft();
+    if (onGrading) { OE.view = 'report'; rerender(); window.scrollTo({ top: 0 }); }
+    else { toast('채점이 끝났어요. 누적 기록에서 결과를 볼 수 있어요.'); }
     if (typeof window.syncSend === 'function') { try { window.syncSend('autosync'); } catch (err) {} }
+  }
+
+  function commitAi(ai) {
+    var p = OE.pending; if (!p) return;
+    finishWithRecord(buildRecord(p.exam, p.local, ai));
+  }
+  function commitLocal(code) {
+    var p = OE.pending; if (!p) return;
+    var rec = buildRecord(p.exam, p.local, null);
+    rec.localReason = code || '';
+    finishWithRecord(rec);
   }
 
   /* ───────── 리포트 ───────── */
   function reportHtml(rec, backAct) {
     if (!rec) return '';
-    var areas = rec.areas || { task: 0, structure: 0, vocab: 0, grammar: 0, fluency: 0 };
-    var bars = Object.keys(X.AREA_LABEL).map(function (k) { return areaBar(k, areas[k] || 0); }).join('');
+    var ai = rec.engine === 'ai';
+    var areas = X.areas4of(rec.areas);
+    var comments = rec.areaComments || {};
+    var bars = X.AREA_ORDER.map(function (k) {
+      return areaBar(k, areas[k] || 0) + (comments[k] ? '<p class="oex-acom">' + esc(comments[k]) + '</p>' : '');
+    }).join('');
     var coach = (rec.coach || []).map(function (c) { return '<div class="oex-coachrow"><b>' + esc(c[0]) + '</b><p>' + esc(c[1]) + '</p></div>'; }).join('');
+    var impsHtml = (rec.improvements || []).map(function (t, i) {
+      return '<div class="oex-coachrow"><b>보완 ' + (i + 1) + '</b><p>' + esc(t) + '</p></div>';
+    }).join('');
     var per = (rec.per || []).map(function (p) {
       var low = p.score < 60;
+      var corr = (p.corrections || []).map(function (c) {
+        return '<div class="oex-correction"><div class="bad">' + esc(c.from || '(없음)') + '</div>' +
+          '<div class="arrow">→</div><div class="good">' + esc(c.to || '') + '</div>' +
+          (c.why ? '<div class="why">' + esc(c.why) + '</div>' : '') + '</div>';
+      }).join('');
       return '<details class="oex-q"' + (low ? ' low' : '') + '><summary><span class="qn">Q' + p.no + '</span>' +
         '<span class="qt">' + esc(p.type) + '</span><span class="qq">' + esc(String(p.en).slice(0, 52)) + (String(p.en).length > 52 ? '…' : '') + '</span>' +
         '<span class="qs">' + p.score + '</span></summary>' +
@@ -324,33 +417,38 @@
         '<div class="oex-cmp"><div class="mine"><b>내 답변</b><p>' + (p.ans ? esc(p.ans) : '<i>무응답</i>') + '</p>' +
         '<span>' + p.words + '단어' + (p.secs ? ' · ' + clock(p.secs) : '') + (p.spoken ? ' · 말로 답변' : '') + (p.wpm ? ' · ' + p.wpm + 'wpm' : '') + '</span></div>' +
         '<div class="model"><b>AL 모범 답변</b><p>' + esc(p.al) + '</p></div></div>' +
-        (p.fixes && p.fixes.length ? '<div class="oex-fix"><b>고쳐 말하면</b><ul>' + p.fixes.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-          (p.corrected ? '<p class="corr">' + esc(p.corrected) + '</p>' : '') + '</div>' : '') +
-        '<div class="oex-notes"><b>보완 포인트</b><ul>' + (p.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
+        (p.aiComment ? '<div class="oex-aicomment"><b>AI 평가</b><p>' + esc(p.aiComment) + '</p></div>' : '') +
+        (corr ? '<div class="oex-fix"><b>이렇게 고쳐 말하면</b>' + corr + '</div>' : '') +
+        (p.fixes && p.fixes.length ? '<details class="oex-rulenotes"><summary>규칙 기반 참고 · 고칠 점 ' + p.fixes.length + '개</summary><ul>' + p.fixes.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+          (p.corrected ? '<p class="corr">' + esc(p.corrected) + '</p>' : '') + '</details>' : '') +
+        (!ai ? '<div class="oex-notes"><b>보완 포인트</b><ul>' + (p.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' : '') +
         '<div class="oex-keys"><b>가져올 표현</b><div>' + (p.keys || []).map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div></div>' +
         '</div></details>';
     }).join('');
+    var badge = ai
+      ? '<div class="oex-badge ai">🤖 AI 실전 채점 · ACTFL 기준' + (rec.aiModel ? ' <em>' + esc(rec.aiModel) + '</em>' : '') + '</div>'
+      : '<div class="oex-badge local">로컬 기준 임시 채점 (AI 키 미연결)' + (rec.localReason ? ' <em>' + esc(rec.localReason) + '</em>' : '') + '</div>';
     return '<div class="oex-wrap">' +
       '<div class="oex-top"><button class="oexback" data-act="' + (backAct || 'oxhub') + '">← ' + (backAct === 'oxhist' ? '누적 기록' : 'OPIc 홈') + '</button><span>' + dstr(rec.at) + ' 응시</span></div>' +
+      badge +
       '<section class="oex-report">' +
       '<div class="oex-rhead ' + gradeClass(rec.grade) + '"><div class="gbox"><span>예상 등급</span><b>' + rec.grade + '</b></div>' +
       '<div class="rtx"><div class="eyebrow">OPIC MOCK RESULT · ' + (rec.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + rec.level + '단계</div>' +
       '<h2>종합 <b>' + rec.score + '</b>점 <small>/ 100</small></h2><p>' + X.gradeKo(rec.grade) + ' · ' + rec.answered + '/' + rec.total + '문항 응답 · ' + rec.words + '단어</p></div>' +
       '<div class="dial" style="--v:' + rec.score + '"><span>' + rec.score + '</span></div></div>' +
+      (rec.aiSummary ? '<div class="oex-aisummary"><b>AI 총평</b><p>' + esc(rec.aiSummary) + '</p></div>' : '') +
       '<div class="oex-areas">' + bars + '</div>' +
       '</section>' +
-      '<div class="sectitle"><h2>🔧 보완할 부분</h2><span>다음 시험 전에 이 3가지만 고쳐도 등급이 달라져요</span></div>' +
-      '<div class="oex-coach">' + coach + '</div>' +
+      '<div class="sectitle"><h2>🔧 보완할 부분</h2><span>' + (ai ? 'AI가 고른 보완 전략 3가지' : '다음 시험 전에 이 3가지만 고쳐도 등급이 달라져요') + '</span></div>' +
+      '<div class="oex-coach">' + (impsHtml || coach) + '</div>' +
       '<div class="sectitle"><h2>📝 문항별 내 답변 vs AL 모범 답변</h2><span>' + (rec.per || []).length + '문항 · 눌러서 펼치기</span></div>' +
       '<div class="oex-qlist">' + per + '</div>' +
       '<div class="oex-actions"><button class="oexbtn primary" data-act="oxretry">🔁 같은 설정으로 다시 보기</button>' +
-      '<button class="oexbtn ghost" data-act="oxsetup">⚙️ 설정 바꿔 보기</button>' +
+      '<button class="oexbtn ghost" data-act="oxsetup">⚙ 설정 바꿔 보기</button>' +
       '<button class="oexbtn ghost" data-act="oxcopy">📋 리포트 복사</button></div>' +
-      '<div class="oex-ai"><details><summary>🤖 (선택) API 키로 심층 평가</summary><div class="oex-aibody">' +
-      '<p>기본 채점은 이 브라우저에서 100% 동작해요. OpenAI 키를 넣으면 문항별 답변을 AI가 한 번 더 분석해 문장·표현 교정을 덧붙입니다. 키는 이 기기의 브라우저에만 저장되고 서버로 보내지 않아요.</p>' +
-      '<div class="row"><input id="oexKey" type="password" placeholder="sk-... (선택)" autocomplete="off"><button class="oexbtn ghost" data-act="oxdeep">심층 평가 받기</button></div>' +
-      '<div id="oexDeep" class="oex-deepout"></div></div></details></div>' +
-      '<div class="oex-note">이 리포트는 ‘규칙 기반 채점’이에요. 실제 OPIc은 사람이 평가하므로, 점수는 연습용 지표로만 봐 주세요.</div>' +
+      '<div class="oex-note">' + (ai
+        ? '이 리포트는 ACTFL Proficiency Guidelines 2024 의 네 가지 채점 기준(FACT)으로 AI가 채점한 결과예요. 실제 OPIc은 사람이 평가하므로 점수는 연습용 지표로 봐 주세요.'
+        : 'AI 평가관에 연결하지 못해 이 기기의 규칙 기반 채점으로 계산했어요. AI 채점을 쓰려면 Apps Script에 GEMINI_API_KEY가 필요합니다.') + '</div>' +
       '</div>';
   }
 
@@ -366,7 +464,7 @@
     var rows = asc.slice().reverse().map(function (r, i) {
       var idx = asc.length - i;
       return '<div class="oex-hitem"><button class="main" data-act="oxdetail" data-id="' + r.id + '">' +
-        '<span class="no">#' + idx + '</span><div class="tx"><b>' + (r.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · ' + r.level + '단계</b>' +
+        '<span class="no">#' + idx + '</span><div class="tx"><b>' + (r.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · ' + r.level + '단계' + (r.engine === 'ai' ? ' · 🤖 AI' : '') + '</b>' +
         '<span>' + dstr(r.at) + ' · ' + (r.words || 0) + '단어' + (r.duration ? ' · ' + Math.round(r.duration / 60) + '분' : '') + '</span></div>' +
         '<span class="gr ' + gradeClass(r.grade) + '">' + r.grade + '</span><b class="sc">' + r.score + '</b></button>' +
         '<button class="del" data-act="oxdel" data-id="' + r.id + '" aria-label="이 기록 지우기">🗑</button></div>';
@@ -392,6 +490,7 @@
   window.opicExamView = function () {
     if (OE.view === 'setup') return setupHtml();
     if (OE.view === 'exam') return examHtml();
+    if (OE.view === 'grading') return gradingHtml();
     if (OE.view === 'report') return reportHtml(OE.result, 'oxhub');
     if (OE.view === 'history') return historyHtml();
     if (OE.view === 'detail') {
@@ -406,7 +505,7 @@
     var list = X.history();
     var last = list.length ? list[list.length - 1] : null;
     return '<div class="oex-strip"><div class="tx"><b>🎯 OPIc 실전 모의고사</b><span>' +
-      (last ? '최근 ' + last.grade + ' · ' + last.score + '점 · ' + list.length + '회 응시' : 'Full 15문항 · Short 8문항 · 예상 등급과 보완 설명까지') +
+      (last ? '최근 ' + last.grade + ' · ' + last.score + '점 · ' + list.length + '회 응시' : 'Full 15문항 · Short 8문항 · ACTFL 기준 AI 채점') +
       '</span></div><button class="oexbtn primary sm" data-act="oxsetup">실전 시험 보기</button>' +
       '<button class="oexbtn ghost sm" data-act="oxhist">📊 누적 기록</button></div>';
   };
@@ -415,6 +514,9 @@
     if (OE.view === 'exam' && OE.exam) {
       return '<span class="chip on" style="pointer-events:none">🎯 OPIc 실전 ' + Math.min(OE.exam.step + 1, OE.exam.qs.length) + '/' + OE.exam.qs.length + '</span>' +
         '<div class="grow"></div><button class="chip" data-act="oxabort">그만두기</button>';
+    }
+    if (OE.view === 'grading') {
+      return '<span class="chip on" style="pointer-events:none">🤖 AI 채점 중…</span><div class="grow"></div>';
     }
     if (OE.view && OE.view !== '') return '<button class="chip" data-act="oxhub">← OPIc 홈</button><div class="grow"></div>';
     return '';
@@ -537,7 +639,6 @@
       startExam();
     }
     else if (act === 'oxcopy') { copyReport(); }
-    else if (act === 'oxdeep') { deepEval(); }
   }, false);
 
   function saveCurrentAnswerIfExam() {
@@ -573,16 +674,25 @@
 
   function copyReport() {
     var r = OE.result; if (!r) return;
+    var a4 = X.areas4of(r.areas);
     var lines = ['[OPIc 모의고사] ' + dstr(r.at) + ' · ' + (r.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + r.level,
-      '예상 등급 ' + r.grade + ' · 종합 ' + r.score + '점'];
-    Object.keys(X.AREA_LABEL).forEach(function (k) { lines.push('· ' + X.AREA_LABEL[k] + ' ' + (r.areas ? r.areas[k] : 0)); });
+      '예상 등급 ' + r.grade + ' · 종합 ' + r.score + '점' + (r.engine === 'ai' ? ' · 🤖 AI 채점 (ACTFL 기준)' : ' · 로컬 임시 채점')];
+    X.AREA_ORDER.forEach(function (k) { lines.push('· ' + X.AREA_LABEL[k] + ' (' + X.AREA_EN[k] + ') ' + a4[k]); });
     lines.push('');
-    (r.coach || []).forEach(function (c) { lines.push('[' + c[0] + '] ' + c[1]); });
+    if (r.aiSummary) { lines.push('[AI 총평] ' + r.aiSummary); lines.push(''); }
+    if (r.improvements && r.improvements.length) {
+      lines.push('[보완 전략]');
+      r.improvements.forEach(function (t, i) { lines.push((i + 1) + '. ' + t); });
+    } else {
+      (r.coach || []).forEach(function (c) { lines.push('[' + c[0] + '] ' + c[1]); });
+    }
     lines.push('');
     (r.per || []).forEach(function (p) {
       lines.push('Q' + p.no + ' (' + p.type + ') ' + p.score + '점');
       lines.push('내 답변: ' + (p.ans || '(무응답)'));
-      if (p.notes && p.notes.length) lines.push('보완: ' + p.notes.join(' / '));
+      if (p.aiComment) lines.push('AI 평가: ' + p.aiComment);
+      (p.corrections || []).forEach(function (c) { lines.push('교정: ' + (c.from || '') + ' → ' + (c.to || '') + (c.why ? ' (' + c.why + ')' : '')); });
+      if (p.notes && p.notes.length && r.engine !== 'ai') lines.push('보완: ' + p.notes.join(' / '));
     });
     var txt = lines.join('\n');
     var done = function () { toast('리포트를 복사했어요'); };
@@ -594,36 +704,6 @@
       var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('리포트를 복사했어요');
     } catch (e) { toast('복사하지 못했어요'); }
-  }
-
-  /* 선택: OpenAI 키로 심층 평가 */
-  function deepEval() {
-    var out = document.getElementById('oexDeep'), inp = document.getElementById('oexKey');
-    if (!out || !inp) return;
-    var key = (inp.value || '').trim() || localStorage.getItem('jiyong.opickey') || '';
-    if (!key) { out.innerHTML = '<p class="err">키를 입력해 주세요. (선택 기능이에요)</p>'; return; }
-    try { localStorage.setItem('jiyong.opickey', key); } catch (e) {}
-    var r = OE.result; if (!r) return;
-    var qa = (r.per || []).slice(0, 8).map(function (p) {
-      return 'Q' + p.no + ' (' + p.type + '): ' + p.en + '\nMy answer: ' + (p.ans || '(none)') + '\nModel answer: ' + p.al;
-    }).join('\n\n');
-    out.innerHTML = '<p>분석 중…</p>';
-    fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini', temperature: 0.3,
-        messages: [
-          { role: 'system', content: 'You are an OPIc AL examiner. Answer in Korean. Give concise, concrete corrections: 3 strengths, 3 weaknesses, and one upgraded sentence for each of the first 5 answers.' },
-          { role: 'user', content: '아래 OPIc 모의 답변을 평가해 주세요.\n\n' + qa }
-        ]
-      })
-    }).then(function (res) { return res.json(); }).then(function (j) {
-      var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
-      out.innerHTML = txt ? '<div class="ok">' + esc(txt).replace(/\n/g, '<br>') + '</div>' : '<p class="err">응답을 읽지 못했어요. 키와 네트워크를 확인해 주세요.</p>';
-    }).catch(function () {
-      out.innerHTML = '<p class="err">심층 평가를 불러오지 못했어요. 기본 채점 결과는 그대로 사용할 수 있어요.</p>';
-    });
   }
 
   /* ───────── 시작 ───────── */

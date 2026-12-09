@@ -220,6 +220,7 @@ window.OEX = window.OEX || {};
     if (!a.W) {
       return { no: q.no, type: q.type, topic: q.topic, en: q.en, ko: q.ko, ans: '', al: q.al, keys: q.keys,
         score: 0, areas: { task: 0, structure: 0, vocab: 0, grammar: 0, fluency: 0 },
+        areas4: { task: 0, context: 0, texttype: 0, comprehensibility: 0 }, rel: 0,
         notes: ['답변이 비어 있어요. 시험에서는 10초라도 말하는 편이 점수에 유리해요.'], fixes: [], corrected: '', words: 0, secs: 0, spoken: false, target: target };
     }
     var lenF = clamp(a.W / target, 0, 1.08);
@@ -246,7 +247,7 @@ window.OEX = window.OEX || {};
     var fillerRate = a.fillers / Math.max(1, a.W);
     var fluency = 100 * (0.45 * clamp(a.W / (target * 0.95), 0, 1) + 0.30 * (1 - clamp(fillerRate * 8, 0, 1)) + 0.25 * (pace / 100));
 
-    var score = Math.round(0.25 * task + 0.20 * structure + 0.20 * vocab + 0.20 * grammar + 0.15 * fluency);
+    var score = Math.round(0.30 * task + 0.25 * (0.75 * vocab + 0.25 * (rel * 100)) + 0.25 * structure + 0.20 * (0.55 * grammar + 0.45 * fluency));
 
     /* 보완 포인트 */
     var notes = [];
@@ -264,6 +265,13 @@ window.OEX = window.OEX || {};
       no: q.no, type: q.type, topic: q.topic, en: q.en, ko: q.ko, ans: a.text, al: q.al, keys: q.keys,
       score: clamp(score, 0, 100),
       areas: { task: Math.round(clamp(task, 0, 100)), structure: Math.round(clamp(structure, 0, 100)), vocab: Math.round(clamp(vocab, 0, 100)), grammar: Math.round(clamp(grammar, 0, 100)), fluency: Math.round(clamp(fluency, 0, 100)) },
+      areas4: {
+        task: Math.round(clamp(task, 0, 100)),
+        context: Math.round(clamp(0.75 * vocab + 0.25 * (rel * 100), 0, 100)),
+        texttype: Math.round(clamp(structure, 0, 100)),
+        comprehensibility: Math.round(clamp(0.55 * grammar + 0.45 * fluency, 0, 100))
+      },
+      rel: rel,
       notes: notes, fixes: a.errors, corrected: corrected(a.text), words: a.W, secs: secs || 0, spoken: !!spoken,
       wpm: wpm ? Math.round(wpm) : null, target: target
     };
@@ -284,27 +292,46 @@ window.OEX = window.OEX || {};
     return { AL: '최상위 · 모든 주제에서 자연스럽게', IH: '상위 · 대부분 주제를 편하게', IM3: '중상 · 익숙한 주제는 유창', IM2: '중급 · 익숙한 주제는 가능', IM1: '중하 · 짧은 문장 위주', IL: '기초 · 단문으로 답변', NH: '입문 · 단어 수준', NL: '시작 단계' }[g] || '';
   }
 
-  var AREA_LABEL = { task: '과제 수행', structure: '문장 구조·복잡도', vocab: '어휘·표현', grammar: '시제·문법 정확성', fluency: '발화량·유창성' };
+  /* ───────── ACTFL OPIc 공식 4대 평가 영역 ───────── */
+  var AREA_ORDER = ['task', 'context', 'texttype', 'comprehensibility'];
+  var AREA_LABEL = { task: '과제 수행', context: '맥락·어휘', texttype: '문단 구성', comprehensibility: '전달력·정확성' };
+  var AREA_EN = { task: 'Global Tasks', context: 'Context & Content', texttype: 'Text Type', comprehensibility: 'Comprehensibility' };
+
+  /* 예전 5영역 기록을 4영역으로 변환 (기존 응시 기록 호환) */
+  function areas4of(a) {
+    if (!a) return { task: 0, context: 0, texttype: 0, comprehensibility: 0 };
+    if (typeof a.texttype === 'number') {
+      return { task: a.task || 0, context: a.context || 0, texttype: a.texttype, comprehensibility: a.comprehensibility || 0 };
+    }
+    return {
+      task: a.task || 0,
+      context: Math.round((a.vocab || 0) * 0.75 + (a.task || 0) * 0.25),
+      texttype: a.structure || 0,
+      comprehensibility: Math.round((a.grammar || 0) * 0.55 + (a.fluency || 0) * 0.45)
+    };
+  }
 
   function coachFor(areas) {
     var tips = [];
-    if (areas.task < 70) tips.push(['과제 수행', '질문이 요구한 것을 빠짐없이 다루는 것이 먼저입니다. "묘사 → 습관 → 경험"처럼 질문마다 요구가 다르니, 경험 문항에서는 시제를 과거로 바꾸고 결과·감정까지 말하세요.']);
-    if (areas.structure < 70) tips.push(['문장 구조', '단문만 이어지면 IH에서 멈춥니다. "which", "because", "although", "so that"으로 두 문장을 하나로 붙이는 연습을 하루 5문장씩 해 보세요.']);
-    if (areas.vocab < 70) tips.push(['어휘·표현', 'AL은 어려운 단어보다 정확하고 구체적인 표현으로 갈립니다. 장소·사람·감정을 말할 때 "nice, good, fun" 대신 "quiet, well-organized, relaxing"처럼 하나 더 구체적인 형용사를 고르세요.']);
-    if (areas.grammar < 70) tips.push(['시제·문법', '경험을 말할 때 현재형으로 시작해 과거로 돌아오는 실수가 가장 많습니다. "Last year I went..."로 시작하고, 현재와 비교할 때만 현재형으로 돌아오세요.']);
-    if (areas.fluency < 70) tips.push(['발화량·유창성', '30초 넘게 침묵하면 감점이 큽니다. 답변이 막히면 "That reminds me of..." 또는 "For example..."로 시간을 벌면서 다음 문장을 이어가세요.']);
-    if (!tips.length) tips.push(['유지 전략', '지금 수준이면 실전에서는 속도보다 안정감이 중요합니다. 15문항을 끝까지 같은 밀도로 말하는 연습을 하고, 14·15번 이슈 문항에서 입장을 먼저 말하는 습관을 유지하세요.']);
+    if (areas.task < 70) tips.push(['과제 수행 (Global Tasks)', '질문이 요구한 것을 빠짐없이 다루는 것이 먼저입니다. "묘사 → 습관 → 경험"처럼 질문마다 요구가 다르니, 경험 문항에서는 시제를 과거로 바꾸고 결과·감정까지 말하세요.']);
+    if (areas.context < 70) tips.push(['맥락·어휘 (Context & Content)', '주제에 맞는 구체적인 디테일이 필요합니다. "nice, good, fun" 대신 "quiet, well-organized, relaxing"처럼 장면이 그려지는 형용사를 고르고 숫자·이름·이유를 하나씩 붙이세요.']);
+    if (areas.texttype < 70) tips.push(['문단 구성 (Text Type)', '단문만 이어지면 IM에서 멈춥니다. "which", "because", "although", "so that"으로 두 문장을 하나로 붙이고, 이유와 결과를 연결해 문단처럼 이어 말하는 연습을 하루 5문장씩 해 보세요.']);
+    if (areas.comprehensibility < 70) tips.push(['전달력·정확성 (Comprehensibility)', '경험을 말할 때 현재형으로 시작해 과거로 돌아오는 실수가 가장 많습니다. "Last year I went..."로 시작하고, 지금과 비교할 때만 현재형으로 돌아오세요.']);
+    if (!tips.length) tips.push(['유지 전략', '지금 수준이면 실전에서는 속도보다 안정감이 중요합니다. 15문항을 끝까지 같은 밀도로 말하고, 마지막 이슈 문항에서 입장을 먼저 밝히는 습관을 유지하세요.']);
     return tips.slice(0, 3);
   }
 
   function gradeExam(qs, ans, spoken, secs, level) {
     var per = qs.map(function (q, i) { return scoreOne(q, ans[i] || '', secs[i] || 0, spoken[i], level || 5); });
-    var sum = { task: 0, structure: 0, vocab: 0, grammar: 0, fluency: 0 };
-    per.forEach(function (p) { for (var k in sum) sum[k] += p.areas[k]; });
+    var sum = { task: 0, context: 0, texttype: 0, comprehensibility: 0 };
+    per.forEach(function (p) {
+      var a4 = p.areas4 || areas4of(p.areas);
+      AREA_ORDER.forEach(function (k) { sum[k] += (a4[k] || 0); });
+    });
     var n = per.length || 1;
     var areas = {};
-    for (var k2 in sum) areas[k2] = Math.round(sum[k2] / n);
-    var overall = Math.round(0.25 * areas.task + 0.20 * areas.structure + 0.20 * areas.vocab + 0.20 * areas.grammar + 0.15 * areas.fluency);
+    AREA_ORDER.forEach(function (k) { areas[k] = Math.round(sum[k] / n); });
+    var overall = Math.round(0.30 * areas.task + 0.25 * areas.context + 0.25 * areas.texttype + 0.20 * areas.comprehensibility);
     var answered = per.filter(function (p) { return p.words > 0; }).length;
     return {
       score: overall, grade: gradeOf(overall), areas: areas, per: per,
@@ -317,7 +344,8 @@ window.OEX = window.OEX || {};
   /* ───────── 클라우드 동기화용 요약 ───────── */
   function historyCompact() {
     return history().slice(-MAXREC).map(function (r) {
-      return { id: r.id, at: r.at, mode: r.mode, level: r.level, grade: r.grade, score: r.score };
+      return { id: r.id, at: r.at, mode: r.mode, level: r.level, grade: r.grade, score: r.score,
+        areas: areas4of(r.areas), engine: r.engine || 'local' };
     });
   }
   function mergeRemote(list) {
@@ -380,11 +408,106 @@ window.OEX = window.OEX || {};
     var best = Math.max.apply(null, scores);
     var last = list[list.length - 1];
     var prev = list.length > 1 ? list[list.length - 2].score : null;
-    var areas = { task: 0, structure: 0, vocab: 0, grammar: 0, fluency: 0 }, an = 0;
-    list.forEach(function (r) { if (r.areas) { an++; for (var k in areas) areas[k] += (r.areas[k] || 0); } });
-    if (an) for (var k2 in areas) areas[k2] = Math.round(areas[k2] / an);
-    var weak = an ? Object.keys(areas).sort(function (a, b) { return areas[a] - areas[b]; }).slice(0, 2) : [];
+    var areas = { task: 0, context: 0, texttype: 0, comprehensibility: 0 }, an = 0;
+    list.forEach(function (r) { if (r.areas) { var a4 = areas4of(r.areas); an++; AREA_ORDER.forEach(function (k) { areas[k] += a4[k]; }); } });
+    if (an) AREA_ORDER.forEach(function (k) { areas[k] = Math.round(areas[k] / an); });
+    var weak = an ? AREA_ORDER.slice().sort(function (a, b) { return areas[a] - areas[b]; }).slice(0, 2) : [];
     return { n: list.length, avg: avg, best: best, last: last, delta: prev === null ? null : last.score - prev, areas: an ? areas : null, weak: weak };
+  }
+
+  /* ═══════════␍ ACTFL OPIc 공식 기준 AI 채점 ═══════════␍ */
+
+  /* AI 채점관 시스템 프롬프트 — ACTFL Proficiency Guidelines 2024(FACT) 기준 */
+  var OPI_RUBRIC = [
+    '당신은 ACTFL 공인 OPIc 채점관입니다. ACTFL Proficiency Guidelines 2024—Speaking 의 네 가지 채점 기준(FACT)에 따라 응시자의 발화 전사를 평가합니다.',
+    '',
+    '[네 가지 채점 기준]',
+    '1) Global Tasks & Functions(과제 수행·기능): 질문이 요구한 과제를 실제로 수행했는가. 묘사, 과거 경험 이야기(서사), 습관·비교, 롤플레이(질문하기·대안 제시), 의견·사회 이슈(입장+근거). 질문의 요구를 빠뜨리면 그 문항의 상한이 내려간다.',
+    '2) Context & Content(맥락·어휘): 주제에 맞는 답인가, 어휘가 정확하고 다양하며 구체적인가, 세부 정보(이름·장소·숫자·감정·이유)가 있는가.',
+    '3) Text Type(문단 구성): 단어·목록(Novice) → 문장(Intermediate) → 연결어와 관계절로 이어지는 문단 단위 담화(Advanced). 단문 나열은 IM에서 멈추고, 이유·결과·배경을 연결해 문단처럼 이어야 IH 이상이다. 롤플레이는 질문 3~4개와 대안 제시가 있어야 상위 등급이다.',
+    '4) Comprehensibility(전달력·정확성): 문법·시제 정확성, 시제 일관성(과거 서사에서 현재형으로 흔들리지 않는가), 어순, 듣는 사람이 이해하기 쉬운가.',
+    '',
+    '[등급 사다리 — 응시자가 네 기준 모두에서 안정적으로 유지하는 가장 높은 등급을 준다]',
+    '- NL: 단어·암기 표현 수준. 문장이 거의 완성되지 않음.',
+    '- NM: 암기한 표현·목록·인사말. 아주 익숙한 질문에 단어로 답함.',
+    '- NH: 짧은 문장과 구. 익숙한 주제의 단순 질문에 답하고 간단한 질문을 할 수 있음. 문장 사이 연결이 어려움.',
+    '- IL: 문장 단위. 익숙한 주제에서 간단한 대화·거래를 처리. 시제는 현재 위주이고 과거는 불안정.',
+    '- IM1: 문장을 이어 말하기 시작. 익숙한 주제는 문장 몇 개로 답하지만 이유·세부가 얕음.',
+    '- IM2: 익숙한 주제에서 문장들을 연결해 답함(중급의 안정적 중심). 과거 경험을 말하되 시제 오류가 잦고 문단 구성은 미흡.',
+    '- IM3: 중급 상단~고급 초입. 문장 연결이 자연스럽고 세부 묘사·이유가 붙지만, 문단 단위 서사·복잡한 상황 처리는 아직 불안정.',
+    '- IH: 문단 단위 담화. 대부분의 익숙한 주제에서 현재·과거·미래 시제를 사용해 서사·묘사가 가능하고, 낯선 주제도 부분적으로 대응. 오류가 있으나 의사소통을 막지 않음.',
+    '- AL: 익숙한 주제와 일부 낯선 주제에서 문단 단위로 서사·묘사·설명. 세 시제를 일관되게 사용하고, 복잡한 상황(롤플레이)에서 대안을 제시하며, 의견을 근거와 예시로 지지. 어휘가 정확하고 구체적.',
+    '',
+    '[채점 원칙]',
+    '- 전체를 통합적으로(holistically) 본다. 좋은 문항 몇 개가 아니라 모든 문항에서 유지되는 수준이 등급이다. 무응답 문항은 그 수준을 유지하지 못한 증거로 본다.',
+    '- 점수(score)는 0~100 정수. 등급과 어긋나지 않게: NL 10~30, NM 31~40, NH 41~52, IL 53~62, IM1 63~70, IM2 71~77, IM3 78~84, IH 85~91, AL 92~100.',
+    '- 한국어로 쓴다. 과장·칭찬 위주의 총평을 피하고, 실제 발화에서 확인되는 근거만 말한다.',
+    '- 문장 교정은 응시자가 실제로 쓴 문장에서만 뽑는다. 원문 그대로 from 에, 고친 문장을 to 에 넣는다.',
+    '- 문항별 score 도 0~100 정수이며, 그 문항의 과제 수행·문단 구성·정확성을 함께 반영한다.',
+    '',
+    '[출력 — 아래 키만 가진 JSON 객체 하나. 설명·마크다운·코드블록 없이 JSON 만]',
+    '{',
+    '  "grade": "NL|NM|NH|IL|IM1|IM2|IM3|IH|AL",',
+    '  "score": 0-100,',
+    '  "summary": "총평 2~3문장(한국어)",',
+    '  "areas": {',
+    '    "task": {"score": 0-100, "comment": "과제 수행 코멘트 1~2문장"},',
+    '    "context": {"score": 0-100, "comment": "맥락·어휘 코멘트 1~2문장"},',
+    '    "texttype": {"score": 0-100, "comment": "문단 구성 코멘트 1~2문장"},',
+    '    "comprehensibility": {"score": 0-100, "comment": "전달력·정확성 코멘트 1~2문장"}',
+    '  },',
+    '  "improvements": ["가장 중요한 보완점 3가지 — 각 1문장, 행동 지침으로"],',
+    '  "items": [',
+    '    {"no": 1, "score": 0-100, "comment": "이 문항 핵심 코멘트 1문장", "corrections": [{"from": "응시자가 쓴 표현", "to": "고친 표현", "why": "왜(짧게)"}]}',
+    '  ]',
+    '}',
+    '- items 는 받은 문항 수와 같게, no 는 1부터 순서대로.',
+    '- corrections 는 문항당 최대 2개. 고칠 것이 없으면 빈 배열 [].',
+    '- 모든 문장은 짧게. JSON 문자열 안에 줄바꿈을 넣지 않는다.'
+  ].join('\n');
+
+  function aiPayload(exam) {
+    var items = exam.qs.map(function (q, i) {
+      var a = exam.ans[i] || '';
+      return {
+        no: i + 1, type: q.type, topic: q.topic, q: q.en, qko: q.ko, ans: a, model: q.al,
+        secs: exam.secs[i] || 0, words: a.trim() ? a.trim().split(/\s+/).length : 0
+      };
+    });
+    return { action: 'opic_grade', app: 'every-studytime', mode: exam.mode, level: exam.level, topics: exam.topics, system: OPI_RUBRIC, items: items };
+  }
+
+  /* Apps Script opic_grade 호출 — 일시 과부하(503)에 대비해 최대 3번 시도 */
+  function gradeWithAi(exam, onProgress) {
+    var url = (typeof SYNC_URL === 'string') ? SYNC_URL : '';
+    if (!url) return Promise.resolve({ ok: false, code: 'NO_ENDPOINT' });
+    var body = JSON.stringify(aiPayload(exam));
+    function attempt(n) {
+      if (typeof onProgress === 'function') onProgress(n);
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var tm = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 95000) : null;
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        signal: ctl ? ctl.signal : undefined,
+        body: body
+      }).then(function (res) { return res.json(); }).then(function (j) {
+        if (tm) clearTimeout(tm);
+        if (j && j.ok && j.grade) return j;
+        var code = (j && j.code) || 'AI_FAIL';
+        return { ok: false, code: code, error: (j && j.error) || '' };
+      }, function (err) {
+        if (tm) clearTimeout(tm);
+        return { ok: false, code: 'NETWORK', error: String(err || '') };
+      }).then(function (r) {
+        if (r.ok) return r;
+        if (n < 3 && r.code !== 'NO_API_KEY' && r.code !== 'NO_ITEMS') {
+          return new Promise(function (resolve) { setTimeout(resolve, n === 1 ? 3000 : 6000); }).then(function () { return attempt(n + 1); });
+        }
+        return r;
+      });
+    }
+    return attempt(1);
   }
 
   X.loadH = loadH; X.saveH = saveH; X.history = history; X.addRecord = addRecord; X.delRecord = delRecord;
@@ -392,6 +515,7 @@ window.OEX = window.OEX || {};
   X.buildExam = buildExam; X.gradeExam = gradeExam; X.gradeOf = gradeOf; X.gradeKo = gradeKo;
   X.scoreOne = scoreOne; X.analyze = analyze; X.chartSvg = chartSvg; X.summaryOf = summaryOf;
   X.historyCompact = historyCompact; X.mergeRemote = mergeRemote;
-  X.AREA_LABEL = AREA_LABEL; X.MAXREC = MAXREC; X.surveyItem = surveyItem;
+  X.AREA_LABEL = AREA_LABEL; X.AREA_EN = AREA_EN; X.AREA_ORDER = AREA_ORDER; X.areas4of = areas4of; X.MAXREC = MAXREC; X.surveyItem = surveyItem;
+  X.gradeWithAi = gradeWithAi; X.aiPayload = aiPayload; X.OPI_RUBRIC = OPI_RUBRIC;
   X.targetWords = targetWords;
 })(window.OEX);
