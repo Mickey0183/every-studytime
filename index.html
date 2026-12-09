@@ -1786,7 +1786,8 @@ function checkProblem(card){
     card.scrollIntoView({behavior:'smooth',block:'start'});
   } else {
     S.fail[pid]=true;
-    if(!S.done[pid]) S.wrong[pid]=true;
+    if(!S.done[pid]){ S.wrong[pid]=true;
+      const L=todayLog(); if(!L.wrong)L.wrong=[]; if(!L.wrong.includes(pid))L.wrong.push(pid); }
     S.combo=0; saveS();
     const tries=S.att[pid]||1;
     banner.className='okbanner bad';
@@ -2887,10 +2888,16 @@ function todaySummary(){
     requests:rqLabels(), note:RQ.note.trim()
   };
 }
+function ansToday(){
+  const L=todayLog(), out={};
+  const ids=(L.solved||[]).concat(L.wrong||[]);
+  for(const id of ids){ const r=S.ans[id]; if(r&&r.vals) out[id]=r.vals.map(function(v){return String(v).slice(0,40);}); }
+  return out;
+}
 function syncPayload(type){
   return {v:1, app:'every-studytime', name:'Kevin', type:type, sentAt:new Date().toISOString(),
     record:{
-      study:{done:S.done,wrong:S.wrong,combo:S.combo,log:S.log,rew:S.rew},
+      study:{done:S.done,wrong:S.wrong,combo:S.combo,log:S.log,rew:S.rew,first:S.first||{},att:S.att||{},ans:ansToday()},
       reward:{tickets:TR.tickets,credits:TR.credits,
         passes:TR.passes.map(p=>({id:p.id,place:p.place,status:p.status,createdAt:p.createdAt})),
         posts:TR.posts.map(p=>({id:p.id,title:p.title,place:p.place,date:p.date,createdAt:p.createdAt}))},
