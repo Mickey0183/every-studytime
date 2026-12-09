@@ -2357,7 +2357,7 @@ function renderOpic(){
   const v=$('#view');
   const _ex=(typeof opicExamView==='function')?opicExamView():'';
   if(_ex){ v.innerHTML=_ex; return; }
-  v.innerHTML=OS.set?opicSetView(setById(OS.set)):opicHome();
+  v.innerHTML=OS.set?((typeof opicExamStrip==='function'?opicExamStrip():'')+opicSetView(setById(OS.set))):opicHome();
 }
 function opicHome(){
   const _hub=(typeof opicExamHub==='function')?opicExamHub():'';

@@ -355,16 +355,22 @@ window.OEX = window.OEX || {};
     var dots = data.map(function (r, i) {
       var col = r.score >= 80 ? '#0f9d76' : r.score >= 66 ? '#5667f2' : r.score >= 50 ? '#f0a500' : '#d94848';
       return '<circle cx="' + x(i) + '" cy="' + y(r.score) + '" r="5" fill="#fff" stroke="' + col + '" stroke-width="3"><title>' +
-        (r.at || '').slice(5, 10).replace('-', '/') + ' · ' + (r.mode === 'full' ? 'Full' : 'Short') + ' · ' + r.grade + ' ' + r.score + '점</title></circle>' +
+        chartDate(r.at) + ' · ' + (r.mode === 'full' ? 'Full' : 'Short') + ' · ' + r.grade + ' ' + r.score + '점</title></circle>' +
         '<text x="' + x(i) + '" y="' + (y(r.score) - 10) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + col + '">' + r.score + '</text>';
     }).join('');
-    var xl = '<text x="' + pl + '" y="' + (H - 8) + '" font-size="10" fill="#8b97ad">' + (data[0].at || '').slice(5, 10).replace('-', '/') + '</text>' +
-      (n > 1 ? '<text x="' + (W - pr) + '" y="' + (H - 8) + '" text-anchor="end" font-size="10" fill="#8b97ad">' + (data[n - 1].at || '').slice(5, 10).replace('-', '/') + '</text>' : '');
+    var xl = '<text x="' + pl + '" y="' + (H - 8) + '" font-size="10" fill="#8b97ad">' + chartDate(data[0].at) + '</text>' +
+      (n > 1 ? '<text x="' + (W - pr) + '" y="' + (H - 8) + '" text-anchor="end" font-size="10" fill="#8b97ad">' + chartDate(data[n - 1].at) + '</text>' : '');
     return '<svg class="oex-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="OPIc 점수 추이">' +
       '<defs><linearGradient id="oexg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f5bd7" stop-opacity=".22"/><stop offset="1" stop-color="#5f5bd7" stop-opacity="0"/></linearGradient></defs>' +
-      grid + '<polygon points="' + area + '" fill="url(#oexg)"/>' +
+      grid + (n > 1 ? '<polygon points="' + area + '" fill="url(#oexg)"/>' : '') +
       '<polyline points="' + pts + '" fill="none" stroke="#5f5bd7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>' +
       dots + xl + '</svg>';
+  }
+
+  function chartDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate();
   }
 
   function summaryOf(list) {

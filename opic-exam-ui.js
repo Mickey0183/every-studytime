@@ -181,7 +181,8 @@
     if (OE.reselect) return reselectHtml(q);
 
     var pct = Math.round(e.step / e.qs.length * 100);
-    var remain = Math.max(0, 2 - (e.plays[e.step] || 0));
+    var played = e.plays[e.step] || 0;
+    var remain = Math.max(0, 2 - played);
     var ans = e.ans[e.step] || '';
     var wc = ans.trim() ? ans.trim().split(/\s+/).length : 0;
     var sub = OE.sub;
@@ -193,7 +194,7 @@
 
       '<section class="oex-qcard">' +
       '<div class="oex-evabox"><div class="ava">🎧</div><div class="tx"><b>Eva</b><span>' + (OE.listening ? '듣고 있어요…' : '질문을 들려드릴게요') + '</span></div>' +
-      '<button class="oex-play" data-act="oxplay">' + (remain ? '🔊 다시 듣기' : '🔊 질문 듣기') + (remain ? ' <em>' + remain + '회</em>' : '') + '</button></div>' +
+      '<button class="oex-play" data-act="oxplay">' + (played ? '🔊 다시 듣기 <em>' + remain + '회</em>' : '🔊 질문 듣기 <em>2회까지</em>') + '</button></div>' +
 
       '<div class="oex-qtoggle"><button class="oex-mini" data-act="oxsub">' + (sub ? '🙈 자막 숨기기' : '👀 자막 보기') + '</button>' +
       '<span class="oex-qtype">' + (sub ? esc(q.topic) : '질문은 음성으로만 들려드려요') + '</span></div>' +
@@ -370,7 +371,9 @@
         '<span class="gr ' + gradeClass(r.grade) + '">' + r.grade + '</span><b class="sc">' + r.score + '</b></button>' +
         '<button class="del" data-act="oxdel" data-id="' + r.id + '" aria-label="이 기록 지우기">🗑</button></div>';
     }).join('');
-    var weak = (sum.weak || []).map(function (k) { return '<div class="oex-wrow"><span>' + X.AREA_LABEL[k] + '</span><b>' + sum.areas[k] + '</b><i style="width:' + sum.areas[k] + '%"></i></div>'; }).join('');
+    var weak = (sum.weak || []).map(function (k) {
+      return '<div class="oex-wrow"><span>' + X.AREA_LABEL[k] + '</span><em class="tr"><i style="width:' + sum.areas[k] + '%"></i></em><b>' + sum.areas[k] + '</b></div>';
+    }).join('');
     var grades = {};
     list.forEach(function (r) { grades[r.grade] = (grades[r.grade] || 0) + 1; });
     var gdist = Object.keys(grades).sort(function (a, b) { return list.length && a < b ? 1 : -1; }).map(function (g) { return '<span class="oex-gtag ' + gradeClass(g) + '">' + g + ' <b>' + grades[g] + '</b></span>'; }).join('');
@@ -379,7 +382,7 @@
       '<div><span>최고</span><b>' + sum.best + '점</b></div><div><span>최근</span><b>' + sum.last.grade + ' ' + sum.last.score + '</b></div></section>' +
       '<section class="oex-histcard">' + X.chartSvg(list) +
       '<div class="oex-gdist">' + gdist + '</div>' +
-      (weak ? '<div class="oex-weakbars"><b>영역 평균</b>' + weak + '</div>' : '') + '</section>' +
+      (weak ? '<div class="oex-weakbars"><b>약점 영역 (평균 점수)</b>' + weak + '</div>' : '') + '</section>' +
       '<div class="sectitle"><h2>회차별 기록</h2><span>' + sum.n + '회 · 최근 순</span></div>' +
       '<div class="oex-hitems">' + rows + '</div>' +
       '<div class="oex-note">기록은 이 기기의 브라우저에 저장되고, 아빠 가이드 동기화가 연결돼 있으면 요약(날짜·모드·등급·점수)만 함께 보내요. 답변 전문은 이 기기에만 남습니다.</div></div>';
@@ -397,6 +400,15 @@
       return reportHtml(r, 'oxhist');
     }
     return '';
+  };
+
+  window.opicExamStrip = function () {
+    var list = X.history();
+    var last = list.length ? list[list.length - 1] : null;
+    return '<div class="oex-strip"><div class="tx"><b>🎯 OPIc 실전 모의고사</b><span>' +
+      (last ? '최근 ' + last.grade + ' · ' + last.score + '점 · ' + list.length + '회 응시' : 'Full 15문항 · Short 8문항 · 예상 등급과 보완 설명까지') +
+      '</span></div><button class="oexbtn primary sm" data-act="oxsetup">실전 시험 보기</button>' +
+      '<button class="oexbtn ghost sm" data-act="oxhist">📊 누적 기록</button></div>';
   };
 
   window.opicExamSub = function () {
