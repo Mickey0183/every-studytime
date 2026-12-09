@@ -425,9 +425,10 @@
         '<div class="oex-keys"><b>가져올 표현</b><div>' + (p.keys || []).map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div></div>' +
         '</div></details>';
     }).join('');
+    var reasonKo = { NO_API_KEY: 'AI 키 미연결', AI_ERROR: 'AI 일시 과부하', NETWORK: '네트워크 오류', NO_ENDPOINT: 'AI 주소 없음', BAD_JSON: 'AI 응답 형식 오류', AI_FAIL: 'AI 응답 실패' };
     var badge = ai
       ? '<div class="oex-badge ai">🤖 AI 실전 채점 · ACTFL 기준' + (rec.aiModel ? ' <em>' + esc(rec.aiModel) + '</em>' : '') + '</div>'
-      : '<div class="oex-badge local">로컬 기준 임시 채점 (AI 키 미연결)' + (rec.localReason ? ' <em>' + esc(rec.localReason) + '</em>' : '') + '</div>';
+      : '<div class="oex-badge local">로컬 기준 임시 채점 (' + esc(reasonKo[rec.localReason] || 'AI 키 미연결') + ')</div>';
     return '<div class="oex-wrap">' +
       '<div class="oex-top"><button class="oexback" data-act="' + (backAct || 'oxhub') + '">← ' + (backAct === 'oxhist' ? '누적 기록' : 'OPIc 홈') + '</button><span>' + dstr(rec.at) + ' 응시</span></div>' +
       badge +
@@ -448,7 +449,9 @@
       '<button class="oexbtn ghost" data-act="oxcopy">📋 리포트 복사</button></div>' +
       '<div class="oex-note">' + (ai
         ? '이 리포트는 ACTFL Proficiency Guidelines 2024 의 네 가지 채점 기준(FACT)으로 AI가 채점한 결과예요. 실제 OPIc은 사람이 평가하므로 점수는 연습용 지표로 봐 주세요.'
-        : 'AI 평가관에 연결하지 못해 이 기기의 규칙 기반 채점으로 계산했어요. AI 채점을 쓰려면 Apps Script에 GEMINI_API_KEY가 필요합니다.') + '</div>' +
+        : (rec.localReason === 'NO_API_KEY'
+          ? 'AI 평가관에 연결하지 못해 이 기기의 규칙 기반 채점으로 계산했어요. AI 채점을 쓰려면 Apps Script 스크립트 속성에 GEMINI_API_KEY가 필요합니다.'
+          : 'AI가 잠시 응답하지 않아(과부하·네트워크) 이 기기의 규칙 기반 채점으로 계산했어요. 잠시 뒤 같은 설정으로 다시 보면 AI 채점으로 바뀝니다.')) + '</div>' +
       '</div>';
   }
 
