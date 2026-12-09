@@ -1,0 +1,644 @@
+/* ═══════════════════════════════════════════════════════════
+   Every Studytime · OPIc 실전 모의고사 — 화면과 진행
+   설정(설문·난이도·모드) → 시험 진행(Eva 음성·녹음·타이머) →
+   평가 리포트 → 누적 기록·점수 추이
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  var D = window.OEX_DATA || {}, X = window.OEX || {};
+  var PKEY = 'jiyong.opic.prefs.v1';
+
+  var OE = {
+    view: '', mode: 'full', level: 5, survey: [], exam: null, result: null, detailId: null,
+    qSec: 0, tick: null, rec: null, listening: false, sub: false, reselect: false, saveT: null, interim: ''
+  };
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function two(n) { return String(n).padStart(2, '0'); }
+  function clock(s) { s = Math.max(0, s | 0); return two(Math.floor(s / 60)) + ':' + two(s % 60); }
+  function dstr(iso) { var d = new Date(iso); if (isNaN(d)) return ''; return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()); }
+  function rerender() {
+    if (typeof window.renderAll === 'function') window.renderAll();
+    else if (typeof renderOpic === 'function') renderOpic();
+  }
+
+  /* ───────── 환경설정 저장 ───────── */
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PKEY) || '{}') || {};
+      if (p.mode === 'short') OE.mode = 'short';
+      if (p.level >= 1 && p.level <= 6) OE.level = p.level;
+      if (Array.isArray(p.survey)) OE.survey = p.survey.filter(function (id) { return !!X.surveyItem(id); });
+    } catch (e) {}
+  }
+  function savePrefs() {
+    try { localStorage.setItem(PKEY, JSON.stringify({ mode: OE.mode, level: OE.level, survey: OE.survey })); } catch (e) {}
+  }
+
+  /* ───────── 공통 조각 ───────── */
+  function gradeClass(g) { return 'g-' + String(g).toLowerCase(); }
+
+  function areaBar(k, v) {
+    var col = v >= 80 ? '#0f9d76' : v >= 66 ? '#5667f2' : v >= 50 ? '#f0a500' : '#d94848';
+    return '<div class="oex-abar"><span class="lb">' + X.AREA_LABEL[k] + '</span>' +
+      '<span class="tr"><i style="width:' + v + '%;background:' + col + '"></i></span>' +
+      '<b style="color:' + col + '">' + v + '</b></div>';
+  }
+
+  function recentChip(r) {
+    return '<span class="oex-rchip ' + gradeClass(r.grade) + '">' + (r.mode === 'full' ? 'F' : 'S') + ' · ' + r.grade + ' ' + r.score + '점</span>';
+  }
+
+  /* ───────── 허브 (OPIc 홈 상단) ───────── */
+  window.opicExamHub = function () {
+    syncRemoteOnce();
+    var list = X.history ? X.history() : [];
+    var sum = list.length ? X.summaryOf(list) : null;
+    var draft = X.loadDraft ? X.loadDraft() : null;
+    var draftHtml = draft ? '<button class="oex-resume" data-act="oxresume"><span class="ic">⏱️</span><span><b>응시 중인 시험이 있어요</b>' +
+      '<small>' + (draft.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · ' + (draft.step + 1) + '번 문제부터 이어서</small></span><span class="go">이어서 →</span></button>' : '';
+    var stat = sum ? '<div class="oex-hstats"><span>응시 <b>' + sum.n + '회</b></span><span>평균 <b>' + sum.avg + '점</b></span><span>최고 <b>' + sum.best + '점</b></span>' +
+      (sum.delta === null ? '' : '<span class="' + (sum.delta >= 0 ? 'up' : 'down') + '">직전 대비 <b>' + (sum.delta >= 0 ? '+' : '') + sum.delta + '</b></span>') + '</div>' : '';
+    return '<section class="oex-hero">' +
+      '<div class="oex-eyebrow">OPIC AL MOCK TEST · 실전 모의고사</div>' +
+      '<h1>실제 시험 그대로 — <em>15문항 Full</em> · <em>8문항 Short</em></h1>' +
+      '<p>배경 설문 12개 이상 → 난이도 1~6단계 → Eva 음성 질문 → 말로 답하면 <b>예상 등급 · 영역별 점수 · 보완 설명</b>까지. 응시 기록은 이 기기에 쌓여 점수 추이로 보여요.</p>' +
+      '<div class="oex-cta"><button class="oexbtn primary" data-act="oxsetup">🎬 실전 시험 보기</button>' +
+      '<button class="oexbtn ghost" data-act="oxhist">📊 누적 기록 · 점수 추이</button></div>' +
+      stat + draftHtml + '</section>';
+  };
+
+  /* ───────── 홈 안의 누적 기록 섹션 ───────── */
+  window.opicHistorySection = function () {
+    var list = X.history ? X.history() : [];
+    if (!list.length) {
+      return '<div class="sectitle"><h2>📊 누적 시험 기록 &amp; 점수 추이</h2><span>실전 모의고사를 보면 여기에 쌓여요</span></div>' +
+        '<div class="oex-emptycard"><span class="e">📈</span><div><b>아직 응시 기록이 없어요</b><p>위의 <b>실전 시험 보기</b>로 첫 시험을 보면 등급·점수·약점이 기록되고, 회차별 추이가 여기에 그려집니다.</p></div></div>';
+    }
+    var sum = X.summaryOf(list);
+    var last = list.slice(-5).reverse();
+    var weak = (sum.weak || []).map(function (k) { return X.AREA_LABEL[k] + ' ' + sum.areas[k] + '점'; });
+    var rows = last.map(function (r) {
+      return '<button class="oex-hrow" data-act="oxdetail" data-id="' + r.id + '">' +
+        '<span class="when">' + dstr(r.at) + '</span>' +
+        '<span class="md">' + (r.mode === 'full' ? 'Full' : 'Short') + ' · ' + r.level + '단계</span>' +
+        '<span class="gr ' + gradeClass(r.grade) + '">' + r.grade + '</span>' +
+        '<b class="sc">' + r.score + '점</b><span class="go">보기 →</span></button>';
+    }).join('');
+    return '<div class="sectitle"><h2>📊 누적 시험 기록 &amp; 점수 추이</h2><span>' + sum.n + '회 · 평균 ' + sum.avg + '점</span></div>' +
+      '<div class="oex-histcard">' +
+      '<div class="oex-hsum"><div><span>최근</span><b>' + sum.last.grade + ' · ' + sum.last.score + '점</b></div>' +
+      '<div><span>평균</span><b>' + sum.avg + '점</b></div><div><span>최고</span><b>' + sum.best + '점</b></div>' +
+      (sum.delta === null ? '' : '<div><span>직전 대비</span><b class="' + (sum.delta >= 0 ? 'up' : 'down') + '">' + (sum.delta >= 0 ? '+' : '') + sum.delta + '</b></div>') + '</div>' +
+      X.chartSvg(list) +
+      (weak.length ? '<div class="oex-weak">🎯 보완 우선순위 · <b>' + weak.join('</b> / <b>') + '</b></div>' : '') +
+      '<div class="oex-hlist">' + rows + '</div>' +
+      '<button class="oexbtn ghost wide" data-act="oxhist">전체 기록 보기 →</button>' +
+      '</div>';
+  };
+
+  /* ───────── 설정 화면 ───────── */
+  function setupHtml() {
+    var cats = [], byCat = {};
+    (D.SURVEY || []).forEach(function (s) {
+      if (!byCat[s.cat]) { byCat[s.cat] = []; cats.push(s.cat); }
+      byCat[s.cat].push(s);
+    });
+    var surveyHtml = cats.map(function (c) {
+      return '<div class="oex-cat"><div class="oex-catname">' + c + '</div><div class="oex-items">' +
+        byCat[c].map(function (s) {
+          var on = OE.survey.indexOf(s.id) >= 0;
+          return '<button class="oex-item' + (on ? ' on' : '') + '" data-act="oxsurvey" data-id="' + s.id + '" aria-pressed="' + on + '">' +
+            '<span class="ck">' + (on ? '✓' : '') + '</span>' + esc(s.label) + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    var presets = (D.PRESETS || []).map(function (p) {
+      return '<button class="oex-preset" data-act="oxpreset" data-p="' + p.id + '">' + p.label + '</button>';
+    }).join('');
+    var levels = (D.LEVELS || []).map(function (L) {
+      var on = OE.level === L.n;
+      return '<div class="oex-lv' + (on ? ' on' : '') + '" data-act="oxlevel" data-n="' + L.n + '" role="button" tabindex="0">' +
+        '<span class="n">' + L.n + '</span><div class="tx"><b>' + esc(L.name) + '</b><span>' + esc(L.ko) + '</span>' +
+        '<em>"' + esc(L.sample) + '"</em></div>' +
+        '<button class="oex-vox" data-act="oxvox" data-n="' + L.n + '" aria-label="' + L.n + '단계 샘플 듣기">🔊</button></div>';
+    }).join('');
+    var ok = OE.survey.length >= 12;
+    var modeCard = function (m, title, sub, desc) {
+      var on = OE.mode === m;
+      return '<button class="oex-mode' + (on ? ' on' : '') + '" data-act="oxmode" data-m="' + m + '" aria-pressed="' + on + '">' +
+        '<span class="mt">' + title + '</span><span class="ms">' + sub + '</span><span class="md">' + desc + '</span></button>';
+    };
+    return '<div class="oex-top"><button class="oexback" data-act="oxhub">← OPIc 홈</button><span>실전 시험 설정</span></div>' +
+      '<div class="oex-wrap">' +
+
+      '<section class="oex-card"><div class="oex-step"><span class="n">1</span><h3>시험 모드</h3><span class="hint">실제 OPIc과 같은 구성</span></div>' +
+      '<div class="oex-modes">' +
+      modeCard('full', 'Full 테스트', '15문항 · 약 25분', '자기소개 1 + 설문 콤보 6 + 돌발 3 + 롤플레이 3 + 비교·이슈 2 · 7번 뒤 난이도 재조정') +
+      modeCard('short', 'Short 테스트', '8문항 · 약 12분', '자기소개 1 + 설문 콤보 2 + 돌발 1 + 롤플레이 2 + 비교·이슈 2') +
+      '</div></section>' +
+
+      '<section class="oex-card"><div class="oex-step"><span class="n">2</span><h3>배경 설문 (Background Survey)</h3>' +
+      '<span class="hint">실제 규정처럼 <b>12개 이상</b> 골라 주세요</span></div>' +
+      '<div class="oex-counter" id="oexCounter"><b>' + OE.survey.length + '</b> / 12 선택' + (ok ? ' <span class="ok">✓ 준비됐어요</span>' : ' <span class="need">' + (12 - OE.survey.length) + '개 더 골라 주세요</span>') + '</div>' +
+      '<div class="oex-presets">' + presets + '<button class="oex-preset ghost" data-act="oxclear">선택 초기화</button></div>' +
+      surveyHtml + '</section>' +
+
+      '<section class="oex-card"><div class="oex-step"><span class="n">3</span><h3>난이도 (Self-Assessment)</h3><span class="hint">AL 목표는 <b>5~6단계</b> 권장</span></div>' +
+      '<div class="oex-levels">' + levels + '</div></section>' +
+
+      '<div class="oex-startbar"><div class="s">' + (OE.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + OE.level + ' · 설문 ' + OE.survey.length + '개</div>' +
+      '<button class="oexbtn primary" data-act="oxstart" id="oexStart"' + (ok ? '' : ' disabled') + '>🎬 시험 시작</button></div>' +
+      '<div class="oex-note">질문은 원어민 여성 음성(Eva)으로 들려주고, 답변은 마이크로 말하거나 직접 입력할 수 있어요. 채점은 이 브라우저 안에서 규칙 기반으로 계산되고, 인터넷 없이도 동작합니다.</div>' +
+      '</div>';
+  }
+
+  /* ───────── 시험 진행 ───────── */
+  function startExam() {
+    var draft = X.buildExam(OE.mode, OE.level, OE.survey.slice());
+    OE.exam = draft; OE.view = 'exam'; OE.reselect = false; OE.qSec = 0; OE.sub = false;
+    X.saveDraft(draft); savePrefs();
+    rerender(); window.scrollTo({ top: 0 });
+    setTimeout(function () { playQuestion(true); }, 500);
+  }
+
+  function currentQ() { return OE.exam ? OE.exam.qs[OE.exam.step] : null; }
+
+  function saveCurrentAnswer() {
+    if (!OE.exam) return;
+    var ta = document.getElementById('oexText');
+    if (ta) OE.exam.ans[OE.exam.step] = ta.value;
+    OE.exam.secs[OE.exam.step] = (OE.exam.secs[OE.exam.step] || 0) + OE.qSec;
+    OE.qSec = 0;
+    X.saveDraft(OE.exam);
+  }
+
+  function examHtml() {
+    var e = OE.exam;
+    if (!e) { OE.view = ''; return ''; }
+    if (e.step >= e.qs.length) return '';
+    var q = e.qs[e.step];
+    if (OE.reselect) return reselectHtml(q);
+
+    var pct = Math.round(e.step / e.qs.length * 100);
+    var remain = Math.max(0, 2 - (e.plays[e.step] || 0));
+    var ans = e.ans[e.step] || '';
+    var wc = ans.trim() ? ans.trim().split(/\s+/).length : 0;
+    var sub = OE.sub;
+    return '<div class="oex-wrap oex-exam">' +
+      '<div class="oex-exambar"><span class="qno">Q' + (e.step + 1) + ' <i>/ ' + e.qs.length + '</i></span>' +
+      '<span class="oex-pbar2"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="tag">' + esc(q.type) + '</span>' +
+      '<span class="oex-clock" id="oexClock">' + clock(OE.qSec) + '</span></div>' +
+
+      '<section class="oex-qcard">' +
+      '<div class="oex-evabox"><div class="ava">🎧</div><div class="tx"><b>Eva</b><span>' + (OE.listening ? '듣고 있어요…' : '질문을 들려드릴게요') + '</span></div>' +
+      '<button class="oex-play" data-act="oxplay">' + (remain ? '🔊 다시 듣기' : '🔊 질문 듣기') + (remain ? ' <em>' + remain + '회</em>' : '') + '</button></div>' +
+
+      '<div class="oex-qtoggle"><button class="oex-mini" data-act="oxsub">' + (sub ? '🙈 자막 숨기기' : '👀 자막 보기') + '</button>' +
+      '<span class="oex-qtype">' + (sub ? esc(q.topic) : '질문은 음성으로만 들려드려요') + '</span></div>' +
+      (sub ? '<div class="oex-sub"><b>English</b><p>' + esc(q.en) + '</p><span>' + esc(q.ko) + '</span></div>' : '') +
+
+      '<div class="oex-answerbox"><label for="oexText">내 답변 <span class="rec">' + (OE.listening ? '🔴 녹음 중' : '🎤 말하거나 직접 입력') + '</span></label>' +
+      '<textarea id="oexText" rows="6" placeholder="영어로 답해 보세요. 마이크를 누르면 말한 내용이 여기에 적혀요." autocapitalize="off" spellcheck="false">' + esc(ans) + '</textarea>' +
+      '<div class="oex-arow"><button class="oexbtn ' + (OE.listening ? 'rec' : 'ghost') + '" data-act="oxmic">' + (OE.listening ? '⏹ 녹음 끝내기' : '🎤 답변 녹음') + '</button>' +
+      '<span class="oex-wc" id="oexWc">' + wc + ' words</span>' +
+      '<span class="oex-limit">권장 ' + clock(q.limit) + ' · 지금 ' + clock(OE.qSec) + '</span></div>' +
+      '<div class="oex-interim" id="oexInterim">' + esc(OE.interim) + '</div></div>' +
+
+      '<div class="oex-qnav"><button class="oexbtn ghost" data-act="oxprev"' + (e.step === 0 ? ' disabled' : '') + '>← 이전</button>' +
+      '<button class="oexbtn ghost" data-act="oxskip">건너뛰기</button>' +
+      '<button class="oexbtn primary" data-act="oxnext">' + (e.step === e.qs.length - 1 ? '시험 종료 · 채점하기' : '다음 질문 →') + '</button></div>' +
+      '</section>' +
+      '<div class="oex-note">답변은 자동 저장돼요. 시험을 나갔다 들어와도 이어서 볼 수 있습니다.</div>' +
+      '</div>';
+  }
+
+  function reselectHtml(q) {
+    var rows = (D.LEVELS || []).map(function (L) {
+      return '<button class="oex-lv mini' + (OE.level === L.n ? ' on' : '') + '" data-act="oxrelevel" data-n="' + L.n + '"><span class="n">' + L.n + '</span><div class="tx"><b>' + esc(L.name) + '</b><span>' + esc(L.ko) + '</span></div></button>';
+    }).join('');
+    return '<div class="oex-wrap"><div class="oex-card oex-reselect">' +
+      '<div class="oex-eyebrow dark">난이도 재조정</div>' +
+      '<h2>7번까지 마쳤어요. 난이도를 다시 고를 수 있어요.</h2>' +
+      '<p>지금까지 답변이 편했다면 <b>한 단계 위</b>로, 어려웠다면 <b>한 단계 아래</b>로 조정하세요. 실제 OPIc에도 있는 단계입니다. (다음 문항: 8번 · 돌발)</p>' +
+      '<div class="oex-levels">' + rows + '</div>' +
+      '<div class="oex-reselect-btns"><button class="oexbtn ghost" data-act="oxrekeep">현재 난이도(' + OE.level + ')로 계속</button>' +
+      '<button class="oexbtn primary" data-act="oxrego">이 난이도로 계속 →</button></div></div></div>';
+  }
+
+  function playQuestion(auto) {
+    var q = currentQ(); if (!q) return;
+    if (!auto) {
+      var left = 2 - (OE.exam.plays[OE.exam.step] || 0);
+      if (left <= 0) { toast('질문은 두 번까지 다시 들을 수 있어요'); return; }
+      OE.exam.plays[OE.exam.step] = (OE.exam.plays[OE.exam.step] || 0) + 1;
+      X.saveDraft(OE.exam);
+    }
+    evaSpeak(q.en, 0.9);
+    var box = document.querySelector('.oex-evabox'); if (box) box.classList.add('speaking');
+    setTimeout(function () { var b = document.querySelector('.oex-evabox'); if (b) b.classList.remove('speaking'); }, 1200);
+  }
+
+  function evaSpeak(text, rate) {
+    if (!('speechSynthesis' in window)) { toast('이 브라우저는 음성을 지원하지 않아요. 자막을 켜고 읽어 보세요.'); return; }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = rate || 0.9; u.pitch = 1.02;
+      var vs = speechSynthesis.getVoices() || [];
+      var v = vs.filter(function (x) { return /^en/i.test(x.lang); }).sort(function (a, b) {
+        var fa = /(Samantha|Google US English|Aria|Jenny|Zira|Female|Eva)/i.test(a.name) ? 0 : 1;
+        var fb = /(Samantha|Google US English|Aria|Jenny|Zira|Female|Eva)/i.test(b.name) ? 0 : 1;
+        return fa - fb;
+      })[0];
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  window.oexSpeak = evaSpeak;
+
+  function startClock() {
+    stopClock();
+    OE.tick = setInterval(function () {
+      try { if (typeof MODE !== 'undefined' && MODE !== 'opic') { stopClock(); return; } } catch (e) {}
+      OE.qSec++;
+      var c = document.getElementById('oexClock');
+      if (c) c.textContent = clock(OE.qSec);
+      var l = document.querySelector('.oex-limit');
+      if (l) { var q = currentQ(); if (q) l.textContent = '권장 ' + clock(q.limit) + ' · 지금 ' + clock(OE.qSec); }
+      if (OE.qSec > 240) stopClock();
+    }, 1000);
+  }
+  function stopClock() { if (OE.tick) { clearInterval(OE.tick); OE.tick = null; } }
+
+  function nextQuestion() {
+    saveCurrentAnswer();
+    stopMic();
+    var e = OE.exam;
+    if (e.step === 6 && e.mode === 'full') { OE.reselect = true; rerender(); window.scrollTo({ top: 0 }); return; }
+    if (e.step >= e.qs.length - 1) { finishExam(); return; }
+    e.step++; OE.qSec = 0; OE.sub = false; X.saveDraft(e);
+    rerender(); window.scrollTo({ top: 0 });
+    setTimeout(function () { playQuestion(true); }, 450);
+  }
+  function prevQuestion() {
+    saveCurrentAnswer(); stopMic();
+    if (OE.exam.step > 0) { OE.exam.step--; OE.qSec = OE.exam.secs[OE.exam.step] || 0; }
+    X.saveDraft(OE.exam); rerender(); window.scrollTo({ top: 0 });
+  }
+
+  function finishExam() {
+    saveCurrentAnswer(); stopMic();
+    var e = OE.exam;
+    var empty = e.ans.filter(function (a) { return !String(a || '').trim(); }).length;
+    if (empty && !confirm('아직 ' + empty + '문항이 비어 있어요. 그래도 채점할까요?')) return;
+    var g = X.gradeExam(e.qs, e.ans, e.spoken, e.secs);
+    var rec = {
+      id: 'ox' + Date.now(), at: new Date().toISOString(), mode: e.mode, level: e.level,
+      survey: e.survey, topics: e.topics, grade: g.grade, score: g.score, areas: g.areas,
+      per: g.per, coach: g.coach, words: g.words, answered: g.answered, total: g.total,
+      duration: e.qs.reduce(function (a, q, i) { return a + (e.secs[i] || 0); }, 0)
+    };
+    X.addRecord(rec);
+    OE.result = rec; OE.exam = null; OE.view = 'report'; OE.qSec = 0;
+    stopClock(); X.clearDraft();
+    rerender(); window.scrollTo({ top: 0 });
+    if (typeof window.syncSend === 'function') { try { window.syncSend('autosync'); } catch (err) {} }
+  }
+
+  /* ───────── 리포트 ───────── */
+  function reportHtml(rec, backAct) {
+    if (!rec) return '';
+    var areas = rec.areas || { task: 0, structure: 0, vocab: 0, grammar: 0, fluency: 0 };
+    var bars = Object.keys(X.AREA_LABEL).map(function (k) { return areaBar(k, areas[k] || 0); }).join('');
+    var coach = (rec.coach || []).map(function (c) { return '<div class="oex-coachrow"><b>' + esc(c[0]) + '</b><p>' + esc(c[1]) + '</p></div>'; }).join('');
+    var per = (rec.per || []).map(function (p) {
+      var low = p.score < 60;
+      return '<details class="oex-q"' + (low ? ' low' : '') + '><summary><span class="qn">Q' + p.no + '</span>' +
+        '<span class="qt">' + esc(p.type) + '</span><span class="qq">' + esc(String(p.en).slice(0, 52)) + (String(p.en).length > 52 ? '…' : '') + '</span>' +
+        '<span class="qs">' + p.score + '</span></summary>' +
+        '<div class="oex-qbody">' +
+        '<div class="oex-qfull"><b>Question</b><p>' + esc(p.en) + '</p><span>' + esc(p.ko) + '</span></div>' +
+        '<div class="oex-cmp"><div class="mine"><b>내 답변</b><p>' + (p.ans ? esc(p.ans) : '<i>무응답</i>') + '</p>' +
+        '<span>' + p.words + '단어' + (p.secs ? ' · ' + clock(p.secs) : '') + (p.spoken ? ' · 말로 답변' : '') + (p.wpm ? ' · ' + p.wpm + 'wpm' : '') + '</span></div>' +
+        '<div class="model"><b>AL 모범 답변</b><p>' + esc(p.al) + '</p></div></div>' +
+        (p.fixes && p.fixes.length ? '<div class="oex-fix"><b>고쳐 말하면</b><ul>' + p.fixes.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
+          (p.corrected ? '<p class="corr">' + esc(p.corrected) + '</p>' : '') + '</div>' : '') +
+        '<div class="oex-notes"><b>보완 포인트</b><ul>' + (p.notes || []).map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="oex-keys"><b>가져올 표현</b><div>' + (p.keys || []).map(function (k) { return '<span>' + esc(k) + '</span>'; }).join('') + '</div></div>' +
+        '</div></details>';
+    }).join('');
+    return '<div class="oex-wrap">' +
+      '<div class="oex-top"><button class="oexback" data-act="' + (backAct || 'oxhub') + '">← ' + (backAct === 'oxhist' ? '누적 기록' : 'OPIc 홈') + '</button><span>' + dstr(rec.at) + ' 응시</span></div>' +
+      '<section class="oex-report">' +
+      '<div class="oex-rhead ' + gradeClass(rec.grade) + '"><div class="gbox"><span>예상 등급</span><b>' + rec.grade + '</b></div>' +
+      '<div class="rtx"><div class="eyebrow">OPIC MOCK RESULT · ' + (rec.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + rec.level + '단계</div>' +
+      '<h2>종합 <b>' + rec.score + '</b>점 <small>/ 100</small></h2><p>' + X.gradeKo(rec.grade) + ' · ' + rec.answered + '/' + rec.total + '문항 응답 · ' + rec.words + '단어</p></div>' +
+      '<div class="dial" style="--v:' + rec.score + '"><span>' + rec.score + '</span></div></div>' +
+      '<div class="oex-areas">' + bars + '</div>' +
+      '</section>' +
+      '<div class="sectitle"><h2>🔧 보완할 부분</h2><span>다음 시험 전에 이 3가지만 고쳐도 등급이 달라져요</span></div>' +
+      '<div class="oex-coach">' + coach + '</div>' +
+      '<div class="sectitle"><h2>📝 문항별 내 답변 vs AL 모범 답변</h2><span>' + (rec.per || []).length + '문항 · 눌러서 펼치기</span></div>' +
+      '<div class="oex-qlist">' + per + '</div>' +
+      '<div class="oex-actions"><button class="oexbtn primary" data-act="oxretry">🔁 같은 설정으로 다시 보기</button>' +
+      '<button class="oexbtn ghost" data-act="oxsetup">⚙️ 설정 바꿔 보기</button>' +
+      '<button class="oexbtn ghost" data-act="oxcopy">📋 리포트 복사</button></div>' +
+      '<div class="oex-ai"><details><summary>🤖 (선택) API 키로 심층 평가</summary><div class="oex-aibody">' +
+      '<p>기본 채점은 이 브라우저에서 100% 동작해요. OpenAI 키를 넣으면 문항별 답변을 AI가 한 번 더 분석해 문장·표현 교정을 덧붙입니다. 키는 이 기기의 브라우저에만 저장되고 서버로 보내지 않아요.</p>' +
+      '<div class="row"><input id="oexKey" type="password" placeholder="sk-... (선택)" autocomplete="off"><button class="oexbtn ghost" data-act="oxdeep">심층 평가 받기</button></div>' +
+      '<div id="oexDeep" class="oex-deepout"></div></div></details></div>' +
+      '<div class="oex-note">이 리포트는 ‘규칙 기반 채점’이에요. 실제 OPIc은 사람이 평가하므로, 점수는 연습용 지표로만 봐 주세요.</div>' +
+      '</div>';
+  }
+
+  /* ───────── 누적 기록 화면 ───────── */
+  function historyHtml() {
+    var list = X.history();
+    if (!list.length) {
+      return '<div class="oex-wrap"><div class="oex-top"><button class="oexback" data-act="oxhub">← OPIc 홈</button><span>누적 기록</span></div>' +
+        '<div class="oex-emptycard"><span class="e">📊</span><div><b>아직 기록이 없어요</b><p>실전 모의고사를 한 번 보면 점수·등급·약점이 여기에 쌓입니다.</p></div></div></div>';
+    }
+    var sum = X.summaryOf(list);
+    var asc = list.slice();
+    var rows = asc.slice().reverse().map(function (r, i) {
+      var idx = asc.length - i;
+      return '<div class="oex-hitem"><button class="main" data-act="oxdetail" data-id="' + r.id + '">' +
+        '<span class="no">#' + idx + '</span><div class="tx"><b>' + (r.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · ' + r.level + '단계</b>' +
+        '<span>' + dstr(r.at) + ' · ' + (r.words || 0) + '단어' + (r.duration ? ' · ' + Math.round(r.duration / 60) + '분' : '') + '</span></div>' +
+        '<span class="gr ' + gradeClass(r.grade) + '">' + r.grade + '</span><b class="sc">' + r.score + '</b></button>' +
+        '<button class="del" data-act="oxdel" data-id="' + r.id + '" aria-label="이 기록 지우기">🗑</button></div>';
+    }).join('');
+    var weak = (sum.weak || []).map(function (k) { return '<div class="oex-wrow"><span>' + X.AREA_LABEL[k] + '</span><b>' + sum.areas[k] + '</b><i style="width:' + sum.areas[k] + '%"></i></div>'; }).join('');
+    var grades = {};
+    list.forEach(function (r) { grades[r.grade] = (grades[r.grade] || 0) + 1; });
+    var gdist = Object.keys(grades).sort(function (a, b) { return list.length && a < b ? 1 : -1; }).map(function (g) { return '<span class="oex-gtag ' + gradeClass(g) + '">' + g + ' <b>' + grades[g] + '</b></span>'; }).join('');
+    return '<div class="oex-wrap"><div class="oex-top"><button class="oexback" data-act="oxhub">← OPIc 홈</button><span>누적 기록 · 점수 추이</span></div>' +
+      '<section class="oex-hsum big"><div><span>응시</span><b>' + sum.n + '회</b></div><div><span>평균</span><b>' + sum.avg + '점</b></div>' +
+      '<div><span>최고</span><b>' + sum.best + '점</b></div><div><span>최근</span><b>' + sum.last.grade + ' ' + sum.last.score + '</b></div></section>' +
+      '<section class="oex-histcard">' + X.chartSvg(list) +
+      '<div class="oex-gdist">' + gdist + '</div>' +
+      (weak ? '<div class="oex-weakbars"><b>영역 평균</b>' + weak + '</div>' : '') + '</section>' +
+      '<div class="sectitle"><h2>회차별 기록</h2><span>' + sum.n + '회 · 최근 순</span></div>' +
+      '<div class="oex-hitems">' + rows + '</div>' +
+      '<div class="oex-note">기록은 이 기기의 브라우저에 저장되고, 아빠 가이드 동기화가 연결돼 있으면 요약(날짜·모드·등급·점수)만 함께 보내요. 답변 전문은 이 기기에만 남습니다.</div></div>';
+  }
+
+  /* ───────── 뷰 라우터 ───────── */
+  window.opicExamView = function () {
+    if (OE.view === 'setup') return setupHtml();
+    if (OE.view === 'exam') return examHtml();
+    if (OE.view === 'report') return reportHtml(OE.result, 'oxhub');
+    if (OE.view === 'history') return historyHtml();
+    if (OE.view === 'detail') {
+      var r = X.history().filter(function (x) { return x.id === OE.detailId; })[0];
+      if (!r) { OE.view = 'history'; return historyHtml(); }
+      return reportHtml(r, 'oxhist');
+    }
+    return '';
+  };
+
+  window.opicExamSub = function () {
+    if (OE.view === 'exam' && OE.exam) {
+      return '<span class="chip on" style="pointer-events:none">🎯 OPIc 실전 ' + Math.min(OE.exam.step + 1, OE.exam.qs.length) + '/' + OE.exam.qs.length + '</span>' +
+        '<div class="grow"></div><button class="chip" data-act="oxabort">그만두기</button>';
+    }
+    if (OE.view && OE.view !== '') return '<button class="chip" data-act="oxhub">← OPIc 홈</button><div class="grow"></div>';
+    return '';
+  };
+
+  window.opicHistoryCompact = function () { return X.historyCompact ? X.historyCompact() : []; };
+  window.opicHistoryMerge = function (list) { return X.mergeRemote ? X.mergeRemote(list) : 0; };
+
+  /* ───────── 음성 인식 ───────── */
+  function stopMic() {
+    if (OE.rec) { try { OE.rec.stop(); } catch (e) {} OE.rec = null; }
+    OE.listening = false;
+  }
+  function startMic() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 직접 입력해 주세요.'); return; }
+    if (OE.listening) { stopMic(); rerender(); return; }
+    try {
+      var r = new SR();
+      r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
+      OE.rec = r; OE.listening = true; OE.interim = '';
+      r.onresult = function (ev) {
+        var finalTxt = '', interim = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var res = ev.results[i];
+          if (res.isFinal) finalTxt += res[0].transcript + ' '; else interim += res[0].transcript;
+        }
+        var ta = document.getElementById('oexText');
+        if (finalTxt && ta) {
+          ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + ' ' : '') + finalTxt.replace(/\s+/g, ' ').trim() + ' ';
+          OE.exam.ans[OE.exam.step] = ta.value;
+          OE.exam.spoken[OE.exam.step] = true;
+          X.saveDraft(OE.exam);
+          var w = document.getElementById('oexWc'); if (w) w.textContent = ta.value.trim().split(/\s+/).length + ' words';
+        }
+        OE.interim = interim;
+        var box = document.getElementById('oexInterim'); if (box) box.textContent = interim;
+      };
+      r.onerror = function (ev) {
+        if (ev.error === 'not-allowed') toast('마이크 권한을 허용해 주세요.');
+        else if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast('음성 인식이 멈췄어요. 다시 눌러 주세요.');
+      };
+      r.onend = function () {
+        OE.listening = false;
+        var b = document.querySelector('[data-act="oxmic"]');
+        if (b) { b.textContent = '🎤 답변 녹음'; b.classList.remove('rec'); b.classList.add('ghost'); }
+      };
+      r.start();
+      rerender();
+      toast('영어로 답해 보세요. 다 말하면 ⏹ 를 눌러 주세요.');
+    } catch (e) { toast('마이크를 시작할 수 없어요. 직접 입력해 주세요.'); OE.listening = false; }
+  }
+
+  /* ───────── 이벤트 ───────── */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if (!t) return;
+    var act = t.dataset.act;
+    if (String(act).indexOf('ox') !== 0) return;
+
+    if (act === 'oxhub') { saveCurrentAnswerIfExam(); OE.view = ''; OE.result = null; OE.reselect = false; stopClock(); stopMic(); rerender(); window.scrollTo({ top: 0 }); }
+    else if (act === 'oxsetup') { saveCurrentAnswerIfExam(); OE.view = 'setup'; stopClock(); stopMic(); rerender(); window.scrollTo({ top: 0 }); }
+    else if (act === 'oxmode') { OE.mode = t.dataset.m; savePrefs(); rerender(); }
+    else if (act === 'oxsurvey') {
+      var id = t.dataset.id, i = OE.survey.indexOf(id);
+      if (i >= 0) OE.survey.splice(i, 1); else OE.survey.push(id);
+      savePrefs();
+      var on = i < 0;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-pressed', String(on));
+      var ck = t.querySelector('.ck'); if (ck) ck.textContent = on ? '✓' : '';
+      var cnt = document.getElementById('oexCounter'), n = OE.survey.length, okNow = n >= 12;
+      if (cnt) cnt.innerHTML = '<b>' + n + '</b> / 12 선택' + (okNow ? ' <span class="ok">✓ 준비됐어요</span>' : ' <span class="need">' + (12 - n) + '개 더 골라 주세요</span>');
+      var st = document.getElementById('oexStart'); if (st) st.disabled = !okNow;
+      var sum = document.querySelector('.oex-startbar .s');
+      if (sum) sum.textContent = (OE.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + OE.level + ' · 설문 ' + n + '개';
+    }
+    else if (act === 'oxpreset') {
+      var p = (D.PRESETS || []).filter(function (x) { return x.id === t.dataset.p; })[0];
+      if (p) { OE.survey = p.items.slice(0, 12); savePrefs(); rerender(); }
+    }
+    else if (act === 'oxclear') { OE.survey = []; savePrefs(); rerender(); }
+    else if (act === 'oxlevel') { OE.level = +t.dataset.n; savePrefs(); rerender(); }
+    else if (act === 'oxvox') { var L = (D.LEVELS || []).filter(function (x) { return x.n === +t.dataset.n; })[0]; if (L) evaSpeak(L.sample, 0.92); }
+    else if (act === 'oxstart') { if (OE.survey.length < 12) { toast('배경 설문을 12개 이상 골라 주세요'); return; } startExam(); }
+    else if (act === 'oxresume') {
+      var dr = X.loadDraft();
+      if (!dr) { toast('이어서 볼 시험이 없어요'); return; }
+      OE.exam = dr; OE.mode = dr.mode; OE.level = dr.level; OE.survey = dr.survey || []; OE.view = 'exam'; OE.qSec = 0; OE.reselect = false;
+      rerender(); window.scrollTo({ top: 0 });
+      setTimeout(function () { playQuestion(true); }, 500);
+    }
+    else if (act === 'oxplay') { playQuestion(false); }
+    else if (act === 'oxsub') { OE.sub = !OE.sub; rerender(); }
+    else if (act === 'oxmic') { startMic(); }
+    else if (act === 'oxnext') { nextQuestion(); }
+    else if (act === 'oxprev') { prevQuestion(); }
+    else if (act === 'oxskip') {
+      var ta = document.getElementById('oexText'); if (ta) { ta.value = ''; OE.exam.ans[OE.exam.step] = ''; }
+      nextQuestion();
+    }
+    else if (act === 'oxrelevel') { OE.level = +t.dataset.n; rerender(); }
+    else if (act === 'oxrekeep' || act === 'oxrego') {
+      OE.reselect = false; OE.exam.level = OE.level; OE.exam.step = 7; OE.qSec = 0;
+      X.saveDraft(OE.exam); savePrefs(); rerender(); window.scrollTo({ top: 0 });
+      setTimeout(function () { playQuestion(true); }, 450);
+    }
+    else if (act === 'oxabort') {
+      if (!confirm('시험을 그만둘까요? 지금까지의 답변은 저장되지만 채점되지는 않아요.')) return;
+      saveCurrentAnswer(); stopClock(); stopMic(); OE.view = ''; OE.exam = null; rerender(); window.scrollTo({ top: 0 });
+    }
+    else if (act === 'oxhist') { OE.view = 'history'; stopClock(); rerender(); window.scrollTo({ top: 0 }); }
+    else if (act === 'oxdetail') { OE.detailId = t.dataset.id; OE.view = 'detail'; rerender(); window.scrollTo({ top: 0 }); }
+    else if (act === 'oxdel') {
+      if (!confirm('이 시험 기록을 지울까요? 되돌릴 수 없어요.')) return;
+      X.delRecord(t.dataset.id); rerender();
+    }
+    else if (act === 'oxretry') {
+      if (OE.result) { OE.mode = OE.result.mode; OE.level = OE.result.level; OE.survey = (OE.result.survey || []).slice(); savePrefs(); }
+      startExam();
+    }
+    else if (act === 'oxcopy') { copyReport(); }
+    else if (act === 'oxdeep') { deepEval(); }
+  }, false);
+
+  function saveCurrentAnswerIfExam() {
+    if (OE.view === 'exam' && OE.exam) { saveCurrentAnswer(); X.saveDraft(OE.exam); }
+  }
+
+  document.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'oexText') {
+      if (!OE.exam) return;
+      OE.exam.ans[OE.exam.step] = ev.target.value;
+      var w = document.getElementById('oexWc');
+      if (w) w.textContent = (ev.target.value.trim() ? ev.target.value.trim().split(/\s+/).length : 0) + ' words';
+      clearTimeout(OE.saveT);
+      OE.saveT = setTimeout(function () { X.saveDraft(OE.exam); }, 500);
+    }
+  });
+
+  /* 시작/종료 시 타이머 정리 */
+  window.addEventListener('beforeunload', function () { saveCurrentAnswerIfExam(); });
+
+  /* 타이머: 시험 화면이 그려질 때마다 1회만 */
+  var _origView = window.opicExamView;
+  window.opicExamView = function () {
+    var html = _origView();
+    if (OE.view === 'exam' && OE.exam && !OE.reselect) {
+      if (!OE.tick) setTimeout(startClock, 30);
+    } else if (OE.tick && OE.view !== 'exam') { stopClock(); }
+    return html;
+  };
+
+  /* ───────── 유틸 ───────── */
+  function toast(msg) { if (typeof window.toast === 'function') return window.toast(msg); }
+
+  function copyReport() {
+    var r = OE.result; if (!r) return;
+    var lines = ['[OPIc 모의고사] ' + dstr(r.at) + ' · ' + (r.mode === 'full' ? 'Full 15문항' : 'Short 8문항') + ' · 난이도 ' + r.level,
+      '예상 등급 ' + r.grade + ' · 종합 ' + r.score + '점'];
+    Object.keys(X.AREA_LABEL).forEach(function (k) { lines.push('· ' + X.AREA_LABEL[k] + ' ' + (r.areas ? r.areas[k] : 0)); });
+    lines.push('');
+    (r.coach || []).forEach(function (c) { lines.push('[' + c[0] + '] ' + c[1]); });
+    lines.push('');
+    (r.per || []).forEach(function (p) {
+      lines.push('Q' + p.no + ' (' + p.type + ') ' + p.score + '점');
+      lines.push('내 답변: ' + (p.ans || '(무응답)'));
+      if (p.notes && p.notes.length) lines.push('보완: ' + p.notes.join(' / '));
+    });
+    var txt = lines.join('\n');
+    var done = function () { toast('리포트를 복사했어요'); };
+    try { navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); }); }
+    catch (e) { fallbackCopy(txt); }
+  }
+  function fallbackCopy(txt) {
+    try {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('리포트를 복사했어요');
+    } catch (e) { toast('복사하지 못했어요'); }
+  }
+
+  /* 선택: OpenAI 키로 심층 평가 */
+  function deepEval() {
+    var out = document.getElementById('oexDeep'), inp = document.getElementById('oexKey');
+    if (!out || !inp) return;
+    var key = (inp.value || '').trim() || localStorage.getItem('jiyong.opickey') || '';
+    if (!key) { out.innerHTML = '<p class="err">키를 입력해 주세요. (선택 기능이에요)</p>'; return; }
+    try { localStorage.setItem('jiyong.opickey', key); } catch (e) {}
+    var r = OE.result; if (!r) return;
+    var qa = (r.per || []).slice(0, 8).map(function (p) {
+      return 'Q' + p.no + ' (' + p.type + '): ' + p.en + '\nMy answer: ' + (p.ans || '(none)') + '\nModel answer: ' + p.al;
+    }).join('\n\n');
+    out.innerHTML = '<p>분석 중…</p>';
+    fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: 'gpt-4o-mini', temperature: 0.3,
+        messages: [
+          { role: 'system', content: 'You are an OPIc AL examiner. Answer in Korean. Give concise, concrete corrections: 3 strengths, 3 weaknesses, and one upgraded sentence for each of the first 5 answers.' },
+          { role: 'user', content: '아래 OPIc 모의 답변을 평가해 주세요.\n\n' + qa }
+        ]
+      })
+    }).then(function (res) { return res.json(); }).then(function (j) {
+      var txt = j && j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
+      out.innerHTML = txt ? '<div class="ok">' + esc(txt).replace(/\n/g, '<br>') + '</div>' : '<p class="err">응답을 읽지 못했어요. 키와 네트워크를 확인해 주세요.</p>';
+    }).catch(function () {
+      out.innerHTML = '<p class="err">심층 평가를 불러오지 못했어요. 기본 채점 결과는 그대로 사용할 수 있어요.</p>';
+    });
+  }
+
+  /* ───────── 시작 ───────── */
+  loadPrefs();
+  if (!OE.survey.length) {
+    var pre = (D.PRESETS || [])[0];
+    if (pre) OE.survey = pre.items.slice(0, 12);
+  }
+
+  /* 클라우드에 쌓인 요약 기록을 한 번 합쳐 오기 (OPIc 탭을 열 때 1회, 실패해도 조용히 넘어감) */
+  var remoteTried = false;
+  function syncRemoteOnce() {
+    if (remoteTried) return;
+    remoteTried = true;
+    try {
+      if (typeof SYNC_URL !== 'string') return;
+      fetch(SYNC_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var found = null;
+        (function scan(o, d) {
+          if (!o || typeof o !== 'object' || d > 4 || found) return;
+          if (o.opic && Array.isArray(o.opic.history)) { found = o.opic.history; return; }
+          Object.keys(o).forEach(function (k) { scan(o[k], d + 1); });
+        })(j, 0);
+        if (found && X.mergeRemote) { var n = X.mergeRemote(found); if (n) rerender(); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  window.OEX_UI = { state: OE, startExam: startExam, render: rerender };
+})();

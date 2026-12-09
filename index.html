@@ -4,6 +4,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="all" onerror="this.remove()">
+<link rel="stylesheet" href="opic-exam.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b6ef5'/%3E%3Cpath d='M20%2024h24M20%2032h24M20%2040h16' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
@@ -1375,6 +1376,7 @@ function aiView(){
 
 function renderLearnSub(){
   const t=totalP(S.subj), d=doneP(S.subj), w=wrongIds().length;
+  const _hp=hwProgress(), hwAll=_hp.done>=_hp.total;
   return `<div class="seg">
       <button class="${S.subj==='math'?'on':''}" data-act="subj" data-subj="math">🧮 수학</button>
       <button class="${S.subj==='eng'?'on':''}" data-act="subj" data-subj="eng">🔤 영어</button>
@@ -1382,7 +1384,7 @@ function renderLearnSub(){
     <button class="chip ${lv.tab==='learn'?'on':''}" data-act="tab" data-tab="learn">📖 학습</button>
     <button class="chip ${lv.tab==='ai'?'on':''}" data-act="tab" data-tab="ai">✨ AI 문제</button>
     <button class="chip ${lv.tab==='wrong'?'on':''}" data-act="tab" data-tab="wrong">🔁 오답 <span class="cnt">${w}</span></button>
-    <button class="chip hwchip" data-act="today">📅 오늘의 숙제</button>
+    <button class="chip hwchip" data-act="today">${hwAll?'🎉 숙제 완료 · 결과':'📅 오늘의 숙제'}</button>
     <button class="chip" data-act="bus">🚌 버스 상식</button>
     <a class="chip" href="bus/" style="text-decoration:none">🗺️ 버스 지도</a>
     <div class="gprog"><i style="width:${t?Math.round(d/t*100):0}%"></i></div>`;
@@ -1460,7 +1462,7 @@ function homeView(){
         <div class="hcta">
           <button class="btn primary" data-act="continue">${last?'이어서 학습 →':(next.u?'이어서 학습 →':'학습 시작 →')}</button>
           <button class="btn ghost" data-act="today">📅 오늘의 숙제 ${hwd}/${goal}</button>
-          ${hwDone?'<a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>':'<button class="btn ghost" data-act="aimode">✨ AI 문제</button>'}
+          ${hwDone?'<button class="btn ghost" data-act="hwresult">🎉 숙제 완료 · 결과</button><a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>':'<button class="btn ghost" data-act="aimode">✨ AI 문제</button>'}
         </div>
         ${hwDone?`<button class="busstrip" data-act="bus">
           <span class="bi">${busOfDay(0).e}</span>
@@ -1783,10 +1785,12 @@ function checkProblem(card){
       L.units[uu.id]={title:uu.title,n:prev+1};
     }
     saveS(); syncRewards(); syncHomework(); scheduleAutoSync();
+    const _hp2=hwProgress(), _hwAll2=_hp2.done>=_hp2.total;
     banner.className='okbanner';
-    banner.innerHTML=firstTry
+    banner.innerHTML=(firstTry
       ? '⭐ '+PRAISE[Math.floor(Math.random()*PRAISE.length)]+' <span class="tchip on">🎟️ 첫 시도 정답 · 티켓 적립</span>'
-      : '⭐ 재도전 정답이에요! <span class="tchip off">🎟️ 티켓은 첫 시도에만 적립돼요</span>';
+      : '⭐ 재도전 정답이에요! <span class="tchip off">🎟️ 티켓은 첫 시도에만 적립돼요</span>')
+      +(_hwAll2?'<div style="margin-top:10px"><button class="btn primary wide" data-act="hwresult">🎉 오늘 숙제 완료! 결과 · 버스 보기</button></div>':'');
     card.querySelector('.nextwrap').classList.add('show');
     const why=card.querySelector('.whywrap'); if(why){why.hidden=true;why.innerHTML='';}
     card.querySelector('[data-act="check"]').disabled=true;
@@ -2343,6 +2347,7 @@ function stopTimer(){if(timer){clearInterval(timer);timer=null;}tRun=false;}
 const setById=id=>OPIC.find(s=>s.id===id);
 
 function renderOpicSub(){
+  if(typeof opicExamSub==='function'){ const _s=opicExamSub(); if(_s) return _s; }
   if(OS.set) return '';
   return `<span class="chip on" style="pointer-events:none">🎯 OPIc AL 마스터</span><div class="grow"></div>
     <span class="chip" style="pointer-events:none">14세트 · 42문항</span>`;
@@ -2350,9 +2355,16 @@ function renderOpicSub(){
 function renderOpic(){
   $('#opicN').textContent=opicDone(); $('#opicT').textContent='/'+opicTotal();
   const v=$('#view');
+  const _ex=(typeof opicExamView==='function')?opicExamView():'';
+  if(_ex){ v.innerHTML=_ex; return; }
   v.innerHTML=OS.set?opicSetView(setById(OS.set)):opicHome();
 }
 function opicHome(){
+  const _hub=(typeof opicExamHub==='function')?opicExamHub():'';
+  const _hist=(typeof opicHistorySection==='function')?opicHistorySection():'';
+  return _hub+opicHomeInner()+_hist;
+}
+function opicHomeInner(){
   const pct=Math.round(opicDone()/opicTotal()*100);
   const rules=ALR.map(r=>`<div class="rule"><div class="rh"><span class="ri">${r.icon}</span><b>${r.title}</b><span class="rk">${r.ko}</span></div>
     <p>${r.body}</p><div class="ex">${esc(r.ex)}</div></div>`).join('');
@@ -2458,6 +2470,7 @@ document.addEventListener('click',e=>{
   else if(act==='home'){lv.unit=null;lv.step=0;lv.review=null;renderLearn();window.scrollTo({top:0});}
   else if(act==='sem'){S.semTab=t.dataset.sem;saveS();renderLearn();}
   else if(act==='today'){openToday('today');}
+  else if(act==='hwresult'){openToday('today');}
   else if(act==='bus'){openToday('bus');}
   else if(act==='buslocked'){toast('🔒 오늘 숙제를 마치면 버스 상식·버스 회사 사진이 열려요!');openToday('today');}
   else if(act==='hwclose'){closeToday();}
@@ -2932,7 +2945,7 @@ function syncPayload(type){
       reward:{tickets:TR.tickets,credits:TR.credits,
         passes:TR.passes.map(p=>({id:p.id,place:p.place,status:p.status,createdAt:p.createdAt})),
         posts:TR.posts.map(p=>({id:p.id,title:p.title,place:p.place,date:p.date,createdAt:p.createdAt}))},
-      hw:loadHW(), opic:{done:OS.done},
+      hw:loadHW(), opic:{done:OS.done, history:(typeof opicHistoryCompact==='function'?opicHistoryCompact():[])},
       requests:rqLabels(), note:RQ.note.trim()
     },
     summary:todaySummary()};
@@ -3006,6 +3019,8 @@ function maybeShowHomework(){
   if(MODE!=='learn') return;
   if(/[?&]nohw=1/.test(location.search)) return;
   const h=loadHW(); if(h.dismiss[daySeed()]) return;
+  /* 숙제를 다 마쳤으면 자동으로 띄우지 않는다 — 홈의 '🎉 숙제 완료 · 결과' 버튼으로 직접 연다 */
+  const p=hwProgress(); if(p.done>=p.total) return;
   setTimeout(()=>{const m=document.getElementById('hwModal'); if(m&&!m.classList.contains('show')) openToday('today');},700);
 }
 
@@ -3054,4 +3069,9 @@ maybeShowHomework();
 checkDadMessage();
 window.addEventListener('focus',()=>{ if(document.visibilityState!=='hidden') checkDadMessage(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkDadMessage(); });
-</script></body></html>
+</script>
+<script src="opic-exam-data.js"></script>
+<script src="opic-exam-data2.js"></script>
+<script src="opic-exam.js"></script>
+<script src="opic-exam-ui.js"></script>
+</body></html>
