@@ -2736,8 +2736,9 @@ function todayBusCompany(){
 function busTodayHtml(c){
   if(!c) return '';
   const ph=c.photo&&(c.photo.thumb||c.photo.file);
+  const src=ph?('bus/'+ph.replace(/^\.?\//,'')):'';
   return `<div class="hdbus">
-    <div class="im">${ph?`<img src="${esc(ph)}" alt="${esc(c.photo.alt||c.name)}" loading="lazy">`:''}</div>
+    <div class="im">${src?`<img src="${esc(src)}" alt="${esc(c.photo.alt||c.name)}" loading="lazy">`:''}</div>
     <div class="tx"><b>🏭 오늘의 버스 회사 · ${esc(c.name)}</b><span>${esc(c.tagline||'')}</span><em>${c.flag||''} ${esc(c.country||'')} · ${esc((c.models||[])[0]||'')}</em></div>
   </div>`;
 }
