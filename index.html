@@ -1445,7 +1445,7 @@ function homeView(){
       <div>
         <div class="eyebrow">TODAY'S MISSION · ${new Date().getMonth()+1}월 ${new Date().getDate()}일</div>
         <h1>안녕, 지용아! 오늘도 한 걸음 👋</h1>
-        <div class="sub">${hwDone?'오늘 숙제 완료! 🎉 버스 사진 5장이 열렸어요':'오늘의 숙제까지 '+(goal-hwd)+'문제 남았어요.'}</div>
+        <div class="sub">${hwDone?'오늘 숙제 완료! 🎉 오늘의 버스 회사가 열렸어요':'오늘의 숙제까지 '+(goal-hwd)+'문제 남았어요.'}</div>
         <div class="mission">
           <div class="mrow"><span>오늘의 숙제</span><b>${hwd} / ${goal}</b></div>
           <div class="mbar"><i style="width:${pct}%"></i></div>
@@ -2689,7 +2689,7 @@ function syncHomework(){
   rec.n=p.done; rec.total=p.total;
   if(p.done>=p.total&&!rec.done){rec.done=true; rec.at=rec.at||new Date().toISOString();
     h.days[key]=rec; saveHW(h);
-    setTimeout(()=>toast('🎉 오늘의 숙제 완료! 버스 사진 5장이 열렸어요'),400);}
+    setTimeout(()=>toast('🎉 오늘의 숙제 완료! 오늘의 버스 회사가 열렸어요'),400);}
   h.days[key]=rec; saveHW(h);
   return p;
 }
@@ -2768,7 +2768,7 @@ function hwModalHtml(){
           <button class="btn ghost" data-act="senddad">📤 아빠한테 전송하기</button>
         </div>
         <div class="hd-note">오늘의 버스 회사는 날마다 바뀌어요 · 사진은 Wikimedia Commons의 실제 버스 사진이에요.</div>
-      </div>`:`<div class="hwleft">남은 숙제 <b>${p.total-p.done}문제</b> · 모두 풀면 버스 사진 5장이 열려요 🚌</div>`}
+      </div>`:`<div class="hwleft">남은 숙제 <b>${p.total-p.done}문제</b> · 모두 풀면 오늘의 버스 회사가 열려요 🚌</div>`}
       ${doneAll?`<div class="buscard">
         <div class="bustop"><span class="buse">${bus.e}</span>
           <div><div class="bustag">🚌 오늘의 버스 상식 · ${bus.tag}</div><h3>${bus.t}</h3></div></div>
