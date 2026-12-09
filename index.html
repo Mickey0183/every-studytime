@@ -2900,12 +2900,15 @@ function syncPayload(type){
     summary:todaySummary()};
 }
 async function syncSend(type){
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const tm=ctl?setTimeout(()=>{try{ctl.abort();}catch(e){}},15000):null;
   try{
     const res=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify(syncPayload(type))});
+      signal:ctl?ctl.signal:undefined, body:JSON.stringify(syncPayload(type))});
     const j=await res.json();
     return (j&&j.ok)?j:null;
   }catch(e){ return null; }
+  finally{ if(tm) clearTimeout(tm); }
 }
 let autoSyncT=null;
 function scheduleAutoSync(){
