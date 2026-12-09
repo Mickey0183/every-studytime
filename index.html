@@ -751,6 +751,7 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .hwdone .hd-top span{font-size:12px;color:#0b7c63;font-weight:800}
 .hwdone .hd-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .hwdone .hd-btns .btn{flex:1;min-width:150px;min-height:46px;font-size:13.5px}
+.hwdone .hd-btns .btn.busmain{flex:1 1 100%;min-width:0}
 .hwdone .hd-btns .btn.ghost{background:#fff;border-color:#a7e3c8;color:#0b6b4e}
 .hwdone .hd-note{font-size:11px;color:#3f8d76;margin-top:7px}
 .hwdone a.btn{text-decoration:none}
@@ -2762,7 +2763,7 @@ function hwModalHtml(){
           <div><b>오늘의 숙제 완료!</b><span>${p.total} / ${p.total} 문제${rec.at?' · '+timeStr(rec.at)+' 완료':''}</span></div></div>
         ${busTodayHtml(bc)}
         <div class="hd-btns">
-          <a class="btn primary" href="bus/company.html">🏭 오늘의 버스 보러가기${bc?' · '+esc(bc.name):''}</a>
+          <a class="btn primary busmain" href="bus/company.html">🏭 오늘의 버스 보러가기${bc?' · '+esc(bc.name):''}</a>
           <button class="btn ghost" data-act="gal">🖼️ 버스 기술 사진 5장</button>
           <button class="btn ghost" data-act="senddad">📤 아빠한테 전송하기</button>
         </div>
