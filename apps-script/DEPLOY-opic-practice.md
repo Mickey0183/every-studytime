@@ -1,5 +1,9 @@
 # OPIc 「연습하기」 AI 분석 켜기 — Apps Script 배포 안내 (v6)
 
+> **✅ 적용 완료 (2026-12-14 23:03 KST)** — `OpicPractice.gs` 추가 + `Code.gs` 라우팅 2줄 + **버전 6** 배포까지 끝났습니다.
+> 확인: `…/exec?action=opic_practice_status` → `{"ok":true,"practice":true,"version":"1.0.0","aiReady":true,"engine":"Gemini gemini-3.5-flash-lite"}`
+> 아래는 같은 작업을 나중에 다시 해야 할 때를 위한 절차입니다.
+
 연습하기 화면은 **녹음한 오디오를 AI가 발음 그대로 받아쓰기** 때문에 서버(Gemini) 한 조각이 필요합니다.
 이 문서는 이미 배포된 `Every Studytime Sync` 프로젝트에 **새 action 두 개만** 더하는 방법입니다.
 기존 자동 동기화(`state.json`)·아빠 가이드·모의고사 채점(`opic_grade`)은 **건드리지 않습니다.**
@@ -46,7 +50,7 @@ function doGet(e) {
 ## 4. 배포 (웹 앱)
 
 1. 오른쪽 위 **배포** → **배포 관리**
-2. 지금 배포(버전 5) 오른쪽 **✏️ 수정** → **버전: 새 버전** → **배포**
+2. 지금 배포(버전 6) 오른쪽 **✏️ 수정** → **버전: 새 버전** → **배포**
 3. 실행 계정: **나** / 액세스 권한: **모든 사용자** (지금과 같게 유지)
 4. URL 은 **바뀌지 않습니다** (`AKfycby4S39xihie...`)
 
