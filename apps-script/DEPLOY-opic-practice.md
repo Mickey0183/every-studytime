@@ -21,9 +21,7 @@ https://script.google.com/home/projects/12tWKuAm_S5QQ-0fhArraMWz5jv2sg-IxgIQwf90
 
 ## 3. `Code.gs` 에 한 줄씩 두 군데 추가
 
-### 3-1. `doPost` 맨 앞 (맨 위 try 안)
-
-이미 있는 이 두 줄 **바로 아래**에 추가하세요.
+### 3-1. `doPost` 안 — 이미 있는 이 두 줄 **바로 아래**에 추가
 
 ```js
   const eq_ = parseBody_(e);
@@ -31,17 +29,19 @@ https://script.google.com/home/projects/12tWKuAm_S5QQ-0fhArraMWz5jv2sg-IxgIQwf90
   if (eq_ && eq_.action === 'opic_practice') return opicPractice_(eq_);   // ← 새로 추가
 ```
 
-### 3-2. `doGet` 맨 앞
+> 이 두 줄은 `opic_grade` 분기 바로 앞(잠금을 잡기 전)에 있어야 합니다.
+> 새 줄도 잠금을 잡기 전에 처리되므로 `state.json` 을 건드리지 않습니다.
+
+### 3-2. `doGet` 함수 첫 줄에 추가
+
+`doGet` 안의 **맨 첫 줄들**에 아래 두 줄을 넣으세요(기존 `const p = ...` 선언은 그대로 두고 위에 붙이면 됩니다).
 
 ```js
 function doGet(e) {
-  const p = (e && e.parameter) || {};
-  if (String(p.action || '') === 'opic_practice_status') return opicPracticeStatus_();   // ← 새로 추가
+  var __opc = (e && e.parameter) || {};                                          // ← 새로 추가
+  if (String(__opc.action || '') === 'opic_practice_status') return opicPracticeStatus_();   // ← 새로 추가
   ...
 ```
-
-> `doGet` 의 첫 줄이 `const p = ...` 가 아니면, 함수 첫 줄에
-> `const p = (e && e.parameter) || {};` 가 있는지만 확인하고 위 한 줄을 넣으면 됩니다.
 
 ## 4. 배포 (웹 앱)
 

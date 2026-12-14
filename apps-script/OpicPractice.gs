@@ -14,6 +14,8 @@
  * ⚠️ 이 파일은 기존 기능을 하나도 바꾸지 않습니다.
  *    doPost(동기화·state.json)·opic_grade 는 그대로이고, 새 action 두 개만 더합니다.
  *    배포 순서는 apps-script/DEPLOY-opic-practice.md 를 보세요.
+ *    (doPost: `if (eq_ && eq_.action === 'opic_practice') return opicPractice_(eq_);`
+ *     doGet : `var __opc=(e&&e.parameter)||{}; if (String(__opc.action||'')==='opic_practice_status') return opicPracticeStatus_();`)
  */
 
 var OPC_VERSION = '1.0.0';
