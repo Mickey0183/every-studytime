@@ -10,7 +10,8 @@
 
   var OE = {
     view: '', mode: 'full', level: 5, survey: [], exam: null, result: null, detailId: null,
-    qSec: 0, tick: null, rec: null, listening: false, sub: false, reselect: false, saveT: null, interim: ''
+    qSec: 0, tick: null, rec: null, listening: false, sub: false, reselect: false, saveT: null, interim: '',
+    manualStop: false, micTimer: null, micRestarts: 0
   };
 
   function $(s) { return document.querySelector(s); }
@@ -528,49 +529,121 @@
   window.opicHistoryCompact = function () { return X.historyCompact ? X.historyCompact() : []; };
   window.opicHistoryMerge = function (list) { return X.mergeRemote ? X.mergeRemote(list) : 0; };
 
-  /* ───────── 음성 인식 ───────── */
-  function stopMic() {
-    if (OE.rec) { try { OE.rec.stop(); } catch (e) {} OE.rec = null; }
-    OE.listening = false;
+  /* ───────── 음성 인식 ─────────
+     안드로이드 크롬·삼성 인터넷은 continuous:true 를 줘도 말이 1~2초만 끊겨도
+     onend 를 불러 녹음이 끝나 버립니다. 사용자가 ⏹(녹음 끝내기)로 직접 끄기
+     전까지는(manualStop=false) 잠깐 쉬었다 새 인스턴스로 이어 듣습니다. */
+  var MIC_FATAL = { 'not-allowed': 1, 'service-not-allowed': 1, 'audio-capture': 1, 'language-not-supported': 1 };
+
+  function micPaint(on) {
+    var b = document.querySelector('[data-act="oxmic"]');
+    if (b) {
+      b.textContent = on ? '⏹ 녹음 끝내기' : '🎤 답변 녹음';
+      if (on) { b.classList.add('rec'); b.classList.remove('ghost'); }
+      else { b.classList.remove('rec'); b.classList.add('ghost'); }
+    }
+    var lb = document.querySelector('.oex-answerbox label .rec');
+    if (lb) lb.textContent = on ? '🔴 녹음 중' : '🎤 말하거나 직접 입력';
+    var ev = document.querySelector('.oex-evabox .tx span');
+    if (ev) ev.textContent = on ? '듣고 있어요…' : '질문을 들려드릴게요';
   }
-  function startMic() {
+  function micTimerClear() { if (OE.micTimer) { clearTimeout(OE.micTimer); OE.micTimer = null; } }
+
+  function stopMic() {
+    OE.manualStop = true; OE.micRestarts = 0;
+    micTimerClear();
+    var r = OE.rec; OE.rec = null;
+    if (r) {
+      try { r.onend = null; r.onerror = null; r.onresult = null; if (r.abort) r.abort(); else r.stop(); } catch (e) {}
+    }
+    OE.listening = false; OE.interim = '';
+    var box = document.getElementById('oexInterim'); if (box) box.textContent = '';
+  }
+
+  /* onend 로 세션이 끊겼을 때 — 조금 기다렸다 새 인스턴스로 이어 듣기 */
+  function micResume() {
+    micTimerClear();
+    OE.micRestarts = (OE.micRestarts || 0) + 1;
+    if (OE.micRestarts > 60) {   /* 계속 붙었다 끊기는 상황 — 무한 반복을 멈춘다 */
+      OE.listening = false; OE.manualStop = true; micPaint(false);
+      toast('음성 인식이 계속 끊겨요. ⏹ 를 누른 뒤 다시 시작해 주세요.');
+      return;
+    }
+    var wait = OE.micRestarts > 10 ? 800 : 200;   /* 빠르게 반복되면 간격을 늘려 부하를 줄임 */
+    OE.micTimer = setTimeout(function () {
+      OE.micTimer = null;
+      if (OE.manualStop || !OE.listening) return;
+      micListen(true);
+    }, wait);
+  }
+
+  function micListen(resuming) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 직접 입력해 주세요.'); return; }
-    if (OE.listening) { stopMic(); rerender(); return; }
-    try {
-      var r = new SR();
-      r.lang = 'en-US'; r.continuous = true; r.interimResults = true;
-      OE.rec = r; OE.listening = true; OE.interim = '';
-      r.onresult = function (ev) {
-        var finalTxt = '', interim = '';
-        for (var i = ev.resultIndex; i < ev.results.length; i++) {
-          var res = ev.results[i];
-          if (res.isFinal) finalTxt += res[0].transcript + ' '; else interim += res[0].transcript;
-        }
-        var ta = document.getElementById('oexText');
-        if (finalTxt && ta) {
-          ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + ' ' : '') + finalTxt.replace(/\s+/g, ' ').trim() + ' ';
+    if (!SR) return;
+    var r;
+    try { r = new SR(); } catch (e) { if (resuming) micResume(); return; }
+    r.lang = 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    OE.rec = r;
+    r.onresult = function (ev) {
+      if (OE.rec !== r) return;
+      var finalTxt = '', interim = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        if (res.isFinal) finalTxt += res[0].transcript + ' '; else interim += res[0].transcript;
+      }
+      var ta = document.getElementById('oexText');
+      if (finalTxt && ta) {
+        ta.value = (ta.value ? ta.value.replace(/\s+$/, '') + ' ' : '') + finalTxt.replace(/\s+/g, ' ').trim() + ' ';
+        if (OE.exam) {
           OE.exam.ans[OE.exam.step] = ta.value;
           OE.exam.spoken[OE.exam.step] = true;
           X.saveDraft(OE.exam);
-          var w = document.getElementById('oexWc'); if (w) w.textContent = ta.value.trim().split(/\s+/).length + ' words';
         }
-        OE.interim = interim;
-        var box = document.getElementById('oexInterim'); if (box) box.textContent = interim;
-      };
-      r.onerror = function (ev) {
-        if (ev.error === 'not-allowed') toast('마이크 권한을 허용해 주세요.');
-        else if (ev.error !== 'no-speech' && ev.error !== 'aborted') toast('음성 인식이 멈췄어요. 다시 눌러 주세요.');
-      };
-      r.onend = function () {
-        OE.listening = false;
-        var b = document.querySelector('[data-act="oxmic"]');
-        if (b) { b.textContent = '🎤 답변 녹음'; b.classList.remove('rec'); b.classList.add('ghost'); }
-      };
-      r.start();
-      rerender();
-      toast('영어로 답해 보세요. 다 말하면 ⏹ 를 눌러 주세요.');
-    } catch (e) { toast('마이크를 시작할 수 없어요. 직접 입력해 주세요.'); OE.listening = false; }
+        var w = document.getElementById('oexWc'); if (w) w.textContent = ta.value.trim().split(/\s+/).length + ' words';
+        OE.micRestarts = 0;   /* 정상적으로 알아들었으니 재시작 한도 초기화 */
+      }
+      OE.interim = interim;
+      var box = document.getElementById('oexInterim'); if (box) box.textContent = interim;
+    };
+    r.onerror = function (ev) {
+      var err = (ev && ev.error) || '';
+      if (MIC_FATAL[err]) {   /* 권한 거부·마이크 없음 — 다시 붙여도 소용없음 */
+        OE.manualStop = true; OE.listening = false; micTimerClear();
+        if (OE.rec === r) OE.rec = null;
+        micPaint(false);
+        toast(err === 'audio-capture' ? '마이크를 찾을 수 없어요. 직접 입력해 주세요.' : '마이크 권한을 허용해 주세요. 직접 입력으로도 연습할 수 있어요.');
+        return;
+      }
+      /* no-speech·aborted·network 등은 onend 로 이어져 자동 재시작됩니다 */
+    };
+    r.onend = function () {
+      if (OE.rec !== r) return;      /* 이미 새 세션으로 바뀌었거나 정지된 상태 */
+      OE.rec = null;
+      if (OE.manualStop || !OE.listening) { OE.listening = false; micPaint(false); return; }
+      micResume();
+    };
+    try { r.start(); }
+    catch (e) {
+      if (OE.rec === r) OE.rec = null;
+      if (resuming) { micResume(); return; }
+      OE.listening = false; OE.manualStop = true;
+      micPaint(false);
+      toast('마이크를 시작할 수 없어요. 직접 입력해 주세요.');
+      return;
+    }
+    OE.listening = true;
+    micPaint(true);
+  }
+
+  function startMic() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 직접 입력해 주세요.'); return; }
+    if (OE.listening) { stopMic(); micPaint(false); return; }
+    micTimerClear();
+    OE.manualStop = false; OE.micRestarts = 0; OE.interim = '';
+    OE.listening = true;
+    micListen(false);
+    toast('영어로 답해 보세요. 다 말하면 ⏹ 를 눌러 주세요.');
   }
 
   /* ───────── 이벤트 ───────── */
