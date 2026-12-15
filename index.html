@@ -2825,6 +2825,7 @@ function setMode(m){
 }
 function renderAll(){
   document.body.dataset.mode=MODE;
+  document.body.dataset.subj=(MODE==='learn'&&DATA[S.subj])?S.subj:MODE;
   const sb=$('#subbar');
   sb.innerHTML=MODE==='learn'?renderLearnSub():MODE==='talk'?renderTalkSub():MODE==='trip'?renderTripSub():renderOpicSub();
   if(MODE==='learn') renderLearn();
