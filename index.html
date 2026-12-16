@@ -843,6 +843,9 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .hwhero .hweyebrow{font-size:11px;font-weight:900;letter-spacing:.14em;color:#9fd8c8}
 .hwhero h2{font-size:21px;letter-spacing:-.5px;margin:6px 0 4px}
 .hwhero p{font-size:12.5px;color:#c7d2e6;margin:0}
+.hwlevel{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.24);font-size:11.5px;font-weight:900;color:#eaf6ff;letter-spacing:-.1px}
+.hwlevelnote{margin-top:6px;font-size:11px;color:#9fb2cc;line-height:1.5}
 .hwclose{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.12);
   color:#fff;font-size:16px;font-weight:900;display:grid;place-items:center}
 .hwbody{padding:14px 16px 16px}
@@ -1581,6 +1584,7 @@ function subjHardCount(subj){const su=DATA[subj]||{units:[]};return (su.units||[
 function homeView(){
   const us=units(), t=totalP(S.subj), d=doneP(S.subj), w=wrongIds().length;
   const hwP=syncHomework(), hwd=hwP.done, goal=hwP.total||5, pct=Math.round(hwd/goal*100), streak=streakDays();
+  const hwLv=hwTodayInfo();
   const ts=todaySolved();
   const next=firstUndone(S.subj);
   const last=(S.last&&unitById(S.last.id))?{u:unitById(S.last.id),step:Math.min(Math.max(1,S.last.step||1),unitById(S.last.id).problems.length)}:null;
@@ -1630,6 +1634,7 @@ function homeView(){
           <div class="mbar"><i style="width:${pct}%"></i></div>
           <div class="mchips">
             <span class="mchip ${streak>0?'hot':''}">🔥 연속 ${streak}일</span>
+            <span class="mchip" title="${esc(hwLv.nextText)}">🎚️ ${hwLv.label}</span>
             <span class="mchip">✍️ 오늘 푼 ${ts}</span>
             <span class="mchip">⭐ ${d} / ${t}</span>
             <a class="mchip" href="bus/" style="text-decoration:none">🎟️ ${TR.tickets} / 20 · 지도 →</a>
@@ -2885,17 +2890,70 @@ function loadHW(){
   return d;
 }
 function saveHW(o){try{localStorage.setItem(HWDKEY,JSON.stringify(o));}catch(e){}}
+/* ── 오늘의 숙제 난이도 단계: 5학년 기본에서 시작해 쌓일수록 점진적으로 올라간다 ──
+   Lv.1 5학년 기본 → Lv.2 5학년 심화·응용 → Lv.3 6학년 선행 입문
+   누적 풀이 수(solvedTotal) 또는 숙제 완료 일수 중 하나라도 기준을 넘으면 다음 단계로 올라간다. */
+const HW_LEVELS=[
+  {lv:1, title:'5학년 기본',      desc:'5학년 기본 문제 위주',          solved:0,   days:0},
+  {lv:2, title:'5학년 심화·응용', desc:'5학년 생각 넓히기·심화 문제 위주', solved:60,  days:10},
+  {lv:3, title:'6학년 선행 입문', desc:'6학년 기본 문제로 선행 입문',      solved:120, days:20}
+];
+function hwSolvedTotal(){return Object.keys(S.done||{}).filter(k=>!String(k).startsWith('ai-')&&S.done[k]).length;}
+function hwDoneDays(){const h=loadHW();return Object.keys(h.days||{}).filter(k=>h.days[k]&&h.days[k].done).length;}
+function hwLevelInfo(){
+  const solved=hwSolvedTotal(), days=hwDoneDays();
+  let i=0;
+  for(let k=1;k<HW_LEVELS.length;k++){ if(solved>=HW_LEVELS[k].solved||days>=HW_LEVELS[k].days) i=k; }
+  const cur=HW_LEVELS[i], nxt=HW_LEVELS[i+1]||null;
+  let nextText='최고 단계예요!';
+  if(nxt){
+    const needSolved=Math.max(0,nxt.solved-solved), needDays=Math.max(0,nxt.days-days);
+    nextText='다음 단계 Lv.'+nxt.lv+' '+nxt.title+'까지 누적 '+needSolved+'문제 또는 숙제 '+needDays+'일';
+  }
+  return {lv:cur.lv, title:cur.title, desc:cur.desc, label:'Lv.'+cur.lv+' · '+cur.title, solved:solved, days:days, next:nxt, nextText:nextText};
+}
+/* 오늘 하루의 숙제 단계는 날이 바뀌기 전까지 고정한다(푸는 도중 단계가 바뀌어 문제가 뒤섞이지 않게) */
+function hwTodayLevel(curLv){
+  const h=loadHW(), key='d'+daySeed();
+  h.lv=(h.lv&&typeof h.lv==='object')?h.lv:{};
+  let lv=h.lv[key];
+  if(!(lv>=1&&lv<=HW_LEVELS.length)){ lv=curLv||1; h.lv[key]=lv; saveHW(h); }
+  return lv;
+}
+function hwTodayInfo(){
+  const cur=hwLevelInfo();
+  const lv=hwTodayLevel(cur.lv);
+  const def=HW_LEVELS[lv-1]||HW_LEVELS[0];
+  let nextText=cur.nextText;
+  if(cur.lv>lv) nextText='다음 날부터 '+cur.label+' 문제가 나와요!';
+  return {lv:lv, title:def.title, desc:def.desc, label:'Lv.'+lv+' · '+def.title, solved:cur.solved, days:cur.days, nextText:nextText};
+}
+function hwGradeOfLevel(lv){return lv<=2?'g5':'g6';}
+function hwPickFromUnit(u, lv, count, seed, salt){
+  const ps=u.problems||[];
+  const isBase=p=>!p.hard && (p.tag||'')==='기본 확인';
+  let main=[], filler=[];
+  if(lv===1){ main=ps.filter(isBase); filler=ps.filter(p=>!isBase(p)); }                 /* 5학년 기본 확인 위주 */
+  else if(lv===2){ main=ps.filter(p=>p.hard||!isBase(p)); filler=ps.filter(isBase); }   /* 5학년 생각 넓히기·심화 위주 */
+  else { main=ps.filter(p=>!p.hard); filler=ps.filter(p=>p.hard); }                      /* 6학년 선행 입문: 심화 제외 */
+  const picked=[]; const seen=new Set();
+  const add=(arr,need,off)=>{ for(let i=0;i<arr.length&&need>0;i++){ const p=arr[(off+i)%arr.length]; if(!seen.has(p.id)){ seen.add(p.id); picked.push(p); need--; } } return need; };
+  let need=add(main,count,(seed*(salt+2)+salt)%Math.max(1,main.length));
+  if(need>0) need=add(filler,need,(seed*(salt+3)+salt)%Math.max(1,filler.length));
+  if(need>0) need=add(ps,need,(seed*(salt+4)+salt)%Math.max(1,ps.length));
+  return picked.map(p=>{const idx=u.problems.indexOf(p); return {unit:u,prob:p,step:idx+1};}).sort((a,b)=>a.step-b.step);
+}
 function todayHomework(){
   const seed=daySeed();
-  function pickN(units,count,salt){
+  const lv=(typeof hwTodayInfo==='function')?hwTodayInfo().lv:1;
+  function pickN(subj,count,salt,level){
+    const g=hwGradeOfLevel(level);
+    let units=DATA[subj].units.filter(u=>unitGrade(u)===g);
+    if(!units.length) units=DATA[subj].units;
     const u=units[(seed*salt+1)%units.length];
-    const n=u.problems.length;
-    const start=(seed*(salt+2)+salt)%Math.max(1,(n-count+1));
-    const out=[];
-    for(let i=0;i<count;i++){const idx=(start+i)%n; out.push({unit:u,prob:u.problems[idx],step:idx+1});}
-    return out;
+    return hwPickFromUnit(u,level,count,seed,salt);
   }
-  return {math:pickN(DATA.math.units,3,1),eng:pickN(DATA.eng.units,2,5)};
+  return {math:pickN('math',3,1,lv),eng:pickN('eng',2,5,lv),level:lv};
 }
 function hwItems(){const h=todayHomework();return h.math.concat(h.eng);}
 function hwProgress(){
@@ -2965,6 +3023,7 @@ function busTodayHtml(c){
 }
 function hwModalHtml(){
   const p=syncHomework(), hw=todayHomework(), bus=busOfDay(busOff), bc=todayBusCompany();
+  const hl=hwTodayInfo();
   const h=loadHW(), rec=(h.days['d'+daySeed()])||{};
   const doneAll=p.done>=p.total;
   const pct=Math.round(p.done/p.total*100);
@@ -2972,6 +3031,8 @@ function hwModalHtml(){
       <div class="hweyebrow">TODAY'S HOMEWORK · ${dateStr()}</div>
       <h2 id="hwTitle">📅 오늘의 숙제</h2>
       <p>수학 3문제 + 영어 2문제, 모두 5문제면 오늘은 끝!</p>
+      <div class="hwlevel" id="hwLevel">🎚️ ${hl.label} <span>· ${hl.desc}</span></div>
+      <div class="hwlevelnote">${hl.nextText}${hl.next?' · 지금 누적 '+hl.solved+'문제 · 숙제 완료 '+hl.days+'일':''}</div>
       <div class="hwprog"><div class="hwbar"><i style="width:${pct}%"></i></div><b>${p.done} / ${p.total}</b></div>
       <button class="hwclose" data-act="hwclose" aria-label="닫기">✕</button>
     </div>
@@ -3136,6 +3197,7 @@ function todaySummary(){
     solvedTotal:Object.keys(S.done||{}).filter(k=>!String(k).startsWith('ai-')).length,
     opicDone:Object.keys(OS.done||{}).filter(k=>OS.done[k]).length,
     streak:streakDays(),
+    hwLevel:hwTodayInfo().label,
     requests:rqLabels(), note:RQ.note.trim()
   };
 }
@@ -3157,20 +3219,101 @@ function syncPayload(type){
     },
     summary:todaySummary()};
 }
-async function syncSend(type){
-  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
-  const tm=ctl?setTimeout(()=>{try{ctl.abort();}catch(e){}},15000):null;
-  try{
-    const res=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      signal:ctl?ctl.signal:undefined, body:JSON.stringify(syncPayload(type))});
-    const j=await res.json();
-    return (j&&j.ok)?j:null;
-  }catch(e){ return null; }
-  finally{ if(tm) clearTimeout(tm); }
+/* ═══════════ ☁️ 동기화 안전장치 (2026-12-17) ═══════════
+   - localStorage가 비어 있거나 깨졌거나 기록이 비어 있으면 autosync를 서버로 보내지 않는다.
+   - 전송 전 JSON 직렬화·필수 필드를 검증하고, 전송 중에는 겹쳐 쏘지 않는다.
+   - 빈 기기(새 기기·저장소 초기화)에서는 서버의 최신 기록을 먼저 받아 복원한 뒤에 동기화한다. */
+function syncCounts(study){
+  const d=(study&&study.done&&typeof study.done==='object')?Object.keys(study.done).filter(k=>study.done[k]).length:0;
+  let l=0;
+  if(study&&study.log&&typeof study.log==='object'){
+    l=Object.keys(study.log).filter(k=>{const L=study.log[k]||{};return (Array.isArray(L.solved)&&L.solved.length>0)||(L.units&&Object.keys(L.units).length>0);}).length;
+  }
+  return {done:d, logDays:l};
 }
-let autoSyncT=null;
+function localStateUsable(){
+  let raw=null; try{raw=localStorage.getItem(LKEY);}catch(e){return false;}
+  if(!raw) return false;
+  let d=null; try{d=JSON.parse(raw);}catch(e){return false;}
+  if(!d||typeof d!=='object'||Array.isArray(d)) return false;
+  const c=syncCounts(d);
+  return c.done>0||c.logDays>0;
+}
+function validateSyncPayload(pl,type){
+  if(!pl||pl.v!==1||pl.app!=='every-studytime') return {ok:false,reason:'BAD_PAYLOAD'};
+  const rec=pl.record;
+  if(!rec||typeof rec!=='object') return {ok:false,reason:'NO_RECORD'};
+  if(!rec.study||typeof rec.study!=='object'||Array.isArray(rec.study)) return {ok:false,reason:'NO_STUDY'};
+  const c=syncCounts(rec.study);
+  if(type!=='submit'&&c.done===0&&c.logDays===0) return {ok:false,reason:'EMPTY_STUDY'};
+  let len=0; try{len=JSON.stringify(pl).length;}catch(e){return {ok:false,reason:'UNSERIALIZABLE'};}
+  if(len>1500000) return {ok:false,reason:'TOO_LARGE'};
+  return {ok:true,counts:c,bytes:len};
+}
+let autoSyncT=null, syncInFlight=null, syncAgain=false, syncLastOkAt=0, syncFailCount=0, syncHydrating=false;
+async function hydrateFromServerIfEmpty(){
+  if(syncHydrating||localStateUsable()) return false;
+  if(typeof fetch!=='function') return false;
+  syncHydrating=true;
+  try{
+    const res=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'});
+    const j=await res.json();
+    const r=j&&j.record;
+    if(!r||!r.study||typeof r.study!=='object') return false;
+    const c=syncCounts(r.study);
+    if(c.done===0&&c.logDays===0) return false;
+    S.done=Object.assign({},r.study.done||{});
+    S.wrong=Object.assign({},r.study.wrong||{});
+    S.combo=Number(r.study.combo)||0;
+    S.log=Object.assign({},r.study.log||{});
+    S.rew=(r.study.rew&&typeof r.study.rew==='object')?r.study.rew:{sets:{},units:{}};
+    S.first=Object.assign({},r.study.first||{});
+    S.att=Object.assign({},r.study.att||{});
+    saveS();
+    const rw=r.reward||{};
+    TR.tickets=Number(rw.tickets)||0; TR.credits=Number(rw.credits)||0;
+    if(Array.isArray(rw.passes)) TR.passes=rw.passes;
+    if(Array.isArray(rw.posts)) TR.posts=rw.posts;
+    saveTR();
+    if(r.opic&&r.opic.done&&typeof r.opic.done==='object'){ OS.done=Object.assign({},r.opic.done); saveO(); }
+    if(r.hw&&typeof r.hw==='object'){ try{localStorage.setItem(HWDKEY,JSON.stringify(r.hw));}catch(e){} }
+    renderAll(); syncHomework();
+    toast('☁️ 저장된 학습 기록을 불러왔어요');
+    return true;
+  }catch(e){ return false; }
+  finally{ syncHydrating=false; }
+}
+async function syncSend(type){
+  type=type||'autosync';
+  if(type==='autosync'&&!localStateUsable()) return null;   /* 빈/깨진 저장소 → 보내지 않음 */
+  let body='';
+  try{
+    const payload=syncPayload(type);
+    if(!validateSyncPayload(payload,type).ok) return null;   /* 필수 필드·빈 기록 검증 */
+    body=JSON.stringify(payload);
+  }catch(e){ return null; }
+  if(syncInFlight){
+    if(type==='autosync'){ syncAgain=true; return null; }    /* 전송 중 겹침 방지 */
+    try{ await syncInFlight; }catch(e){}
+  }
+  const task=(async()=>{
+    try{
+      const res=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body});
+      let j=null; try{ j=await res.json(); }catch(e){ j=null; }
+      if(j&&j.ok){ syncLastOkAt=Date.now(); syncFailCount=0; return j; }
+      syncFailCount++; return null;
+    }catch(e){ syncFailCount++; return null; }
+  })();
+  syncInFlight=task;
+  try{ return await task; }
+  finally{
+    if(syncInFlight===task) syncInFlight=null;
+    if(syncAgain){ syncAgain=false; clearTimeout(autoSyncT); autoSyncT=setTimeout(()=>{syncSend('autosync');},1200); }
+  }
+}
 function scheduleAutoSync(){
   clearTimeout(autoSyncT);
+  if(!localStateUsable()) return;                            /* 빈 저장소면 예약조차 하지 않음 */
   autoSyncT=setTimeout(()=>{syncSend('autosync');},2200);
 }
 function showSent(sum,reqOnly){
@@ -3274,6 +3417,7 @@ renderAll();
 syncHomework();
 maybeShowHomework();
 checkDadMessage();
+hydrateFromServerIfEmpty();
 window.addEventListener('focus',()=>{ if(document.visibilityState!=='hidden') checkDadMessage(); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkDadMessage(); });
 </script>

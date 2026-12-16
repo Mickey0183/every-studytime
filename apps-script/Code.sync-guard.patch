@@ -1,0 +1,56 @@
+diff --git a/apps-script/Code.gs b/apps-script/Code.gs
+index 322cc25..3b49628 100644
+--- a/apps-script/Code.gs
++++ b/apps-script/Code.gs
+@@ -1,10 +1,10 @@
+ /**
+  * Every Studytime · 학습 기록 동기화 허브 (v1.1)
+  * 개인 실명·학교 정보는 저장하지 않습니다. (학습 수치 + Kevin)
+  */
+-const VER = '1.1.1';
++const VER = '1.1.2';
+ const RESET_KEY = 'st-reset-20a275c3c9b5ea5e';
+ const STATE_FILE_PROP = 'STATE_FILE_ID';
+ const FOLDER_NAME = 'Every Studytime Sync';
+ const FILE_NAME = 'state.json';
+ 
+@@ -50,10 +50,11 @@ function doGet(e) {
+ }
+ 
+ function doPost(e) {
+       const eq_ = parseBody_(e);
+     if (eq_ && eq_.action === 'opic_grade') return opicGrade_(eq_); if (eq_ && eq_.action === 'opic_practice') return opicPractice_(eq_);
++    if (isUnparsedBody_(eq_)) return out_({ ok: false, code: 'UNPARSED', message: 'JSON 본문을 읽지 못해 저장하지 않았습니다.', version: VER });
+ 
+ 
+   try {
+     const lock = LockService.getScriptLock();
+     lock.waitLock(20000);
+@@ -102,10 +103,12 @@ function doPost(e) {
+       const rec = body.record || {};
+       const reqs = Array.isArray(rec.requests) ? rec.requests.slice(0, 6).map(function (x) { return String(x).slice(0, 60); }) : [];
+       const note = String(body.note || rec.note || '').slice(0, 120);
+       const summary = body.summary || null;
+       if (summary && typeof summary === 'object') { summary.requests = reqs; summary.note = note; }
++      const gd = syncSaveGuard_(action, body, rec, summary, st);
++      if (gd.block) return out_({ ok: false, code: gd.code, message: gd.message, version: VER, serverTime: now });
+       st.record = {
+         savedAt: now,
+         type: (action === 'submit') ? 'submit' : 'autosync',
+         clientAt: body.sentAt || body.submittedAt || null,
+         summary: sanitize_(summary, 4000),
+@@ -183,11 +186,13 @@ function loadState_() {
+     return (obj && typeof obj === 'object') ? obj : {};
+   } catch (err) { return {}; }
+ }
+ function saveState_(st) {
+   const f = stateFile_();
+-  f.setContent(JSON.stringify(st));
++  const next = JSON.stringify(st);
++  syncBackupState_(f, next);
++  f.setContent(next);
+ }
+ 
+ /**
+  * Every Studytime · OPIc AI grading (ACTFL official criteria) v1.2.0
+  * Called from Code.gs doPost when action === 'opic_grade'.
