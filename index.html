@@ -757,6 +757,15 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .hwdone .hd-btns .btn.busmain{flex:1 1 100%;min-width:0}
 .hwdone .hd-btns .btn.ghost{background:#fff;border-color:#a7e3c8;color:#0b6b4e}
 .hwdone .hd-note{font-size:11px;color:#3f8d76;margin-top:7px}
+/* 완료 상태: 오늘 푼 문제 목록은 버튼을 눌렀을 때만 펼친다 */
+.hwtoggle{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 9px;padding:11px 13px;border-radius:14px;
+  background:#fff;border:1.5px solid var(--line);font-weight:900;font-size:13.5px;color:#46536b;text-align:left;min-height:48px}
+.hwtoggle:active{transform:scale(.99)}
+.hwtoggle .hwt-ic{font-size:16px;flex:0 0 auto}
+.hwtoggle .hwt-n{margin-left:auto;font-size:11.5px;font-weight:900;color:var(--indigo);white-space:nowrap}
+.hwtoggle .hwt-ar{font-size:11px;color:#9aa6bc}
+.hwtoggle[aria-expanded="true"]{border-color:#c7d2fe;background:#f5f7ff;color:var(--indigo)}
+.hwtoggle[aria-expanded="true"] .hwt-ar{color:var(--indigo)}
 .hwdone a.btn{text-decoration:none}
 .hdbus{display:flex;gap:11px;align-items:center;margin-top:10px;background:#fff;border:1px solid #cdeadd;border-radius:14px;padding:8px}
 .hdbus .im{width:96px;height:66px;flex:0 0 96px;border-radius:10px;overflow:hidden;background:#eef4f1}
@@ -1551,7 +1560,7 @@ function renderLearnSub(){
     <button class="chip ${lv.tab==='learn'?'on':''}" data-act="tab" data-tab="learn">📖 학습</button>
     <button class="chip ${lv.tab==='ai'?'on':''}" data-act="tab" data-tab="ai">✨ AI 문제</button>
     <button class="chip ${lv.tab==='wrong'?'on':''}" data-act="tab" data-tab="wrong">🔁 오답 <span class="cnt">${w}</span></button>
-    <button class="chip hwchip" data-act="today">${hwAll?'🎉 숙제 완료 · 결과':'📅 오늘의 숙제'}</button>
+    <button class="chip hwchip" data-act="today">${hwAll?'🎉 숙제 완료':'📅 오늘의 숙제'}</button>
     <button class="chip buschip" data-act="bus">🚌 버스 상식</button>
     <a class="chip buschip" href="bus/" style="text-decoration:none">🗺️ 버스 지도</a>
     <div class="gprog"><i style="width:${t?Math.round(d/t*100):0}%"></i></div>`;
@@ -1630,7 +1639,7 @@ function homeView(){
         <div class="sub">${hwDone?'오늘 숙제 완료! 🎉 오늘의 버스 회사가 열렸어요':'오늘의 숙제까지 '+(goal-hwd)+'문제 남았어요.'}</div>
         <div class="herostat">${stat(us.length,'단원')}${stat(t,'문항')}${stat(hard,'🔥 심화')}${stat(d+'/'+t,'내 별')}</div>
         <div class="mission">
-          <div class="mrow"><span>오늘의 숙제</span><b>${hwd} / ${goal}</b></div>
+          <div class="mrow"><span>${hwDone?'🎉 오늘 숙제 완료':'오늘의 숙제'}</span><b>${hwd} / ${goal}</b></div>
           <div class="mbar"><i style="width:${pct}%"></i></div>
           <div class="mchips">
             <span class="mchip ${streak>0?'hot':''}">🔥 연속 ${streak}일</span>
@@ -1643,8 +1652,8 @@ function homeView(){
         </div>
         <div class="hcta">
           <button class="btn primary" data-act="continue">${last?'이어서 학습 →':(next.u?'이어서 학습 →':'학습 시작 →')}</button>
-          <button class="btn ghost" data-act="today">📅 오늘의 숙제 ${hwd}/${goal}</button>
-          ${hwDone?'<button class="btn ghost" data-act="hwresult">🎉 숙제 완료 · 결과</button><a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>':'<button class="btn ghost" data-act="aimode">✨ AI 문제</button>'}
+          ${hwDone?'<button class="btn ghost" data-act="hwresult">🎉 오늘 숙제 완료</button><a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>'
+            :`<button class="btn ghost" data-act="today">📅 오늘의 숙제 ${hwd}/${goal}</button><button class="btn ghost" data-act="aimode">✨ AI 문제</button>`}
         </div>
         ${hwDone?`<button class="busstrip" data-act="bus">
           <span class="bi">${busOfDay(0).e}</span>
@@ -1987,12 +1996,17 @@ function checkProblem(card){
       const uu=f.unit; const prev=L.units[uu.id]?L.units[uu.id].n:0;
       L.units[uu.id]={title:uu.title,n:prev+1};
     }
-    saveS(); syncRewards(); syncHomework(); scheduleAutoSync();
+    saveS(); syncRewards();
+    /* 🔥 연속 정답 콤보가 6의 배수(6·12·18…)에 닿을 때마다 버스 티켓 1장 보너스 */
+    const comboHit=(firstTime&&S.combo>0&&S.combo%6===0);
+    if(comboHit) addTickets(1,S.combo+'연속 정답 보너스');
+    syncHomework(); scheduleAutoSync();
     const _hp2=hwProgress(), _hwAll2=_hp2.done>=_hp2.total;
     banner.className='okbanner';
     banner.innerHTML=(firstTry
       ? '⭐ '+PRAISE[Math.floor(Math.random()*PRAISE.length)]+' <span class="tchip on">🎟️ 첫 시도 정답 · 티켓 적립</span>'
       : '⭐ 재도전 정답이에요! <span class="tchip off">🎟️ 티켓은 첫 시도에만 적립돼요</span>')
+      +(comboHit?` <span class="tchip on">🔥 ${S.combo}연속 정답 · 🎟️ 티켓 +1장</span>`:'')
       +(_hwAll2?'<div style="margin-top:10px"><button class="btn primary wide" data-act="hwresult">🎉 오늘 숙제 완료! 결과 · 버스 보기</button></div>':'');
     card.querySelector('.nextwrap').classList.add('show');
     const why=card.querySelector('.whywrap'); if(why){why.hidden=true;why.innerHTML='';}
@@ -2091,7 +2105,7 @@ function addTickets(n,why){
   while(TR.tickets>=20){TR.tickets-=20;made++;TR.passes.push({id:'pass'+Date.now()+Math.random().toString(36).slice(2,6),place:'',status:'unused',createdAt:new Date().toISOString()});}
   saveTR();
   if(made){toast('🎉 버스 티켓 20장을 모았어요! 서울 여행권이 생겼어요');ding(true);}
-  else toast('🎟️ 버스 티켓 +'+n+'장! ('+TR.tickets+'/20)');
+  else toast((why?'🔥 '+why+' · ':'')+'🎟️ 버스 티켓 +'+n+'장! ('+TR.tickets+'/20)');
 }
 function syncRewards(){
   let gained=0;
@@ -2682,6 +2696,7 @@ document.addEventListener('click',e=>{
   else if(act==='hardonly'){S.hardOnly=!S.hardOnly;saveS();renderLearn();}
   else if(act==='today'){openToday('today');}
   else if(act==='hwresult'){openToday('today');}
+  else if(act==='hwlisttoggle'){hwListOpen=!hwListOpen;const box=document.getElementById('hwBox');if(box)box.innerHTML=hwModalHtml();}
   else if(act==='bus'){openToday('bus');}
   else if(act==='buslocked'){toast('🔒 오늘 숙제를 마치면 버스 상식·버스 회사 사진이 열려요!');openToday('today');}
   else if(act==='hwclose'){closeToday();}
@@ -2883,6 +2898,8 @@ const BUSPHOTOS=[{"e": "🔌", "tech": "전기버스", "title": "현대 일렉�
 /* ═══════════════ v3 · 오늘의 숙제(수학 3 + 영어 2) + 🚌 버스 상식/사진 ═══════════════ */
 const HWDKEY='jiyong.hw.v3';
 let busOff=0;
+/* 오늘 푼 숙제 문제 목록은 완료 상태에서 기본으로 접혀 있고, '문제 보기'를 눌렀을 때만 펼친다 */
+let hwListOpen=false;
 function daySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
 function loadHW(){
   let d={}; try{d=JSON.parse(localStorage.getItem(HWDKEY)||'{}')||{};}catch(e){d={};}
@@ -2991,7 +3008,7 @@ function hwRowHtml(it,key){
   return `<button class="hrow ${done?'done':''}" data-act="hwgo" data-subj="${key}" data-id="${it.unit.id}" data-step="${it.step}">
     <span class="hchk">${done?'✓':''}</span>
     <span class="hnm"><b>${it.step}번</b> ${esc(q).slice(0,34)}${q.length>34?'…':''}</span>
-    <span class="hgo">${done?'완료':'풀기'}</span>
+    <span class="hgo">${done?'보기':'풀기'}</span>
   </button>`;
 }
 function hwGroupHtml(label,key,list){
@@ -3021,24 +3038,29 @@ function busTodayHtml(c){
     <div class="tx"><b>🏭 오늘의 버스 회사 · ${esc(c.name)}</b><span>${esc(c.tagline||'')}</span><em>${c.flag||''} ${esc(c.country||'')} · ${esc((c.models||[])[0]||'')}</em></div>
   </div>`;
 }
+function hwListToggleHtml(){
+  return `<button class="hwtoggle" data-act="hwlisttoggle" aria-expanded="${hwListOpen?'true':'false'}">
+    <span class="hwt-ic">📝</span><span>${hwListOpen?'오늘 푼 숙제 문제 접기':'오늘 푼 숙제 문제 보기'}</span>
+    <span class="hwt-n">수학 3 · 영어 2</span><span class="hwt-ar">${hwListOpen?'▲':'▼'}</span>
+  </button>`;
+}
 function hwModalHtml(){
   const p=syncHomework(), hw=todayHomework(), bus=busOfDay(busOff), bc=todayBusCompany();
   const hl=hwTodayInfo();
   const h=loadHW(), rec=(h.days['d'+daySeed()])||{};
   const doneAll=p.done>=p.total;
   const pct=Math.round(p.done/p.total*100);
+  const groups=`${hwGroupHtml('🧮 수학 3문제','math',hw.math)}${hwGroupHtml('🔤 영어 2문제','eng',hw.eng)}`;
   return `<div class="hwhero">
       <div class="hweyebrow">TODAY'S HOMEWORK · ${dateStr()}</div>
-      <h2 id="hwTitle">📅 오늘의 숙제</h2>
-      <p>수학 3문제 + 영어 2문제, 모두 5문제면 오늘은 끝!</p>
+      ${doneAll?'<h2 id="hwTitle">🎉 오늘의 숙제 완료!</h2>\n      <p>수학 3문제 + 영어 2문제, 오늘 5문제를 모두 풀었어요.</p>'
+        :'<h2 id="hwTitle">📅 오늘의 숙제</h2>\n      <p>수학 3문제 + 영어 2문제, 모두 5문제면 오늘은 끝!</p>'}
       <div class="hwlevel" id="hwLevel">🎚️ ${hl.label} <span>· ${hl.desc}</span></div>
       <div class="hwlevelnote">${hl.nextText}${hl.next?' · 지금 누적 '+hl.solved+'문제 · 숙제 완료 '+hl.days+'일':''}</div>
       <div class="hwprog"><div class="hwbar"><i style="width:${pct}%"></i></div><b>${p.done} / ${p.total}</b></div>
       <button class="hwclose" data-act="hwclose" aria-label="닫기">✕</button>
     </div>
     <div class="hwbody">
-      ${hwGroupHtml('🧮 수학 3문제','math',hw.math)}
-      ${hwGroupHtml('🔤 영어 2문제','eng',hw.eng)}
       ${doneAll?`<div class="hwdone">
         <div class="hd-top"><span class="hd-ic">🎉</span>
           <div><b>오늘의 숙제 완료!</b><span>${p.total} / ${p.total} 문제${rec.at?' · '+timeStr(rec.at)+' 완료':''}</span></div></div>
@@ -3049,7 +3071,7 @@ function hwModalHtml(){
           <button class="btn ghost" data-act="senddad">📤 아빠한테 전송하기</button>
         </div>
         <div class="hd-note">오늘의 버스 회사는 날마다 바뀌어요 · 사진은 Wikimedia Commons의 실제 버스 사진이에요.</div>
-      </div>`:`<div class="hwleft">남은 숙제 <b>${p.total-p.done}문제</b> · 모두 풀면 오늘의 버스 회사가 열려요 🚌</div>`}
+      </div>${hwListToggleHtml()}${hwListOpen?groups:''}`:`${groups}<div class="hwleft">남은 숙제 <b>${p.total-p.done}문제</b> · 모두 풀면 오늘의 버스 회사가 열려요 🚌</div>`}
       ${doneAll?`<div class="buscard">
         <div class="bustop"><span class="buse">${bus.e}</span>
           <div><div class="bustag">🚌 오늘의 버스 상식 · ${bus.tag}</div><h3>${bus.t}</h3></div></div>
@@ -3102,6 +3124,7 @@ function openToday(kind){
   const box=document.getElementById('hwBox'), modal=document.getElementById('hwModal');
   if(!box||!modal) return;
   if(kind==='bus') busOff=(busOff+1+Math.floor(Math.random()*3))%BUS.length;
+  hwListOpen=false;   /* 열 때마다 결과가 먼저 보이게 문제 목록은 접힌 상태로 시작 */
   box.innerHTML=hwModalHtml();
   modal.classList.add('show');
   if(kind==='bus'){const bc=box.querySelector('.buscard'); if(bc) setTimeout(()=>bc.scrollIntoView({block:'center',behavior:'smooth'}),80);}
