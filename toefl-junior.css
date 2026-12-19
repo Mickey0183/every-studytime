@@ -1,0 +1,215 @@
+/* ═══════════════════════════════════════════════════════════════
+   Every Studytime · 🎓 TOEFL Junior 기초 입문 스타일 (tj- 접두사)
+   ═══════════════════════════════════════════════════════════════ */
+body[data-mode="toefl"]{--indigo:#2563eb;--violet:#3b82f6;--soft:#eaf1ff;--soft2:#f5f9ff}
+
+.tj-wrap{max-width:900px;margin:0 auto}
+
+/* ───────── 홈 히어로 ───────── */
+.tj-hero{position:relative;overflow:hidden;border-radius:26px;padding:clamp(18px,3vw,30px);
+  background:linear-gradient(135deg,#0d2b56,#1d4ed8 58%,#3b82f6);color:#fff;box-shadow:0 24px 46px -30px rgba(13,43,86,.9)}
+.tj-hero::after{content:"";position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,224,138,.42),rgba(255,224,138,0) 70%)}
+.tj-hero>*{position:relative;z-index:1}
+.tj-eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.16em;color:#ffe08a}
+.tj-hero h1{font-size:clamp(21px,3vw,29px);letter-spacing:-.7px;line-height:1.3;margin-top:7px}
+.tj-hero p{color:#d5e3ff;font-size:13.5px;margin-top:8px;max-width:640px;line-height:1.62}
+.tj-hstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;font-size:12px;color:#cfe0ff}
+.tj-hstats span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 11px}
+.tj-hstats b{color:#fff}
+
+/* ───────── 기초 미니 테스트 배너 ───────── */
+.tj-mini{display:flex;align-items:center;gap:13px;width:100%;text-align:left;margin-top:14px;padding:14px 16px;border-radius:20px;
+  background:linear-gradient(135deg,#fff7e6,#fff 65%);border:1.5px solid #ffe0a3;box-shadow:0 8px 20px -16px rgba(200,130,0,.6);transition:.16s}
+.tj-mini:active{transform:scale(.99)}
+.tj-mini-ic{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:#fff;border:1px solid #ffe4b0}
+.tj-mini-tx{flex:1;min-width:0;display:block}
+.tj-mini-tx b{display:block;font-size:15.5px;letter-spacing:-.3px;color:#7a4b00}
+.tj-mini-tx b small{font-weight:800;color:#b37700;font-size:11.5px;margin-left:4px}
+.tj-mini-tx>span{display:block;font-size:12.5px;color:#7c6a4a;margin-top:2px;line-height:1.5}
+.tj-mini-go{font-size:12.5px;font-weight:900;color:#b37700;white-space:nowrap}
+
+/* ───────── 영역 카드 ───────── */
+.tj-pgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.tj-pcard{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;padding:15px 14px;border-radius:20px;background:#fff;border:1px solid #edf0f7;
+  box-shadow:0 1px 2px rgba(14,23,38,.05),0 8px 20px -14px rgba(14,23,38,.22);transition:.16s}
+.tj-pcard:active{transform:scale(.988)}
+.tj-pe{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(135deg,#e8f0ff,#fff);border:1px solid #dbe7ff}
+.tj-pbody{flex:1;min-width:0;display:block}
+.tj-pk{display:block;font-size:10.5px;font-weight:900;letter-spacing:.06em;color:#2563eb}
+.tj-pt{display:block;font-size:16px;letter-spacing:-.3px;margin:2px 0 3px;color:#0e1726}
+.tj-pt small{font-size:11.5px;font-weight:800;color:#8b97ad;margin-left:3px}
+.tj-pd{display:block;font-size:12.5px;color:#66748f;line-height:1.5}
+.tj-pm{display:block;font-size:11.5px;font-weight:800;color:#2563eb;margin-top:6px}
+.tj-pgo{align-self:center;font-size:12px;font-weight:900;color:#2563eb;white-space:nowrap}
+
+/* ───────── 최근 기록 목록 ───────── */
+.tj-hlist{display:grid;gap:6px}
+.tj-hrow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 12px;border-radius:13px;background:#fafbff;border:1px solid #eef1f8;
+  font-size:12.5px;color:#51617c}
+.tj-hrow .tj-hwhen{font-weight:800;color:#2b3a55;white-space:nowrap}
+.tj-hrow .tj-hname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tj-hrow .tj-hsc{color:#2b3a55;white-space:nowrap}
+.tj-hrow .tj-hsc.hi{color:#0b7c6f}
+.tj-hrow .tj-hgo{color:#2563eb;font-weight:800;font-size:11.5px;white-space:nowrap}
+.tj-empty{background:#fff;border:1px solid #edf0f7;border-radius:20px;padding:24px 18px;text-align:center;box-shadow:0 1px 2px rgba(14,23,38,.05),0 6px 18px -10px rgba(14,23,38,.18)}
+.tj-empty span{font-size:34px;line-height:1}
+.tj-empty b{display:block;font-size:15px;margin:6px 0 3px}
+.tj-empty p{color:#66748f;font-size:13px;line-height:1.6}
+.tj-note{font-size:11.5px;color:#8b97ad;margin:14px 2px 0;line-height:1.6}
+.tj-note b{color:#51617c}
+
+/* ───────── 진입 카드 (지용이 학습 홈 · OPIc 홈) ───────── */
+.tj-entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;text-align:left;margin:14px 0 4px;padding:14px 16px;border-radius:20px;
+  background:linear-gradient(135deg,#eef4ff,#fff 70%);border:1.5px solid #cfe0ff;box-shadow:0 8px 20px -16px rgba(37,99,235,.55);transition:.16s}
+.tj-entry:active{transform:scale(.99)}
+.tj-entry-ic{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:#fff;border:1px solid #dbe7ff}
+.tj-entry-tx{flex:1 1 200px;min-width:0;display:block}
+.tj-entry-tx b{display:block;font-size:15px;letter-spacing:-.2px;color:#12244a}
+.tj-entry-tx b small{font-size:11.5px;font-weight:800;color:#2563eb;margin-left:4px}
+.tj-entry-tx>small{display:block;font-size:12.5px;color:#5b6a85;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.tj-entry-meta{text-align:right;font-size:11.5px;font-weight:800;color:#2563eb;white-space:nowrap;margin-left:auto}
+.tj-entry-meta em{display:block;font-style:normal;font-weight:900;font-size:12.5px;color:#1d4ed8;margin-top:3px}
+.tj-entry-opic{background:linear-gradient(135deg,#f4f1ff,#fff 60%);border-color:#ddd3f7;box-shadow:0 8px 20px -16px rgba(106,90,208,.5)}
+.tj-entry-opic .tj-entry-tx b small,.tj-entry-opic .tj-entry-meta{color:#6a5ad0}
+.tj-entry-opic .tj-entry-meta em{color:#5f3fb0}
+
+/* ───────── 문제 화면 상단 ───────── */
+.tj-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 10px;font-size:12.5px;color:#8b97ad;font-weight:800}
+.tj-back{min-height:40px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid var(--line,#e6eaf3);font-weight:800;font-size:13px;color:#51617c}
+.tj-pill{background:#e8f0ff;color:#1d4ed8;font-weight:900;font-size:11.5px;padding:4px 10px;border-radius:999px}
+.tj-count{margin-left:auto;font-variant-numeric:tabular-nums}
+.tj-dots{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 10px}
+.tj-dot{width:30px;height:30px;border-radius:9px;background:#eef1f8;color:#7b88a0;font-size:12px;font-weight:900;display:grid;place-items:center;padding:0;min-height:0}
+.tj-dot.done{background:#e6f8f1;color:#0b7c6f}
+.tj-dot.on{background:#2563eb;color:#fff;box-shadow:0 6px 14px -8px rgba(37,99,235,.9)}
+
+/* ───────── 맥락 상자 (듣기 오디오 · 어법 지문 · 독해 지문) ───────── */
+.tj-context{background:#fff;border:1px solid #edf0f7;border-radius:22px;padding:clamp(14px,2.4vw,20px);margin-bottom:12px;
+  box-shadow:0 1px 2px rgba(14,23,38,.05),0 8px 20px -14px rgba(14,23,38,.2)}
+.tj-ahead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tj-akind{background:#e8f0ff;color:#1d4ed8;font-weight:900;font-size:11.5px;padding:4px 10px;border-radius:999px}
+.tj-acount{margin-left:auto;font-size:12px;font-weight:800;color:#66748f}
+.tj-acount b{color:#1d4ed8;font-size:15px}
+.tj-aplay{display:flex;gap:7px;flex-wrap:wrap}
+.tj-hint{font-size:12.5px;color:#66748f;margin-top:9px;line-height:1.5}
+.tj-script{margin-top:10px;background:#f7f9ff;border:1px solid #e7ecf8;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.75;color:#26324c}
+.tj-script p{margin:4px 0}
+.tj-script b{color:#1d4ed8}
+
+.tj-phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tj-ptitle{font-weight:900;font-size:16px;letter-spacing:-.2px;color:#0e1726}
+.tj-pbody{font-size:16px;line-height:1.8;color:#26324c;overflow-wrap:anywhere}
+.tj-pbody p{margin:8px 0}
+.tj-pbody.small{font-size:13.5px;line-height:1.7}
+.tj-phint{font-size:11.5px;color:#8b97ad;margin-top:10px;font-weight:700}
+.tj-gloss{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tj-gloss span{font-size:11.5px;background:#f4f7ff;border:1px solid #e4ebfa;border-radius:999px;padding:3px 9px;color:#51617c}
+.tj-gloss b{color:#1d4ed8}
+
+.tj-blank{display:inline-block;min-width:58px;margin:0 2px;padding:1px 8px;border-radius:9px;border:1.5px dashed #93b4f5;background:#f4f8ff;
+  color:#1d4ed8;font-weight:900;font-size:14px;line-height:1.5;text-align:center;vertical-align:baseline;min-height:0}
+.tj-blank.cur{border:2px solid #f59e0b;background:#fff7e0;color:#7a4b00}
+.tj-blank.filled{border-style:solid;background:#e8f0ff}
+
+/* ───────── 문제 카드 ───────── */
+.tj-qcard{background:#fff;border:1px solid #edf0f7;border-radius:22px;padding:clamp(15px,2.4vw,22px);
+  box-shadow:0 1px 2px rgba(14,23,38,.05),0 10px 24px -16px rgba(14,23,38,.25)}
+.tj-qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.tj-qno{background:#0f172a;color:#fff;font-weight:900;font-size:12px;padding:4px 10px;border-radius:9px}
+.tj-qkind{background:#e8f0ff;color:#1d4ed8;font-weight:900;font-size:11.5px;padding:4px 9px;border-radius:8px}
+.tj-qbadge{font-size:11px;font-weight:800;color:#8b97ad;background:#f1f4fb;padding:4px 8px;border-radius:8px}
+.tj-qsay{margin-left:auto;background:#f1f4fb;border:1px solid #e6eaf3;border-radius:10px;font-size:12px;font-weight:800;color:#46536b;min-height:36px;padding:0 10px}
+.tj-qtext{font-size:clamp(17px,2.2vw,20px);line-height:1.55;font-weight:800;letter-spacing:-.2px;overflow-wrap:anywhere}
+.tj-qko{font-size:13.5px;color:#66748f;margin-top:5px}
+.tj-ctx{margin-top:8px;background:#fbfcff;border-left:4px solid #93b4f5;border-radius:10px;padding:8px 12px;font-size:14.5px;color:#334155;line-height:1.65;font-weight:700;overflow-wrap:anywhere}
+.tj-choices{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.tj-choice{display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 13px;border-radius:15px;border:2px solid #e6eaf3;background:#fbfcff;
+  text-align:left;font-size:16px;font-weight:700;color:#22304d;transition:.14s;line-height:1.45}
+.tj-choice:active{transform:scale(.99)}
+.tj-choice .tj-num{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:#eef1f8;color:#66748f;font-weight:900;font-size:15px}
+.tj-choice .tj-ctext{flex:1;min-width:0;overflow-wrap:anywhere}
+.tj-choice.on{border-color:#2563eb;background:#eef4ff;color:#1d4ed8}
+.tj-choice.on .tj-num{background:#2563eb;color:#fff}
+.tj-nav{display:flex;gap:8px;justify-content:space-between;margin-top:15px;flex-wrap:wrap}
+.tj-nav .tjbtn{flex:1;min-width:130px}
+
+/* ───────── 버튼 ───────── */
+.tjbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 17px;border-radius:14px;
+  font-weight:800;font-size:14.5px;transition:.14s;white-space:nowrap;border:1.5px solid transparent}
+.tjbtn:active{transform:scale(.985)}
+.tjbtn.primary{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;box-shadow:0 10px 22px -12px rgba(37,99,235,.95)}
+.tjbtn.ghost{background:#fff;border-color:var(--line,#e6eaf3);color:#46536b}
+.tjbtn.submit{background:linear-gradient(135deg,#0f9d76,#12a594);color:#fff;box-shadow:0 10px 22px -12px rgba(15,157,118,.95)}
+.tjbtn.playing{background:#0f172a;color:#fff;border-color:#0f172a}
+.tjbtn.wide{width:100%;margin-top:10px}
+.tjbtn[disabled]{opacity:.42;pointer-events:none}
+
+/* ───────── 결과 · 해설 ───────── */
+.tj-resultcard{background:#fff;border:1px solid #edf0f7;border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 8px 24px -18px rgba(14,23,38,.3)}
+.tj-remoji{font-size:52px;line-height:1}
+.tj-rlabel{font-size:12px;font-weight:900;letter-spacing:.06em;color:#2563eb;margin-top:6px}
+.tj-rscore{margin-top:4px}
+.tj-rscore b{font-size:42px;letter-spacing:-1px;color:#0e1726}
+.tj-rscore span{font-size:16px;font-weight:800;color:#66748f;margin-left:6px}
+.tj-rmsg{font-size:14.5px;color:#46536b;margin-top:6px;line-height:1.55}
+.tj-by{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:left}
+.tj-bp{position:relative;overflow:hidden;background:#f7f9ff;border:1px solid #e7ecf8;border-radius:14px;padding:9px 11px 12px}
+.tj-bp span{display:block;font-size:11px;font-weight:800;color:#66748f}
+.tj-bp b{font-size:16px;color:#1d4ed8}
+.tj-bp i{position:absolute;left:0;bottom:0;height:4px;background:#3b82f6;border-radius:0 99px 99px 0}
+.tj-rtime{font-size:12px;color:#8b97ad;margin-top:10px;font-weight:700}
+.tj-rtitle{margin-top:20px!important}
+.tj-perfect{margin-top:14px;background:#e6f8f1;color:#0b7c6f;border-radius:16px;padding:14px 16px;font-weight:800;font-size:14.5px;text-align:center}
+.tj-remote-note{margin-top:14px;background:#f2f5fb;color:#5b6a85;border-radius:16px;padding:12px 14px;font-size:13px;text-align:center}
+.tj-revs{display:grid;gap:10px;margin-top:6px}
+.tj-revs-all{margin-top:10px}
+.tj-rev{background:#fff;border:1px solid #edf0f7;border-radius:18px;padding:14px 15px;box-shadow:0 1px 2px rgba(14,23,38,.04)}
+.tj-rev.ok{border-left:5px solid #0f9d76}
+.tj-rev.no{border-left:5px solid #d94848}
+.tj-rev-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.tj-rev-q{font-weight:900;font-size:12px;background:#0f172a;color:#fff;padding:3px 8px;border-radius:8px}
+.tj-rev-kind{font-size:11.5px;font-weight:800;color:#66748f}
+.tj-rev-mark{margin-left:auto;font-weight:900;font-size:12px;padding:3px 9px;border-radius:999px}
+.tj-rev.ok .tj-rev-mark{background:#e6f8f1;color:#0b7c6f}
+.tj-rev.no .tj-rev-mark{background:#fdecec;color:#b83b3b}
+.tj-rev-qtext{font-weight:800;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.tj-rev-ko{font-size:12.5px;color:#8b97ad;margin-top:2px}
+.tj-rev-ctx{margin-top:7px;font-size:13.5px;color:#334155;background:#f7f9ff;border-radius:10px;padding:7px 10px;font-weight:700;overflow-wrap:anywhere}
+.tj-rev-ans{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#51617c}
+.tj-rev-ans span{background:#f7f9ff;border-radius:9px;padding:5px 9px;overflow-wrap:anywhere}
+.tj-rev.ok .tj-rev-ans span:last-child b{color:#0b7c6f}
+.tj-rev.no .tj-rev-ans span:last-child b{color:#b83b3b}
+.tj-rev-ex{margin-top:8px;background:#fffaf0;border:1px dashed #f1dca8;border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.65;color:#5c4712;overflow-wrap:anywhere}
+.tj-rev-ex b{color:#8a5b00;margin-right:4px}
+.tj-details{margin-top:8px;font-size:13px}
+.tj-details summary{cursor:pointer;font-weight:800;color:#2563eb;padding:5px 0}
+.tj-details .tj-script{margin-top:4px}
+.tj-allbtn{margin-top:12px}
+.tj-rnav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tj-rnav .tjbtn{flex:1;min-width:140px}
+
+/* ───────── 반응형 ───────── */
+@media (min-width:780px){
+  .tj-pgrid{grid-template-columns:repeat(3,1fr)}
+  .tj-pcard{flex-direction:column;align-items:flex-start}
+  .tj-pgo{align-self:flex-end}
+}
+@media (max-width:600px){
+  .tj-hero h1{font-size:20px}
+  .tj-hero{border-radius:22px;padding:18px 16px}
+  .tj-mini{align-items:flex-start}
+  .tj-mini-go{margin-left:auto}
+  .tj-qtext{font-size:17.5px}
+  .tj-choice{font-size:15.5px;min-height:52px}
+  .tj-rscore b{font-size:36px}
+  .tj-entry{padding:13px}
+  .tj-entry-meta{width:100%;text-align:left;display:flex;gap:8px;align-items:center;margin-left:0}
+  .tj-entry-meta em{margin-top:0;margin-left:auto}
+  .tj-by{gap:6px}
+  .tj-bp{padding:8px 8px 11px}
+  .tj-bp b{font-size:14.5px}
+  .tj-nav .tjbtn{min-width:110px;padding:0 12px}
+  .tj-rtitle h2{font-size:16px}
+}
