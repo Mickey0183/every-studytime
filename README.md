@@ -1,6 +1,16 @@
 # Every Studytime
 
-지용이 5·6학년 선행 학습 + AI 영어 대화 + OPIc AL. 검색 노출 차단(noindex), 가족 전용.
+지용이 5·6학년 선행 학습 + AI 영어 대화 + AI 외국인 영어 선생님 + OPIc AL. 검색 노출 차단(noindex), 가족 전용.
+
+## v4.3 (2026-12-19)
+- **👩‍🏫 AI 외국인 영어 선생님 — 1:1 화상 스피킹 수업 (`tutor-teacher.js` · `tutor-teacher.css`)** — 상단 모드 바와 모바일 하단 바에 **👩‍🏫 선생님** 탭을 더했습니다. 화면 속 원어민 선생님과 영어로 4단계 수업을 진행합니다.
+  - **선생님 2명** — 🇺🇸 **Ms. Emma**(미국 · 여성) / 🇬🇧 **Mr. Alex**(영국 · 남성) 일러스트(`assets/tutor-emma.png` · `assets/tutor-alex.png`)를 화상 수업 스테이지에 크게 띄우고, 선생님 성별에 맞는 원어민 TTS 목소리(여/남)를 자동 매칭합니다. 말하기 속도 `0.8x / 0.95x / 1.1x`, `🔊 다시 듣기`, `🐢 느리게 듣기`.
+  - **살아 움직이는 스테이지** — `Speaking`(음성 파형 링·글로우·말하는 모션+실시간 자막), `Listening to Kevin...`(마이크 수신 파형), `Thinking...`(생각 중 점 애니메이션), `🌟 Great Job!`(칭찬 배지). 선생님 말풍선 아래 **한글 뜻 보기** 토글.
+  - **10개 주제 + ✨ 자유 주제** — 🚌 Buses & Transport(추천), 🏫 School & Friends, 🎮 Games & Hobbies, 🍔 Food & Ordering, ✈️ Travel & Airport, 🦖 Dinosaurs & Animals, 🚀 Space & Science, ⚽ Sports & Weekend, 🛍️ Shopping, 🎬 Movies & Books, 그리고 직접 입력하는 Free Topic.
+  - **4단계 수업 흐름** — ① `Warm-up` 인사와 첫 질문 → ② `Key Expressions` 핵심 표현 2~3개 듣고 따라 말하기 → ③ `Topic Talk` 질문 5개에 대답하면 칭찬 + 부드러운 교정 팁 1줄 + 다음 꼬리질문 → ④ `Wrap-up` 수업 완료 리포트(배운 표현·잘한 점·교정 포인트·별점) + **🎟️ 버스 티켓 +1장**(기존 `addTickets()`·`scheduleAutoSync()` 사용, `localStateUsable()` 가드 유지).
+  - **초4 눈높이 보조** — 🎤 마이크(Web Speech API `SpeechRecognition`, continuous·interim, 4.5초 침묵 시 자동 전송)와 키보드 입력 모두 지원, `💡 말하기 힌트` 예시 답변 칩, 대화 기록 패널, `📖 이어서 하기`(기기에 수업 상태 저장 `jiyong.tutor.v1` · 최근 수업 20개).
+  - **AI 백엔드 + 무중단 로컬 폴백** — Apps Script에 `english_tutor` action(`task:'reply'|'report'`)과 `?action=english_tutor_status`를 더하는 `apps-script/EnglishTutor.gs` · 안내 `apps-script/DEPLOY-english-tutor.md` 를 준비했습니다(기존 `GEMINI_API_KEY`·`GEMINI_MODEL` 사용, 배포는 승인 후). 배포 전에도 내장 스마트 튜터 엔진(교정 규칙 21종 · 주제 키워드 반응 · 칭찬/질문 흐름 · 수업 리포트)으로 100% 동작하며, 배지로 `🤖 AI 라이브` / `📱 기본 튜터`를 구분합니다.
+  - `opic-exam*`·`opic-practice.js`·`learn`·`talk`·`trip` 기능은 그대로이며, `main` 기준 `feat/ai-english-tutor` 브랜치 작업입니다(gh-pages 미배포).
 
 ## v4.2 (2026-12-17)
 - **🎉 숙제를 끝낸 뒤 화면** — 오늘의 숙제 5/5를 마치면 자동 숙제 창은 뜨지 않고(그대로), 홈 히어로에는 `📅 오늘의 숙제 5/5` 버튼 대신 **`🎉 오늘 숙제 완료` 버튼 하나**만 남습니다(서브바 칩 `🎉 숙제 완료`, 미션 라벨 `🎉 오늘 숙제 완료`).
@@ -62,6 +72,7 @@
 
 ## 구성
 - `index.html` — 학생용
+  - 👩‍🏫 영어선생님: AI 외국인 영어 선생님 1:1 스피킹 수업(10개 주제+자유 주제, 4단계, 티켓 +1장) — `tutor-teacher.js` · `tutor-teacher.css` · `assets/tutor-*.png`
   - 👦 지용이 학습: 수학 20단원 120문항(5지선다·재도전·오답 카드) · 영어 6유닛 48문항(개념·플래시카드·5지선다·단어 배열·독해)
   - 📅 오늘의 숙제(수학 3 + 영어 2) 팝업 · 🚌 버스 상식 21일치 · 🚌 버스 사진 5장 · 📤 아빠한테 전송
   - ✨ AI 학습: 주제별 무한 변형 문제(수학 6주제·영어 5주제)
