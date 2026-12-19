@@ -1,7 +1,6 @@
 # 👩‍🏫 AI 외국인 영어 선생님 AI 백엔드 켜기 — Apps Script 배포 안내
 
-> **상태: 아직 배포하지 않음 (PR 대기)** — 이 PR은 코드와 안내만 준비합니다.
-> 사용자(아빠)가 승인하면 아래 순서대로 Apps Script에 적용합니다. 기존 `state.json` 동기화·아빠 가이드·`opic_grade`·`opic_practice`는 **건드리지 않습니다.**
+> **상태: ✅ 2026-12-19 배포 완료 (버전 7)** — `EnglishTutor.gs` 추가 + `Code.gs` 라우팅(`english_tutor` · `english_tutor_status`) 연결 후 새 버전으로 배포했습니다. `?action=english_tutor_status` 응답에서 `aiReady: true`(Gemini `gemini-3.5-flash-lite`)를 확인했습니다. 기존 `state.json` 동기화·아빠 가이드·`opic_grade`·`opic_practice`는 **건드리지 않았습니다.**
 
 영어 선생님 수업 화면(`tutor-teacher.js`)은 Apps Script가 없어도 **📱 기본 튜터**(내장 스마트 튜터 엔진)로 10개 주제 · 4단계 수업이 100% 동작합니다.
 이 문서는 매 턴마다 Gemini가 선생님처럼 반응하고 마지막에 수업 리포트를 써 주는 **🤖 AI 라이브**를 켜는 방법입니다.
