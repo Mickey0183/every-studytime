@@ -71,7 +71,7 @@
    *   days: { 'YYYY-MM-DD': { day, newIds, reviewIds, stage, questions, answers, ... } }
    * }
    */
-  function blankState() { return { ver: 1, cursor: 1, prog: {}, passed: {}, days: {} }; }
+  function blankState() { return { ver: 1, cursor: 1, prog: {}, passed: {}, days: {}, testMode: 'spell' }; }
   function loadState() {
     var s = blankState();
     try {
@@ -83,6 +83,8 @@
       s.prog = (d.prog && typeof d.prog === 'object') ? d.prog : {};
       s.passed = (d.passed && typeof d.passed === 'object') ? d.passed : {};
       s.days = (d.days && typeof d.days === 'object') ? d.days : {};
+      /* 시험 방식: 기본은 '영어로 단어 쓰기 집중'(spell 20문제), 필요하면 'mixed'(4지선다+철자) */
+      s.testMode = (d.testMode === 'mixed') ? 'mixed' : 'spell';
     } catch (e) { return s; }
     return s;
   }
@@ -211,8 +213,13 @@
     return { ids: picked.slice(0, REVIEW_PER_DAY), cold: cold };
   }
 
-  function makeQuestions(wordIds, newCount, seedStr) {
+  function makeQuestions(wordIds, newCount, seedStr, mode) {
     var rnd = mulberry32(hashStr(seedStr));
+    var m = (mode === 'mixed') ? 'mixed' : 'spell';
+    if (m === 'spell') {
+      /* ✍️ 영어로 단어 쓰기 집중 — 20문제 모두 철자 쓰기 */
+      return shuffleSeeded(wordIds.map(function (id) { return { wid: id, type: 'spell' }; }), rnd);
+    }
     var newTypes = ['spell', 'spell', 'spell', 'spell', 'en2ko', 'en2ko', 'en2ko', 'en2ko', 'en2ko', 'en2ko', 'ko2en', 'ko2en', 'ko2en', 'ko2en', 'ko2en'];
     var rvTypes = ['spell', 'spell', 'en2ko', 'en2ko', 'ko2en'];
     shuffleSeeded(newTypes, rnd); shuffleSeeded(rvTypes, rnd);
@@ -251,7 +258,8 @@
       day: dayNo, date: dateKey, newIds: newIds, reviewIds: rv.ids, reviewCold: rv.cold,
       stage: passedAlready ? 'done' : 'memorize',
       mem: { i: 0, back: false, list: false },
-      questions: makeQuestions(wordIds, newIds.length, dateKey + ':' + dayNo),
+      testMode: (state.testMode === 'mixed') ? 'mixed' : 'spell',
+      questions: makeQuestions(wordIds, newIds.length, dateKey + ':' + dayNo, state.testMode),
       qIndex: 0, answers: {},
       retries: 0, attempts: 0, retest: null,
       wrongIds: [], drillIndex: 0, drill: {}, drillDone: {}, drillHint: {},
@@ -273,9 +281,43 @@
     if (!Array.isArray(d.wrongIds)) d.wrongIds = [];
     if (!Array.isArray(d.questions) || !d.questions.length) {
       var ids = (d.newIds || []).concat(d.reviewIds || []);
-      d.questions = makeQuestions(ids, (d.newIds || []).length, dateKey + ':' + d.day);
+      d.testMode = (state.testMode === 'mixed') ? 'mixed' : 'spell';
+      d.questions = makeQuestions(ids, (d.newIds || []).length, dateKey + ':' + d.day, d.testMode);
+    }
+    /* 구버전 오늘 세션 보정: 시험방식 표시가 없으면
+       - 아직 한 문제도 안 풀었으면 새 기본값(철자 쓰기 집중)으로 다시 만들고
+       - 이미 풀고 있으면 기존 문제 성격을 그대로 표시한다 */
+    if (!d.testMode) {
+      var wantMode = (state.testMode === 'mixed') ? 'mixed' : 'spell';
+      var noAns = !d.answers || !Object.keys(d.answers).length;
+      if (noAns && (d.stage === 'memorize' || d.stage === 'test')) {
+        d.testMode = wantMode;
+        d.questions = makeQuestions((d.newIds || []).concat(d.reviewIds || []), (d.newIds || []).length, dateKey + ':' + d.day + ':' + wantMode, wantMode);
+        d.qIndex = 0; d.answers = {};
+      } else {
+        d.testMode = (d.questions && d.questions.some(function (q) { return q.type !== 'spell'; })) ? 'mixed' : 'spell';
+      }
     }
     return d;
+  }
+  /* 시험 방식 전환 — 바꾸면 오늘 문제를 새 방식으로 다시 만든다 */
+  function applyTestMode(mode, opts) {
+    opts = opts || {};
+    var m = (mode === 'mixed') ? 'mixed' : 'spell';
+    state.testMode = m;
+    var d = getDay(todayKey());
+    if (d.testMode !== m) {
+      d.testMode = m;
+      d.questions = makeQuestions((d.newIds || []).concat(d.reviewIds || []), (d.newIds || []).length, (d.date || todayKey()) + ':' + d.day + ':' + m, m);
+      d.qIndex = 0; d.answers = {}; d.retest = null;
+      if (d.stage !== 'done' && d.stage !== 'memorize') d.stage = 'memorize';
+    }
+    saveState();
+    if (document.body.dataset.mode === 'vocab' && typeof renderAll === 'function') renderAll();
+    if (!opts.silent) {
+      try { if (typeof toast === 'function') toast(m === 'spell' ? '✍️ 영어로 단어 쓰기 집중 모드 — 20문제 모두 철자 쓰기!' : '🔀 혼합 모드 — 4지선다 + 철자 쓰기'); } catch (e) {}
+    }
+    return m;
   }
   function answeredCount(d) {
     if (!d) return 0;
@@ -392,6 +434,7 @@
       ? '<span class="svtag new">NEW · 새 단어</span>'
       : '<span class="svtag rv">' + (d.reviewCold ? '첫날 보너스 복습' : '누적 복습') + '</span>';
     var flipTxt = back ? '🙈 뜻 가리기' : '👀 뜻 보기 (카드 뒤집기)';
+    var curMode = (d.testMode === 'mixed') ? 'mixed' : 'spell';
 
     var heroSteps =
       '<div class="svsteps">' +
@@ -443,11 +486,23 @@
         '<button type="button" class="svnav" data-act="svmemnext"' + (idx >= deck.length - 1 ? ' disabled' : '') + '>다음 카드 →</button>' +
       '</div>' +
 
+      '<div class="svmodebox">' +
+        '<div class="svmodelb">✍️ 오늘의 시험 방식</div>' +
+        '<div class="svmodeseg" role="group" aria-label="시험 방식 선택">' +
+          '<button type="button" class="' + (curMode === 'spell' ? 'on' : '') + '" data-act="svmode" data-m="spell" aria-pressed="' + (curMode === 'spell') + '">' +
+            '<b>✍️ 영어로 단어 쓰기 집중</b><em>20문제 모두 철자 쓰기</em></button>' +
+          '<button type="button" class="' + (curMode === 'mixed' ? 'on' : '') + '" data-act="svmode" data-m="mixed" aria-pressed="' + (curMode === 'mixed') + '">' +
+            '<b>🔀 혼합 모드</b><em>4지선다 + 철자 쓰기</em></button>' +
+        '</div>' +
+      '</div>' +
       '<div class="svstartrow">' +
         '<button type="button" class="svbtn primary big" data-act="svteststart">🔥 스파르타 단어 시험 시작 (' + TOTAL_Q + '문제)</button>' +
         '<button type="button" class="svbtn ghost" data-act="svmemlist">' + (d.mem && d.mem.list ? '▲ ' + deck.length + '단어 목록 접기' : '📋 ' + deck.length + '단어 한눈에 보기') + '</button>' +
       '</div>' +
-      '<div class="svnote">시험은 4지선다(영→뜻 · 뜻→영)와 <b>직접 철자 쓰기</b>가 섞여 나와요. <b>100%</b>를 맞혀야 오늘 통과!</div>' +
+      '<div class="svnote">' + (curMode === 'spell'
+        ? '지금은 <b>✍️ 영어로 단어 쓰기 집중</b> 모드 — 20문제가 모두 <b>직접 철자 쓰기</b>로 나와요. 뜻과 예문을 보고 영단어를 써 보세요!'
+        : '지금은 <b>🔀 혼합 모드</b> — 4지선다(영→뜻 · 뜻→영)와 <b>직접 철자 쓰기</b>가 섞여 나와요.') +
+        ' <b>100%</b>를 맞혀야 오늘 통과!</div>' +
       listHtml;
   }
 
@@ -463,7 +518,7 @@
     var isLast = idx >= qs.length - 1;
     var typeLabel = q.type === 'en2ko' ? '영단어 → 뜻 고르기' : (q.type === 'ko2en' ? '뜻 → 영단어 고르기' : '✍️ 직접 철자 쓰기');
     var pct = Math.round(((idx + (a ? 1 : 0)) / qs.length) * 100);
-    var kindLabel = kind === 'retest' ? ('⚡ 재시험 · 틀렸던 단어 ' + qs.length + '개') : '🔥 스파르타 단어 시험';
+    var kindLabel = kind === 'retest' ? ('⚡ 재시험 · 틀렸던 단어 ' + qs.length + '개') : ('🔥 스파르타 단어 시험' + (d.testMode === 'mixed' ? '' : ' · ✍️ 철자 쓰기'));
     var body = '';
 
     if (q.type === 'en2ko' || q.type === 'ko2en') {
@@ -1084,6 +1139,7 @@
       return;
     }
     if (act === 'svmemagain') { d = getDay(today); d.stage = 'memorize'; d.mem.i = 0; d.mem.back = false; saveState(); refreshAll(); topScroll(); return; }
+    if (act === 'svmode') { applyTestMode(t.dataset.m || 'spell'); return; }
 
     /* 오늘의 20단어 — 시험/재시험 */
     if (act === 'svopt') {
@@ -1228,6 +1284,8 @@
     syncSnapshot: syncSnapshot,
     hydrate: hydrate,
     speak: svSpeak,
+    setTestMode: function (mode, silent) { return applyTestMode(mode, { silent: !!silent }); },
+    getTestMode: function () { return state.testMode || 'spell'; },
     /* 테스트/디버그용 */
     _state: function () { return state; },
     _weak: function () { return weakUI; },
