@@ -1,0 +1,357 @@
+/* ═══════════════════════════════════════════════════════════════════
+ * Every Studytime · 🔥 스파르타 영단어 (Sparta Vocab) 스타일
+ *  - index.html 의 디자인 토큰(--ink/--line/--indigo…)을 그대로 씁니다.
+ *  - 모바일 390px ~ 데스크톱 1280px 모두 가로 스크롤이 없도록 구성.
+ * ═══════════════════════════════════════════════════════════════════ */
+
+/* 스파르타 테마(불꽃 오렌지·레드) */
+body[data-mode="vocab"]{
+  --indigo:#d9480f; --violet:#f76707; --soft:#fff1e4; --soft2:#fff9f3;
+  --sv-hot:#d9480f; --sv-hot2:#f76707; --sv-dark:#1f2937;
+}
+body[data-mode="vocab"] .brand .logo{background:linear-gradient(135deg,#d9480f,#f76707);box-shadow:0 8px 18px -8px rgba(217,72,15,.75)}
+body[data-mode="vocab"] .bn.on{background:#fff1e4;color:#c2410c}
+body[data-mode="vocab"] #hudVocab{display:flex}
+
+/* ───────── 서브바 ───────── */
+.svseg{flex-wrap:wrap}
+.svseg button{display:inline-flex;align-items:center;gap:5px}
+.svseg .svcnt{background:#fff1e4;color:#c2410c;border-radius:99px;padding:0 7px;font-size:11.5px;line-height:18px;font-weight:900}
+.svseg button.on .svcnt{background:#ffe1c7}
+.svtodaychip{font-weight:900}
+.svtodaychip.done{background:#e6f8f1;border-color:#b7ecd9;color:#0b7c5c}
+@media (max-width:479px){ .subbar .chip.svtodaychip{display:none} }
+
+/* 900~1199px: 모드 바가 5개가 되어도 헤더와 겹치지 않게 짧은 라벨로 */
+@media (min-width:900px) and (max-width:1199px){
+  .modes .mode .ml{display:none}
+  .modes .mode .ms{display:inline}
+  .modes .mode{padding:0 9px}
+}
+
+/* ───────── 홈 · 숙제 카드에 들어가는 진입 버튼 ───────── */
+.svhome{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:13px 15px;border-radius:18px;
+  background:linear-gradient(135deg,#fff4ea 0%,#fff 60%);border:1.5px solid #ffd6b8;text-align:left;
+  box-shadow:0 8px 20px -16px rgba(217,72,15,.65);transition:.15s;min-width:0}
+.svhome:active{transform:scale(.99)}
+.svhome.done{background:linear-gradient(135deg,#e9fbf3 0%,#fff 60%);border-color:#b7ecd9;box-shadow:0 8px 20px -16px rgba(11,124,92,.55)}
+.svhome-ic{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(135deg,#d9480f,#f76707);color:#fff;box-shadow:0 8px 16px -10px rgba(217,72,15,.85)}
+.svhome.done .svhome-ic{background:linear-gradient(135deg,#0f9d76,#2bc48a);box-shadow:0 8px 16px -10px rgba(15,157,118,.85)}
+.svhome-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.svhome-tx b{font-size:15px;letter-spacing:-.3px;color:#231a14;line-height:1.35}
+.svhome-tx b em{font-style:normal;font-size:11.5px;font-weight:900;color:#c2410c;background:#ffe9d6;border-radius:8px;padding:2px 6px;margin-left:5px;white-space:nowrap}
+.svhome.done .svhome-tx b em{color:#0b7c5c;background:#d8f5ea}
+.svhome-tx span{font-size:12.5px;font-weight:700;color:#6b7280;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svhome-cta{flex:0 0 auto;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,#d9480f,#f76707);
+  padding:9px 13px;border-radius:12px;white-space:nowrap}
+.svhome.done .svhome-cta{background:#fff;color:#0b7c5c;border:1.5px solid #b7ecd9}
+@media (max-width:479px){
+  .svhome{gap:10px;padding:11px 12px}
+  .svhome-ic{width:38px;height:38px;flex:0 0 38px;font-size:20px;border-radius:12px}
+  .svhome-tx b{font-size:13.5px}
+  .svhome-tx b em{display:inline-block;margin:2px 0 0}
+  .svhome-cta{font-size:12px;padding:8px 10px}
+}
+
+.svhw{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 13px;border-radius:15px;
+  background:linear-gradient(135deg,#fff4ea,#fff);border:1.5px solid #ffd6b8;min-width:0}
+.svhw.done{background:linear-gradient(135deg,#e9fbf3,#fff);border-color:#b7ecd9}
+.svhw-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.svhw-tx b{font-size:13.5px;font-weight:900;color:#3b2214;line-height:1.35}
+.svhw.done .svhw-tx b{color:#0b5e48}
+.svhw-tx span{font-size:12px;font-weight:700;color:#6b7280}
+.svhw .svbtn{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:13px}
+@media (max-width:420px){
+  .svhw{flex-wrap:wrap}
+  .svhw .svbtn{width:100%}
+}
+
+/* ───────── 공용 버튼 ───────── */
+.svbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 18px;border-radius:14px;
+  font-weight:900;font-size:14.5px;letter-spacing:-.2px;transition:.14s;white-space:nowrap;max-width:100%}
+.svbtn:active{transform:scale(.98)}
+.svbtn.primary{background:linear-gradient(135deg,#d9480f,#f76707);color:#fff;box-shadow:0 12px 22px -14px rgba(217,72,15,.95)}
+.svbtn.dark{background:#1f2937;color:#fff}
+.svbtn.ghost{background:#fff;border:1.5px solid #e3d9d1;color:#5b4638}
+.svbtn.big{min-height:54px;font-size:16px;padding:0 22px}
+.svbtn.wide{width:100%}
+.svbtn.small{min-height:40px;font-size:13px;padding:0 13px}
+.svbtn[disabled]{opacity:.45;pointer-events:none}
+.sv-say{display:inline-grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#fff;
+  border:1.5px solid #ffe0c7;font-size:19px;line-height:1;color:#b45309}
+.sv-say.slow{background:#f8fafc;border-color:#dfe6f0;color:#475569}
+.sv-say.on{background:#fff7d6;border-color:#f3d36b}
+.sv-say:active{transform:scale(.94)}
+.svaudio{display:flex;gap:8px;justify-content:center;align-items:center}
+
+/* ───────── 상단 단계표시 · 히어로 카드 ───────── */
+.svsteps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;font-size:12px;font-weight:800;color:#7b6a5c}
+.svstep{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #f0e4da;border-radius:99px;padding:5px 10px 5px 6px}
+.svstep i{font-style:normal;width:19px;height:19px;border-radius:99px;display:grid;place-items:center;background:#f3e8de;color:#8a6f5c;font-size:11px;font-weight:900}
+.svstep.on{background:#fff1e4;border-color:#ffc79b;color:#c2410c}
+.svstep.on i{background:#d9480f;color:#fff}
+.svarrow{color:#c9b8aa}
+
+.svtopcard{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;border-radius:24px;
+  background:linear-gradient(135deg,#2a1206 0%,#5a2208 55%,#c2410c 100%);color:#fff;box-shadow:0 22px 44px -30px rgba(90,34,8,.95);
+  margin-bottom:14px;overflow:hidden;position:relative}
+.svtopcard.weak{background:linear-gradient(135deg,#1b1f3a 0%,#3b2a6b 55%,#7c3aed 100%);box-shadow:0 22px 44px -30px rgba(59,42,107,.95)}
+.svtopcard.lib{background:linear-gradient(135deg,#0f2b2b 0%,#0b5e55 55%,#0ea79f 100%);box-shadow:0 22px 44px -30px rgba(11,94,85,.95)}
+.svtop-l{min-width:0}
+.svkicker{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.09em;color:#ffd9bd;background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px}
+.svtopcard.weak .svkicker{color:#dcd3ff}
+.svtopcard.lib .svkicker{color:#bff5ee}
+.svtop-l h1{font-size:clamp(19px,3.4vw,25px);letter-spacing:-.6px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.svtop-l h1 span{font-size:13px;font-weight:900;opacity:.82;margin-left:4px;white-space:nowrap}
+.svtop-l p{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.86);line-height:1.5}
+.svtop-l p b{color:#ffd9a8}
+.svtopcard.weak .svtop-l p b{color:#d9ceff}
+.svtopcard.lib .svtop-l p b{color:#b8f5ee}
+.svcold{display:inline-block;font-style:normal;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);border-radius:8px;padding:2px 7px;margin-left:4px}
+.svtop-r{flex:0 0 auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.svring{width:72px;height:72px;border-radius:99px;display:flex;align-items:baseline;justify-content:center;gap:2px;padding-top:22px;
+  background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.3)}
+.svring b{font-size:22px;line-height:1;color:#fff}
+.svring span{font-size:11.5px;font-weight:800;color:rgba(255,255,255,.8)}
+.svtop-r small{font-size:11px;font-weight:800;color:rgba(255,255,255,.8)}
+@media (max-width:479px){
+  .svtopcard{padding:15px 15px;border-radius:20px;gap:10px}
+  .svring{width:62px;height:62px;padding-top:18px}
+  .svring b{font-size:19px}
+  .svtop-l p{font-size:12.5px}
+}
+
+/* ───────── 암기 플래시카드 ───────── */
+.svflash{background:#fff;border:1.5px solid #f0e6dc;border-radius:24px;box-shadow:0 16px 36px -26px rgba(60,30,10,.55);
+  padding:18px 18px 16px;text-align:center;position:relative;overflow:hidden}
+.svflash.back{border-color:#ffcda4}
+.svflash-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-bottom:8px}
+.svidx{margin-left:auto;font-size:12px;font-weight:900;color:#9a8676;background:#f8f3ee;border-radius:99px;padding:3px 9px}
+.svtag{display:inline-flex;align-items:center;font-size:11px;font-weight:900;letter-spacing:.02em;padding:4px 8px;border-radius:8px;background:#f1f3f8;color:#54607a}
+.svtag.new{background:#fff1e4;color:#c2410c}
+.svtag.rv{background:#e8f1ff;color:#1d4ed8}
+.svtag.star{background:#fff7d6;color:#92600a}
+.svtag.seen{background:#e6f8f1;color:#0b7c5c}
+.svflash-word{font-size:clamp(36px,8.4vw,56px);font-weight:900;letter-spacing:-1.4px;line-height:1.12;color:#1f1408;margin:12px 0 2px;
+  word-break:break-word;overflow-wrap:anywhere}
+.svflash-pron{font-size:15px;font-weight:800;color:#8a7462;margin-bottom:10px}
+.svflash-hide{margin:14px auto 4px;padding:12px;border-radius:14px;background:#faf6f1;color:#9c8a79;font-size:13px;font-weight:800;border:1.5px dashed #eadccf}
+.svflash-back{margin-top:10px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.svflash-mean{display:flex;align-items:center;gap:10px;background:#fff7ef;border:1.5px solid #ffdcbc;border-radius:16px;padding:12px 14px}
+.svflash-mean span{font-size:11px;font-weight:900;color:#c2410c;background:#ffe6cf;border-radius:7px;padding:2px 7px;flex:0 0 auto}
+.svflash-mean b{font-size:clamp(20px,4.6vw,26px);letter-spacing:-.5px;color:#231a14;line-height:1.3}
+.svflash-ex{background:#f8fafc;border:1.5px solid #e6ecf4;border-radius:14px;padding:10px 12px}
+.svflash-ex .en{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:800;color:#1e293b;line-height:1.5}
+.svflash-ex .en b{color:#c2410c}
+.svflash-ex .en .sv-say{width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:16px}
+.svflash-ex .ko{font-size:13px;font-weight:700;color:#64748b;margin-top:4px}
+.svflash-tip{font-size:13px;font-weight:700;color:#6b4a2e;background:#fffaf2;border:1.5px solid #f5e6d2;border-radius:14px;padding:10px 12px;line-height:1.55}
+.svflash-tip b{color:#b45309;margin-right:3px}
+.svflash-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.svbtn.flip{flex:1 1 180px;background:#1f2937;color:#fff}
+.svbtn.star{flex:1 1 140px;background:#fff;border:1.5px solid #f3d36b;color:#8a6100}
+.svbtn.star.on{background:#fff7d6}
+
+.svmemnav{display:flex;gap:8px;margin:12px 0}
+.svnav{flex:1;min-height:48px;border-radius:14px;background:#fff;border:1.5px solid #f0e4da;font-weight:900;font-size:14px;color:#5b4638;padding:0 10px}
+.svnav[disabled]{opacity:.4;pointer-events:none}
+.svstartrow{display:flex;gap:8px;flex-wrap:wrap}
+.svstartrow .svbtn{flex:1 1 200px;white-space:normal;line-height:1.3;text-align:center}
+.svnote{margin-top:10px;font-size:12.5px;font-weight:700;color:#8a7a6c;line-height:1.6}
+.svnote.small{font-size:12px;margin-top:8px;text-align:center}
+.svnote b{color:#c2410c}
+.svmemlist{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px}
+.svmemrow{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;background:#fff;border:1.5px solid #f0e6dc;text-align:left;min-width:0}
+.svmemrow.on{border-color:#f59e0b;background:#fff8ec}
+.svmemrow .num{width:26px;height:26px;flex:0 0 26px;border-radius:99px;background:#f5ece3;display:grid;place-items:center;font-size:12px;font-weight:900;color:#8a6f5c}
+.svmemrow-w{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px}
+.svmemrow-w b{font-size:15px;font-weight:900;color:#231a14}
+.svmemrow-w em{font-style:normal;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 5px;background:#eee;color:#555}
+.svmemrow-m{flex:0 1 auto;font-size:13px;font-weight:700;color:#6b7280;text-align:right;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ───────── 시험 문제 카드 ───────── */
+.svqhead{margin-bottom:10px}
+.svqhead-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.svbadge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:900;letter-spacing:.02em;padding:5px 10px;border-radius:9px;background:#fff1e4;color:#c2410c;border:1.5px solid #ffd2ab}
+.svbadge.retest{background:#ede9fe;color:#5b21b6;border-color:#d6ccfb}
+.svbadge.drill{background:#fee2e2;color:#b91c1c;border-color:#fbc4c4}
+.svbadge.weak{background:#ede9fe;color:#5b21b6;border-color:#d6ccfb}
+.svqnum{margin-left:auto;font-size:13px;font-weight:800;color:#8a7a6c}
+.svqnum b{font-size:17px;color:#c2410c}
+.svbar{height:9px;border-radius:99px;background:#f2ebe4;overflow:hidden}
+.svbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d9480f,#f97316);transition:width .3s}
+.svqcard{padding:18px 18px 16px;border-radius:22px}
+.svqtype{display:inline-block;font-size:11.5px;font-weight:900;color:#b45309;background:#fff4e6;border-radius:8px;padding:4px 9px;margin-bottom:12px}
+.svq-prompt{text-align:center;margin-bottom:14px}
+.svq-lb{display:block;font-size:12.5px;font-weight:800;color:#8a7a6c;margin-bottom:6px}
+.svq-word{font-size:clamp(36px,8.4vw,54px);font-weight:900;letter-spacing:-1.2px;line-height:1.12;color:#1f1408;word-break:break-word;overflow-wrap:anywhere}
+.svq-pron{font-size:15px;font-weight:800;color:#8a7462;margin:2px 0 10px}
+.svq-mean{font-size:clamp(24px,5.6vw,34px);font-weight:900;letter-spacing:-.6px;line-height:1.25;color:#1f1408;word-break:keep-all;overflow-wrap:anywhere}
+.svq-pos{font-size:12.5px;font-weight:800;color:#9a8676;margin-top:4px}
+.svq-ex{margin:12px auto 10px;max-width:520px;padding:11px 13px;border-radius:14px;background:#f8fafc;border:1.5px solid #e6ecf4;
+  font-size:16px;font-weight:800;color:#1e293b;line-height:1.55;word-break:break-word}
+.svq-ex small{display:block;font-size:12.5px;font-weight:700;color:#64748b;margin-top:4px}
+.svopts{display:grid;grid-template-columns:1fr;gap:8px}
+.svopt{width:100%;min-height:54px;padding:10px 14px;border-radius:15px;background:#fff;border:2px solid #efe4d9;
+  font-size:16px;font-weight:800;color:#2a1f16;text-align:left;line-height:1.35;transition:.12s;word-break:break-word}
+.svopt:active{transform:scale(.99)}
+.svopt.ok{background:#e6f8f1;border-color:#34c78f;color:#0b5e48}
+.svopt.bad{background:#feecec;border-color:#ee8a8a;color:#a01f1f}
+.svopt.dim{opacity:.5}
+@media (min-width:560px){ .svopts{grid-template-columns:1fr 1fr} }
+
+.svspell{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.svspell input{flex:1 1 220px;min-width:0;min-height:56px;padding:0 16px;border-radius:15px;border:2px solid #e9dccf;background:#fff;
+  font-size:20px;font-weight:900;letter-spacing:.5px;color:#1f1408;text-align:center;font-family:inherit}
+.svspell input:focus{outline:3px solid rgba(217,72,15,.3);border-color:#f59e0b}
+.svspell input.ok{border-color:#34c78f;background:#eafaf3;color:#0b5e48}
+.svspell input.bad{border-color:#ee8a8a;background:#fdeeee;color:#a01f1f}
+.svspell .svbtn{flex:0 0 auto;min-height:56px}
+
+.svfb{margin-top:14px;padding:13px 15px;border-radius:16px;display:flex;flex-direction:column;gap:3px;font-size:14px;font-weight:800;line-height:1.5}
+.svfb.ok{background:#e9fbf3;border:1.5px solid #a9e8cf;color:#0b5e48}
+.svfb.bad{background:#fdeeee;border:1.5px solid #f6c1c1;color:#9b1c1c}
+.svfb b{font-size:15.5px}
+.svfb u{text-decoration:underline;text-underline-offset:3px}
+.svfb small{font-size:12.5px;font-weight:700;color:#5b6472;line-height:1.55;margin-top:2px}
+.svfb + .svbtn{margin-top:12px}
+
+/* ───────── 오답 결과 · 드릴 · 재시험 안내 ───────── */
+.svresult{max-width:760px;margin:0 auto;padding:22px 18px;border-radius:24px;text-align:center}
+.svresult.bad{border-color:#f8d4d4;background:linear-gradient(180deg,#fff8f7,#fff 55%)}
+.svresult.good{border-color:#c5eedd;background:linear-gradient(180deg,#f4fdf9,#fff 55%)}
+.svres-ic{font-size:46px;line-height:1}
+.svresult h2{font-size:clamp(20px,4.4vw,26px);letter-spacing:-.5px;margin:8px 0 6px;color:#1f1408}
+.svres-lead{font-size:14.5px;font-weight:800;color:#5b4638;line-height:1.65;margin-bottom:12px}
+.svres-lead b{color:#c2410c}
+.svres-score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.svres-score > div{background:#fff;border:1.5px solid #f0e4da;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;gap:2px}
+.svres-score b{font-size:18px;font-weight:900;color:#c2410c}
+.svres-score span{font-size:11.5px;font-weight:800;color:#8a7a6c}
+.svwronglist{text-align:left;background:#fff;border:1.5px solid #f0e4da;border-radius:16px;padding:11px 12px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.svwl-title{font-size:12px;font-weight:900;color:#c2410c;letter-spacing:.02em;margin-bottom:2px}
+.svwl-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:11px;background:#fff8f3;min-width:0;flex-wrap:wrap}
+.svwl-w{font-size:15px;font-weight:900;color:#231a14}
+.svwl-w em{font-style:normal;font-size:12px;font-weight:700;color:#9a8676}
+.svwl-m{font-size:13px;font-weight:800;color:#6b4a2e;flex:1 1 auto;min-width:0}
+.svwl-row .sv-say{width:38px;height:38px;flex:0 0 38px;border-radius:11px;font-size:16px}
+.svpill{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:900;color:#231a14;background:#f8f3ee;border-radius:10px;padding:5px 9px;margin:2px 3px 2px 0}
+.svpill em{font-style:normal;font-weight:700;color:#7b6a5c;font-size:12px}
+.svresult .svbtn.wide + .svnote{text-align:center}
+
+.svdrill{max-width:720px;margin:0 auto;padding:18px 16px 16px;border-radius:24px;text-align:center;border-color:#f6d0d0;background:linear-gradient(180deg,#fff9f8,#fff 45%)}
+.svw-tag{display:inline-block;font-size:11.5px;font-weight:900;color:#b91c1c;background:#fee2e2;border-radius:8px;padding:4px 9px}
+.svw-word{font-size:clamp(38px,9vw,58px);font-weight:900;letter-spacing:-1.4px;line-height:1.1;color:#1f1408;margin:8px 0 2px;word-break:break-word;overflow-wrap:anywhere}
+.svw-pron{font-size:15px;font-weight:800;color:#8a7462;margin-bottom:10px}
+.svw-mean{font-size:clamp(22px,5vw,30px);font-weight:900;color:#231a14;margin:12px 0 8px;line-height:1.3;word-break:keep-all}
+.svw-ex{margin:0 auto 10px;max-width:520px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e6ecf4;text-align:left}
+.svw-ex .en{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:800;color:#1e293b}
+.svw-ex .en b{color:#c2410c}
+.svw-ex .en .sv-say{width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:16px}
+.svw-ex .ko{font-size:12.5px;font-weight:700;color:#64748b;margin-top:3px}
+.svw-tip{font-size:13px;font-weight:700;color:#6b4a2e;background:#fffaf2;border:1.5px solid #f5e6d2;border-radius:14px;padding:10px 12px;line-height:1.55;text-align:left}
+.svw-tip b{color:#b45309}
+.svdrill-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 8px;font-size:13.5px;font-weight:800;color:#3b2214}
+.svdrill-head b{color:#c2410c}
+.svdots{display:flex;gap:5px}
+.svdot{width:26px;height:26px;border-radius:99px;display:grid;place-items:center;background:#f5ece3;color:#9a8676;font-size:12px;font-weight:900}
+.svdot.on{background:#0f9d76;color:#fff}
+.svdrill-box{display:flex;gap:8px;flex-wrap:wrap}
+.svdrill-box input{flex:1 1 200px;min-width:0;min-height:54px;padding:0 14px;border-radius:14px;border:2px solid #e9dccf;background:#fff;
+  font-size:19px;font-weight:900;letter-spacing:.4px;color:#1f1408;text-align:center;font-family:inherit}
+.svdrill-box input:focus{outline:3px solid rgba(217,72,15,.3);border-color:#f59e0b}
+.svdrill-box .svbtn{flex:0 0 auto;min-height:54px}
+.svhintbox{margin-top:10px;padding:10px 12px;border-radius:13px;background:#fffbe8;border:1.5px solid #f3dc8a;font-size:14px;font-weight:800;color:#7a5a00;letter-spacing:.06em}
+.svwritten{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.svwrote{font-size:13px;font-weight:900;color:#0b5e48;background:#e9fbf3;border:1.5px solid #a9e8cf;border-radius:99px;padding:4px 10px}
+.svdrill-ok{margin-top:12px;padding:11px 12px;border-radius:14px;background:#e9fbf3;border:1.5px solid #a9e8cf;color:#0b5e48;font-size:13.5px;font-weight:900}
+.svdrill-ok + .svbtn{margin-top:10px}
+.svdrill-tools{display:flex;justify-content:center;margin-top:10px}
+
+/* ───────── 통과 완료 리포트 ───────── */
+.svdone{max-width:900px;margin:0 auto;padding:20px 18px 18px;border-radius:26px;border-color:#c5eedd;background:linear-gradient(180deg,#f4fdf9,#fff 40%)}
+.svdone-top{display:flex;align-items:center;gap:14px;text-align:left;margin-bottom:14px}
+.svtrophy{width:66px;height:66px;flex:0 0 66px;border-radius:20px;display:grid;place-items:center;font-size:36px;
+  background:linear-gradient(135deg,#f59e0b,#f76707);box-shadow:0 14px 26px -16px rgba(245,158,11,.95)}
+.svdone h2{font-size:clamp(20px,4.4vw,27px);letter-spacing:-.6px;line-height:1.25;color:#0b3d2e}
+.svdone-top p{font-size:14px;font-weight:800;color:#3f5b50;line-height:1.55;margin-top:3px}
+.svdone-top p b{color:#0b7c5c}
+.svdone .svkicker{color:#0b7c5c;background:#d8f5ea}
+.svstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.svstat{background:#fff;border:1.5px solid #e2efe9;border-radius:16px;padding:12px 12px;display:flex;flex-direction:column;gap:2px}
+.svstat b{font-size:16px;font-weight:900;color:#0b5e48;letter-spacing:-.3px}
+.svstat span{font-size:11.5px;font-weight:800;color:#7b8d85}
+.svstat.gold{background:#fffaeb;border-color:#f5e0a3}
+.svstat.gold b{color:#b45309}
+@media (min-width:640px){ .svstats{grid-template-columns:repeat(4,1fr)} }
+.svsecttl{font-size:15px;font-weight:900;color:#1f1408;margin:4px 2px 8px;letter-spacing:-.3px}
+.svwordsgrid{display:grid;grid-template-columns:1fr;gap:7px;margin-bottom:14px}
+@media (min-width:560px){ .svwordsgrid{grid-template-columns:1fr 1fr} }
+@media (min-width:960px){ .svwordsgrid{grid-template-columns:repeat(3,1fr)} }
+.svwg{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e2efe9;border-radius:13px;padding:8px 10px;min-width:0}
+.svwg.weak{border-color:#f5d7a3;background:#fffbf3}
+.svwg-w{flex:0 1 auto;min-width:0;font-size:14.5px;font-weight:900;color:#14261f;word-break:break-word}
+.svwg-w em{font-style:normal;font-size:11.5px;font-weight:700;color:#8a9a92}
+.svwg-m{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:#4b6359;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.svwg-b{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.svwg-b .sv-say{width:34px;height:34px;flex:0 0 34px;border-radius:10px;font-size:15px;border-color:#d6ece2;color:#0b7c5c}
+.svactions{display:flex;gap:8px;flex-wrap:wrap}
+.svactions .svbtn{flex:1 1 180px;white-space:normal;line-height:1.3}
+@media (max-width:479px){
+  .svdone-top{gap:10px}
+  .svtrophy{width:52px;height:52px;flex:0 0 52px;font-size:28px;border-radius:16px}
+}
+
+/* ───────── 약점 단어 ───────── */
+.svweak-btns2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.svweak-btns2 .svbtn{flex:1 1 200px}
+.svweaklist{display:flex;flex-direction:column;gap:8px}
+.svweakrow{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #e9e4f7;border-radius:16px;padding:11px 12px;min-width:0}
+.svweak-main{flex:1 1 auto;min-width:0}
+.svweak-w{font-size:15px;font-weight:900;color:#1c1830;line-height:1.4;word-break:break-word}
+.svweak-w em{font-style:normal;font-size:12px;font-weight:700;color:#8a84a3}
+.svweak-m{font-size:14px;font-weight:800;color:#4c3f7a;margin-top:2px}
+.svweak-meta{font-size:11.5px;font-weight:700;color:#8a84a3;margin-top:3px}
+.svweak-btns{display:flex;gap:5px;flex:0 0 auto;align-items:center}
+.svweak-btns .sv-say{width:38px;height:38px;flex:0 0 38px;border-radius:11px;font-size:17px;border-color:#e0d8f7;color:#5b21b6}
+@media (max-width:420px){
+  .svweakrow{flex-wrap:wrap}
+  .svweak-btns{width:100%;justify-content:flex-end}
+}
+
+/* ───────── 전체 단어장 ───────── */
+.svlib-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.svlib-tools #svSearch{flex:1 1 220px;min-width:0;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid #d9ebe9;
+  background:#fff;font-size:15px;font-weight:800;color:#12332f;font-family:inherit}
+.svlib-tools #svSearch:focus{outline:3px solid rgba(14,167,159,.25);border-color:#0ea79f}
+.svlib-tools .togglehide{flex:0 0 auto;min-height:48px}
+.svdays{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.svday{min-height:38px;min-width:38px;padding:0 9px;border-radius:11px;background:#fff;border:1.5px solid #dbeceb;font-size:12.5px;font-weight:900;color:#3d5a58}
+.svday.on{background:#0b5e55;border-color:#0b5e55;color:#fff}
+.svlibcount{font-size:12.5px;font-weight:800;color:#6b8583;margin:2px 2px 8px}
+.svlibcount b{color:#0b5e55}
+.svliblist{display:flex;flex-direction:column;gap:8px}
+.svlibrow{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1.5px solid #e0eeed;border-radius:16px;padding:11px 12px;min-width:0}
+.svlib-main{flex:1 1 auto;min-width:0}
+.svlib-w{font-size:15px;font-weight:900;color:#12332f;line-height:1.4;word-break:break-word}
+.svlib-w em{font-style:normal;font-size:12px;font-weight:700;color:#7b9a97}
+.svlib-pos{font-size:10.5px;font-weight:900;color:#0b7c6f;background:#e0f5f2;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.svlib-mean{font-size:14px;font-weight:900;color:#0b5e55;margin-top:2px;line-height:1.4}
+.svblur{display:inline-block;padding:0 12px;border-radius:8px;background:#dff1ef;color:#4d8b86;font-weight:900;letter-spacing:.05em}
+.svlib-ex{font-size:12.5px;font-weight:700;color:#4b635f;margin-top:4px;line-height:1.5;word-break:break-word}
+.svlib-ex b{color:#c2410c}
+.svlib-ex span{display:block;color:#7b8d8a;font-size:12px}
+.svlib-tip{font-size:12px;font-weight:700;color:#8a6a3a;margin-top:3px;line-height:1.5}
+.svlib-btns{display:flex;gap:5px;flex:0 0 auto}
+.svlib-btns .sv-say{width:38px;height:38px;flex:0 0 38px;border-radius:11px;font-size:17px;border-color:#d6ebe9;color:#0b7c6f}
+@media (max-width:420px){
+  .svlibrow{flex-wrap:wrap}
+  .svlib-btns{width:100%;justify-content:flex-end}
+}
+
+/* ───────── 빈 상태 ───────── */
+.sv-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:40px 16px;color:#8a7a6c;background:#fff;border:1.5px dashed #e6d9cc;border-radius:20px}
+.sv-empty .e{font-size:40px;line-height:1}
+.sv-empty b{font-size:15px;color:#3b2214}
+.sv-empty span{font-size:13px;font-weight:700}
