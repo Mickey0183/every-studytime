@@ -74,6 +74,7 @@ function syncSaveGuard_(action, body, rec, summary, st) {
     rec.reward = oldRec.reward;
     rec.hw = oldRec.hw;
     rec.opic = oldRec.opic;
+    rec.mastery = oldRec.mastery;   /* 필수암기 15단계 기록도 서버 정상본 유지 */
     return { block: false, keepOld: true };
   }
   return { block: false };
