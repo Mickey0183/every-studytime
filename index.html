@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="tutor-teacher.css?v=6.2">
 <link rel="stylesheet" href="sparta-vocab.css?v=1">
 <link rel="stylesheet" href="study-mastery.css?v=1">
+<link rel="stylesheet" href="toefl-junior.css?v=1.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b6ef5'/%3E%3Cpath d='M20%2024h24M20%2032h24M20%2040h16' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
@@ -1744,6 +1745,7 @@ function homeView(){
       </div>
     </div></section>
     ${(window.StudyMastery&&StudyMastery.homeBanner)?StudyMastery.homeBanner():''}
+    ${(typeof toeflLearnCard==='function')?toeflLearnCard():''}
     <div class="filterbar">
       <div class="gradebar" role="group" aria-label="학년 선택">${gradeChips}</div>
       <button class="hchip ${hardOnly?'on':''}" data-act="hardonly" aria-pressed="${hardOnly}">🔥 심화만 도전<span class="n">${hard}</span></button>
@@ -2673,7 +2675,7 @@ function opicHome(){
   const _hub=(typeof opicExamHub==='function')?opicExamHub():'';
   const _pr=(typeof opicPracticeHub==='function')?opicPracticeHub():'';
   const _hist=(typeof opicHistorySection==='function')?opicHistorySection():'';
-  return _hub+_pr+opicHomeInner()+_hist;
+  return _hub+_pr+(typeof toeflOpicEntry==='function'?toeflOpicEntry():'')+opicHomeInner()+_hist;
 }
 function opicHomeInner(){
   const pct=Math.round(opicDone()/opicTotal()*100);
@@ -2936,11 +2938,21 @@ function renderTutor(){
   v.innerHTML=(typeof tutorViewHtml==='function')?tutorViewHtml():'<div class="empty"><div class="e">👩‍🏫</div><p>영어 선생님 모듈을 불러오는 중이에요.</p></div>';
   if(typeof tutorAfterRender==='function') tutorAfterRender();
 }
+/* ═══════════════ 3-C. 🎓 TOEFL Junior 기초 (toefl-junior.js) ═══════════════ */
+function renderToeflSub(){
+  return (typeof toeflSubHtml==='function')?toeflSubHtml():'<span class="chip on" style="pointer-events:none">🎓 TOEFL Junior 기초</span>';
+}
+function renderToefl(){
+  const v=$('#view');
+  v.innerHTML=(typeof toeflViewHtml==='function')?toeflViewHtml():'<div class="empty"><div class="e">🎓</div><p>TOEFL Junior 기초 모듈을 불러오는 중이에요.</p></div>';
+  if(typeof toeflAfterRender==='function') toeflAfterRender();
+}
 function setMode(m){
   MODE=m; stopTimer(); document.body.dataset.mode=m;
   $$('.mode,.bn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(m!=='learn') speechSynthesis&&speechSynthesis.cancel();
   if(typeof tutorModeChange==='function') tutorModeChange(m);
+  if(typeof toeflModeChange==='function') toeflModeChange(m);
   renderAll(); window.scrollTo({top:0});
 }
 function renderAll(){
@@ -2948,11 +2960,12 @@ function renderAll(){
   document.body.dataset.subj=(MODE==='learn'&&DATA[S.subj])?S.subj:MODE;
   const sb=$('#subbar');
   if(MODE==='vocab'){ sb.innerHTML=(window.SV?SV.subbar():''); if(window.SV) SV.render(); return; }
-  sb.innerHTML=MODE==='learn'?renderLearnSub():MODE==='talk'?renderTalkSub():MODE==='trip'?renderTripSub():MODE==='tutor'?renderTutorSub():renderOpicSub();
+  sb.innerHTML=MODE==='learn'?renderLearnSub():MODE==='talk'?renderTalkSub():MODE==='trip'?renderTripSub():MODE==='tutor'?renderTutorSub():MODE==='toefl'?renderToeflSub():renderOpicSub();
   if(MODE==='learn') renderLearn();
   else if(MODE==='talk') renderTalk();
   else if(MODE==='trip'){document.body.dataset.subj='trip';renderTrip();}
   else if(MODE==='tutor'){document.body.dataset.subj='tutor';renderTutor();}
+  else if(MODE==='toefl'){document.body.dataset.subj='toefl';renderToefl();}
   else {document.body.dataset.subj='opic';renderOpic();}
   if(MODE==='opic') updWc();
 }
@@ -3344,6 +3357,7 @@ function syncPayload(type){
       hw:loadHW(), opic:{done:OS.done, history:(typeof opicHistoryCompact==='function'?opicHistoryCompact():[])},
       vocab:(window.SV&&SV.syncSnapshot)?SV.syncSnapshot():null,
       mastery:(window.StudyMastery&&StudyMastery.syncRecord)?StudyMastery.syncRecord():null,
+      toefl:(typeof toeflRecordCompact==='function'?toeflRecordCompact():null),
       requests:rqLabels(), note:RQ.note.trim()
     },
     summary:todaySummary()};
@@ -3414,6 +3428,7 @@ async function hydrateFromServerIfEmpty(){
     if(Array.isArray(rw.posts)) TR.posts=rw.posts;
     saveTR();
     if(r.opic&&r.opic.done&&typeof r.opic.done==='object'){ OS.done=Object.assign({},r.opic.done); saveO(); }
+    if(r.toefl&&typeof toeflMergeRemote==='function'){ try{ toeflMergeRemote(r.toefl); }catch(e){} }
     if(r.hw&&typeof r.hw==='object'){ try{localStorage.setItem(HWDKEY,JSON.stringify(r.hw));}catch(e){} }
     if(r.vocab&&window.SV&&SV.hydrate) SV.hydrate(r.vocab);
     if(r.mastery&&window.StudyMastery&&StudyMastery.hydrate) StudyMastery.hydrate(r.mastery);
@@ -3567,4 +3582,6 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="opic-exam-ui.js?v=6.1"></script>
 <script src="opic-practice.js?v=6.1"></script>
 <script src="tutor-teacher.js?v=6.2"></script>
+<script src="toefl-junior-data.js?v=1.0"></script>
+<script src="toefl-junior.js?v=1.0"></script>
 </body></html>

@@ -1,6 +1,6 @@
 # Every Studytime
 
-지용이 5·6학년 선행 학습 + AI 영어 대화 + AI 외국인 영어 선생님 + 스파르타 영단어 + 필수암기 15단계 + OPIc AL. 검색 노출 차단(noindex), 가족 전용.
+지용이 5·6학년 선행 학습 + AI 영어 대화 + AI 외국인 영어 선생님 + 스파르타 영단어 + 필수암기 15단계 + OPIc AL + TOEFL Junior 기초. 검색 노출 차단(noindex), 가족 전용.
 
 ## v4.4 (2026-12-19)
 - **🧠 필수암기 15단계 & 80점 통과 시험 (`study-mastery-data.js` · `study-mastery.js` · `study-mastery.css`)** — `지용이 학습` 모드 안에 `🧠 필수암기 15단계` 서브 탭과 학습 홈 상단 진입 배너를 더했습니다. 새 파일 3개로 나눴고 `index.html`은 진입점·동기화 훅만 연결합니다.
@@ -9,6 +9,14 @@
   - **단계 시험 80문항** — 1~14단계 각 5문항(4문항 이상 = 80점), 15단계 종합 10문항(8문항 이상 = 80점), 객관식·단답형 혼합. 타이머·진행바와 함께 풀고 채점 후 `점수 / 100점`·오답 해설·틀린 개념 카드 바로 복습·재시험 버튼을 보여 줍니다. 80점 이상이면 `🎉 통과! 다음 단계가 열렸어요` 스탬프와 최고 점수가 저장됩니다.
   - **🎟️ 마일스톤 버스 티켓** — 3·6·9·12·15단계를 처음 통과하면 `addTickets(1)`로 🎟️ 버스 티켓 +1장(단계별 1회, 중복 적립 없음).
   - **저장·동기화** — `localStorage` `jiyong.mastery.v1`에 저장하고 `record.mastery`(`passed`·`best`·`cards`·`tickets`·`totalPassed`·`cardsDone`)로 기존 `autosync`에 실어 보냅니다. `localStateUsable()`·`validateSyncPayload()`는 필수암기 기록만 있어도 유효한 기록으로 인정하고 빈 저장소는 그대로 차단하며, 새 기기에서는 `StudyMastery.hydrate()`가 서버 기록을 합칩니다. `apps-script/SyncGuard.gs`의 `keepOld`에도 `rec.mastery`를 추가했습니다(선택, 다음 Apps Script 배포 때 반영).
+- **🎓 TOEFL Junior 기초 입문 — 초4~5 토플 주니어 맛보기 (`toefl-junior-data.js` · `toefl-junior.js` · `toefl-junior.css`)** — 향후 토플 주니어(TOEFL Junior)를 준비하기 위한 가벼운 기본 기능입니다. 무거운 풀 모의고사가 아니라, 초4~5 지용이가 토플 주니어 유형 3가지 영역에 자연스럽게 익숙해지는 24문항 + 기초 미니 테스트(10문항)예요.
+  - **진입 — 메인 탭은 늘리지 않고(스파르타 영단어까지 이미 6개)** — 지용이 학습 홈 히어로 아래의 **🎓 TOEFL Junior 기초** 카드와 **OPIc AL 홈**(연습하기 아래)의 **🎓 TOEFL Junior 기초** 카드 두 곳에서 들어갑니다. 들어가면 `TOEFL` 서브 화면(모드)이 열리고, 서브바의 `← 지용이 학습` / `← OPIc AL` 칩으로 원래 화면에 돌아옵니다.
+  - **Part 1 · Listening Comprehension (듣기, 6문항)** — 교실 안내문 2 · 친구 대화 2 · 짧은 미니 강의 2. 원어민 영어 TTS로 `🔊 재생`(0.92x) · `🐢 천천히`(0.68x)로 듣고, **최대 2회**까지 듣기 연습(횟수 카운터, 3번째는 안내)한 뒤 4지선다로 답합니다. `📄 스크립트 보기` 토글(화자 표시)과 `🔈 질문 듣기`(질문+보기 읽어 주기)도 있어요.
+  - **Part 2 · Language Form & Meaning (어법·어휘, 12문항)** — 실제 토플 주니어 형식처럼 **이메일 · 도서관 안내문 · 짧은 이야기** 글마다 빈칸 `(1)~(4)`에 들어갈 알맞은 어법·어휘를 고릅니다. 지문 속 빈칸이 지금 풀고 있는 문제를 노랗게 표시하고, 빈칸을 누르면 그 문제로 바로 이동해요.
+  - **Part 3 · Reading Comprehension (독해, 6문항)** — 학교 공지문(School Garden Day) · 안내 전단지(Weekend Cooking Class for Kids) · 초등 과학 지문(Why Do Leaves Change Color in Fall?)을 읽고 지문마다 2문항(주제 · 세부사항 · 어휘 추론). 지문 아래 `🔤 단어 도우미` 칩.
+  - **기초 미니 테스트 (10문항 · 약 10분)** — 듣기 3(안내문·대화·강의) + 어법 4(이메일 빈칸) + 독해 3(지문마다 1문항)을 한 번에 맛보기.
+  - **채점 · 해설 · 기록** — `✅ 채점하기`를 누르면 즉시 점수(`N / M · %`)와 격려 메시지, 미니 테스트는 영역별 점수(듣기 · 어법 · 독해), `❌ 오답 확인` 카드(내 답 · 정답 · 한글 해설, 듣기 스크립트 · 독해 지문 다시 보기 `<details>`), `📖 전체 문제 해설 보기`를 보여 줍니다. 기록은 `localStorage 'jiyong.toefl.v1'`(최근 20회 · 영역별 최고 점수)에 저장하고, 동기화 요약 `toeflRecordCompact()`는 `record.toefl`로 함께 올라갑니다(`hydrateFromServerIfEmpty()`에서 `toeflMergeRemote()`로 병합). 서버 `state.json`에 `toefl`을 남기려면 `apps-script/PATCH-toefl-record.md`의 한 줄 패치가 필요합니다(그 전에도 화면·로컬 기록은 정상).
+  - `opic-exam*` · `opic-practice.js` · `tutor-teacher.js` · `sparta-vocab*` · `learn`·`talk`·`trip` 기능과 기존 `index.html` 동작은 그대로이며, `main`에 PR #20(필수암기 15단계)과 함께 머지해 `gh-pages`에 배포했습니다(2026-12-19).
 
 ## v4.3 (2026-12-19)
 - **👩‍🏫 AI 외국인 영어 선생님 — 1:1 화상 스피킹 수업 (`tutor-teacher.js` · `tutor-teacher.css`)** — 상단 모드 바와 모바일 하단 바에 **👩‍🏫 선생님** 탭을 더했습니다. 화면 속 원어민 선생님과 영어로 4단계 수업을 진행합니다.
@@ -89,6 +97,8 @@
 - `index.html` — 학생용
   - 👩‍🏫 영어선생님: AI 외국인 영어 선생님 1:1 스피킹 수업(10개 주제+자유 주제, 4단계, 티켓 +1장) — `tutor-teacher.js` · `tutor-teacher.css` · `assets/tutor-*.png`
   - 👦 지용이 학습: 수학 20단원 120문항(5지선다·재도전·오답 카드) · 영어 6유닛 48문항(개념·플래시카드·5지선다·단어 배열·독해)
+  - 🎓 TOEFL Junior 기초: 듣기 6 · 어법·어휘 12 · 독해 6 · 기초 미니 테스트 10문항 (`toefl-junior-data.js` · `toefl-junior.js` · `toefl-junior.css`)
+  - 📤 동기화: `record.study · reward · hw · opic · vocab · mastery · toefl` 요약 함께 전송
   - 📅 오늘의 숙제(수학 3 + 영어 2) 팝업 · 🚌 버스 상식 21일치 · 🚌 버스 사진 5장 · 📤 아빠한테 전송
   - ✨ AI 학습: 주제별 무한 변형 문제(수학 6주제·영어 5주제)
   - ✏️ 연습장: 폰은 문제 아래, 태블릿은 오른쪽 canvas 패드
