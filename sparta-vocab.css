@@ -355,3 +355,20 @@ body[data-mode="vocab"] #hudVocab{display:flex}
 .sv-empty .e{font-size:40px;line-height:1}
 .sv-empty b{font-size:15px;color:#3b2214}
 .sv-empty span{font-size:13px;font-weight:700}
+
+/* ───────── 시험 방식 선택 (영어로 단어 쓰기 집중 ↔ 혼합) ───────── */
+.svmodebox{margin-top:14px;padding:12px;border-radius:18px;background:linear-gradient(135deg,#fff7ee,#fff 65%);border:1.5px solid #ffe0c7}
+.svmodelb{font-size:11.5px;font-weight:900;letter-spacing:.03em;color:#b34a0b;margin:0 2px 7px}
+.svmodeseg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.svmodeseg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:56px;padding:9px 11px;border-radius:14px;
+  background:#fff;border:1.5px solid #f1dcc9;color:#6b4a33;transition:.14s;min-width:0}
+.svmodeseg button:active{transform:scale(.985)}
+.svmodeseg button b{font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1.3;color:#4a2a12}
+.svmodeseg button em{font-style:normal;font-size:11px;font-weight:800;color:#a08064}
+.svmodeseg button.on{background:linear-gradient(135deg,#d9480f,#f76707);border-color:#d9480f;box-shadow:0 10px 18px -12px rgba(217,72,15,.9)}
+.svmodeseg button.on b,.svmodeseg button.on em{color:#fff}
+.svmodeseg button.on em{opacity:.92}
+@media (max-width:420px){
+  .svmodeseg{grid-template-columns:1fr}
+  .svmodeseg button{min-height:50px}
+}
