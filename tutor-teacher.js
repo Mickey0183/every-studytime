@@ -55,16 +55,21 @@
   var TEACHERS = {
     emma: {
       id: 'emma', name: 'Ms. Emma', flag: '🇺🇸', country: '미국', from: 'California, USA',
-      img: 'assets/tutor-emma.png', tagline: '밝고 다정한 선생님', lang: 'en-US', pitch: 1.06,
-      voice: /Samantha|Google US English|Aria|Jenny|Zira|Michelle|Karen|Moira|Tessa|Victoria|Female|Susan|Allison|Ava|Serena|Kate|Stephanie/i
+      img: 'assets/tutor-emma.png', tagline: '밝고 다정한 선생님', lang: 'en-US', pitch: 1.05,
+      voice: /Samantha|Google US English|Aria|Jenny|Zira|Michelle|Karen|Moira|Tessa|Victoria|Female|Susan|Allison|Ava|Serena|Kate|Stephanie|Ivy|Joanna|Kendra|Salli|Nicole|Amy/i
     },
     alex: {
       id: 'alex', name: 'Mr. Alex', flag: '🇬🇧', country: '영국', from: 'London, UK',
       img: 'assets/tutor-alex.png', tagline: '재미있고 힘을 북돋아 주는 선생님', lang: 'en-GB', pitch: 0.88,
-      voice: /Daniel|Alex|Guy|David|Mark|Ryan|Arthur|Tom|Oliver|George|James|Male/i
+      voice: /Male|Daniel|Alex|David|Matthew|Mark|Guy|Ryan|Andrew|Brian|Arthur|Tom|Oliver|George|James|Graham|Fred|Aaron|Gordon|Rishi|Rocko/i
     }
   };
-  var FEMALE_VOICE = /Samantha|Zira|Aria|Jenny|Michelle|Karen|Moira|Tessa|Victoria|Female|Susan|Allison|Ava|Serena|Kate|Stephanie|Google US English/i;
+  /* 여성 영어 음성 이름 (explicit) — Mr. Alex 선택 시 제외, Ms. Emma 선택 시 우선 */
+  var FEMALE_VOICE = /Female|Samantha|Zira|Aria|Jenny|Michelle|Karen|Moira|Tessa|Victoria|Susan|Allison|Ava|Serena|Kate|Stephanie|Google US English|Ivy|Joanna|Kendra|Kimberly|Salli|Nicole|Emma|Amy|Libby|Sonia|Natasha|Clara|Catherine|Martha|Marnie|Fiona|Veena|Tiffany/i;
+  /* 남성 영어 음성 이름 — 기기(getVoices)마다 이름이 달라서 넉넉하게 잡아요 */
+  var MALE_VOICE = /Male|Daniel|Alex|David|Matthew|Mark|Guy|Ryan|Andrew|Brian|Arthur|Tom|Oliver|George|James|Graham|Fred|Aaron|Gordon|Rishi|Rocko|Microsoft (David|Mark|Guy|Ryan|Andrew|Brian)/i;
+  /* Mr. Alex 남성 음성을 못 찾았을 때(기본 여성 음성만 있는 기기) 낮춰 쓰는 중저음 pitch */
+  var ALEX_FALLBACK_PITCH = 0.82, ALEX_MALE_PITCH = 0.88, EMMA_PITCH = 1.05;
   var RATES = [0.8, 0.95, 1.1];
   var STEPNAMES = ['Warm-up', 'Key Expressions', 'Topic Talk', 'Wrap-up'];
   var STEPICONS = ['👋', '📖', '💬', '🎉'];
@@ -515,22 +520,41 @@
   function voices() {
     try { return (window.speechSynthesis && window.speechSynthesis.getVoices()) || []; } catch (e) { return []; }
   }
+  /* 반환: { voice, pitch, kind }
+     - Mr. Alex: 남성 영어 음성 우선. 못 찾으면 어떤 기본 음성이든 pitch 0.82로 낮춰 중저음으로 재생.
+     - Ms. Emma: 여성 영어 음성 우선. pitch 1.05의 밝은 여성 톤. */
   function pickVoice(t) {
     var vs = voices(); if (!vs.length) return null;
     var en = vs.filter(function (v) { return /^en([-_]|$)/i.test(v.lang || ''); });
     if (!en.length) return null;
-    var pref = en.filter(function (v) { return t.voice && t.voice.test(v.name || ''); });
-    if (t.id === 'alex') pref = pref.filter(function (v) { return !FEMALE_VOICE.test(v.name || ''); });
-    if (pref.length) {
-      var same = pref.filter(function (v) { return (v.lang || '').toLowerCase().indexOf((t.lang || 'en').toLowerCase().slice(0, 2)) === 0; });
-      return same[0] || pref[0];
-    }
+    var want = (t.lang || 'en').toLowerCase().replace('_', '-'); /* 예: en-gb / en-us */
+    function langOf(v) { return (v.lang || '').toLowerCase().replace('_', '-'); }
+    function same(v) { return langOf(v) === want; }             /* 정확히 같은 언어권 먼저 */
+    function english(v) { return langOf(v).indexOf('en') === 0; }
+    function isFemale(v) { return FEMALE_VOICE.test(v.name || ''); }
+    function isMale(v) { return MALE_VOICE.test(v.name || '') && !isFemale(v); }
+    function prefer(list) { return list.filter(same)[0] || list.filter(english)[0] || list[0]; }
     if (t.id === 'alex') {
-      var maleFallback = en.filter(function (v) { return !FEMALE_VOICE.test(v.name || ''); });
-      if (maleFallback.length) return maleFallback[0];
+      var male = en.filter(isMale);
+      if (male.length) return { voice: prefer(male), pitch: ALEX_MALE_PITCH, kind: 'male' };
+      /* 남성 음성이 없으면 여성으로 표시되지 않은 영어 음성(예: English (United Kingdom))을 먼저 */
+      var neutral = en.filter(function (v) { return !isFemale(v); });
+      if (neutral.length) return { voice: prefer(neutral), pitch: ALEX_FALLBACK_PITCH, kind: 'fallback' };
+      /* 기본 여성 음성만 있는 기기: 그 음성이라도 pitch를 0.82로 낮춰 남성 톤에 가깝게 */
+      return { voice: prefer(en), pitch: ALEX_FALLBACK_PITCH, kind: 'fallback-female' };
     }
-    var us = en.filter(function (v) { return /en-US/i.test(v.lang || ''); });
-    return us[0] || en[0];
+    /* Ms. Emma */
+    var pref = en.filter(function (v) { return (t.voice && t.voice.test(v.name || '')) && !/\bmale\b/i.test(v.name || ''); });
+    if (pref.length) return { voice: prefer(pref), pitch: EMMA_PITCH, kind: 'female' };
+    var notMale = en.filter(function (v) { return !/\bmale\b/i.test(v.name || '') && !isMale(v); });
+    if (notMale.length) return { voice: prefer(notMale), pitch: EMMA_PITCH, kind: 'fallback' };
+    return { voice: prefer(en), pitch: EMMA_PITCH, kind: 'fallback-male' };
+  }
+  /* 테스트·검증용: 현재 기기 음성 목록에서 두 선생님의 선택 결과(이름·pitch·kind)를 돌려줘요 */
+  function voicePlan(t) {
+    var p = pickVoice(t);
+    if (!p) return { voice: null, pitch: (t.id === 'alex' ? ALEX_FALLBACK_PITCH : EMMA_PITCH), kind: 'none' };
+    return { voice: p.voice ? (p.voice.name || '') : null, lang: p.voice ? (p.voice.lang || '') : '', pitch: p.pitch, kind: p.kind };
   }
   function effectiveRate() { return (+DB.settings.rate) || 0.95; }
   function sayDuration(text, rate) {
@@ -565,8 +589,10 @@
     if (DB.settings.tts && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
       try {
         var u = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' '));
-        u.lang = teacher.lang || 'en-US'; u.rate = rate; u.pitch = teacher.pitch || 1;
-        var v = pickVoice(teacher); if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
+        var plan = pickVoice(teacher);
+        u.lang = teacher.lang || 'en-US'; u.rate = rate; u.pitch = plan ? plan.pitch : (teacher.id === 'alex' ? ALEX_FALLBACK_PITCH : EMMA_PITCH);
+        if (plan && plan.voice) { u.voice = plan.voice; if (plan.voice.lang) u.lang = plan.voice.lang; }
+        try { window.__ttLastSpeak = { teacher: teacher.id, voice: plan && plan.voice ? plan.voice.name : null, lang: u.lang, pitch: u.pitch, rate: u.rate, kind: plan ? plan.kind : 'none' }; } catch (e) { }
         u.onend = function () {
           if (RT.sayTok !== tok) return;
           if (RT.sayTimer) { clearTimeout(RT.sayTimer); RT.sayTimer = null; }
@@ -1581,4 +1607,11 @@
     }
     syncHud();
   })();
+
+  /* 검증·테스트용 음성 선택 결과 노출 (실제 재생에는 영향 없음) */
+  window.TutorTeacherVoice = {
+    plan: function (id) { return voicePlan(TEACHERS[id] || TEACHERS.emma); },
+    plans: function () { return { alex: voicePlan(TEACHERS.alex), emma: voicePlan(TEACHERS.emma) }; },
+    savePitch: { alexMale: ALEX_MALE_PITCH, alexFallback: ALEX_FALLBACK_PITCH, emma: EMMA_PITCH }
+  };
 })();

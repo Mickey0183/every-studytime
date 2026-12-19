@@ -1,13 +1,17 @@
-/* Every Studytime · 🧠 필수암기 15단계 & 80점 통과 시험 — 로직/UI
- *  - 데이터: window.STUDY_MASTERY_DATA (study-mastery-data.js)
+/* Every Studytime · 🧠 과목별 필수암기 15단계 & 80점 통과 시험 — 로직/UI
+ *  - 데이터: window.STUDY_MASTERY_DATA (study-mastery-data.js) — 5과목 × 각 15단계 = 75단계
  *  - index.html(지용이 학습) 안에서 window.StudyMastery 로 호출됩니다.
- *    · StudyMastery.view()        → lv.tab === 'mastery' 화면 HTML
- *    · StudyMastery.homeBanner()  → 학습 홈 상단 진입 배너 HTML
- *    · StudyMastery.syncRecord()  → 동기화 record.mastery 스냅샷
- *    · StudyMastery.hydrate(rec)  → 서버 record.mastery 복원
+ *    · StudyMastery.view()        → lv.tab === 'mastery' 화면 HTML (현재 과목 탭 S.subj 기준)
+ *    · StudyMastery.homeBanner()  → 학습 홈 상단 진입 배너 HTML (현재 과목 기준)
+ *    · StudyMastery.setSubject(k) → 로드맵 과목 전환 (상단 과목 탭·본문 칩 공용)
+ *    · StudyMastery.syncRecord()  → 동기화 record.mastery 스냅샷 (v2 · 과목별 키)
+ *    · StudyMastery.hydrate(rec)  → 서버 record.mastery 복원 (구 v1 통합 15단계 기록도 자동 이전)
  *    · StudyMastery.hasProgress() → localStateUsable() 가드용
- *  - 저장: localStorage 'jiyong.mastery.v1' + autosync(record.mastery)
- *  - 80점 이상 통과, 통과한 단계는 언제든 복습·재시험 가능, 3·6·9·12·15단계 마일스톤은 🎟️ 버스 티켓 +1장
+ *  - 저장: localStorage 'jiyong.mastery.v1' (내부 v2 · 키 'eng-3' 형식) + autosync(record.mastery)
+ *    · 기존 통합 1~15단계 기록(Math 1~5, Eng 6~8, Kor 9~10, Soc 11~12, Sci 13~15)은
+ *      과목별 단계로 안전하게 자동 이전됩니다.
+ *  - 과목마다 독립: 1단계부터 차례로 열리고, 80점 이상 통과.
+ *    각 과목 3·6·9·12·15단계 마일스톤은 🎟️ 버스 티켓 +1장 (과목별 · 단계별 1회).
  */
 (function () {
   'use strict';
@@ -17,29 +21,112 @@
   var MKEY = 'jiyong.mastery.v1';
   var PASS = D.passScore || 80;
   var MILESTONES = D.milestoneSteps || [3, 6, 9, 12, 15];
-  var STEP_BY_N = {};
-  D.steps.forEach(function (s) { STEP_BY_N[s.n] = s; });
   var SUBJ_ORDER = ['math', 'eng', 'kor', 'soc', 'sci'];
 
-  /* ───────────── 상태 ───────────── */
+  /* ───────────── 단계 색인 (과목별 1~15) ───────────── */
+  var STEP_BY_KEY = {}, STEPS_BY_SUBJ = {};
+  D.steps.forEach(function (s) {
+    if (!s.id) s.id = s.subject + '-' + s.n;
+    STEP_BY_KEY[s.id] = s;
+    (STEPS_BY_SUBJ[s.subject] = STEPS_BY_SUBJ[s.subject] || []).push(s);
+  });
+  SUBJ_ORDER.forEach(function (k) {
+    (STEPS_BY_SUBJ[k] || []).sort(function (a, b) { return a.n - b.n; });
+  });
+
+  /* 기존 통합 15단계(v1) → 과목별 단계 이전 표.
+     1~5 수학, 6~8 영어, 9~10 국어, 11~12 사회, 13~15 과학 → 각 과목 순서대로 */
+  var LEGACY_STEP = {
+    1: 'math-1', 2: 'math-2', 3: 'math-3', 4: 'math-4', 5: 'math-5',
+    6: 'eng-1', 7: 'eng-2', 8: 'eng-3',
+    9: 'kor-1', 10: 'kor-2',
+    11: 'soc-1', 12: 'soc-2',
+    13: 'sci-1', 14: 'sci-2', 15: 'sci-15'
+  };
+  function legacyTicketKey(n) {
+    var k = LEGACY_STEP[Number(n)];
+    if (!k) return null;
+    return k.split('-')[0] + '-3'; /* 과목별 첫 마일스톤(3단계)으로 이전 */
+  }
+  function normKey(raw) {
+    if (raw == null) return null;
+    var s = String(raw);
+    if (s.indexOf(':') >= 0) s = s.replace(':', '-');
+    if (STEP_BY_KEY[s]) return s;
+    if (/^\d+$/.test(s) && LEGACY_STEP[Number(s)]) return LEGACY_STEP[Number(s)];
+    return null;
+  }
+  function normTicketKey(raw) {
+    if (raw == null) return null;
+    var s = String(raw);
+    if (/^\d+$/.test(s)) return legacyTicketKey(s);
+    if (s.indexOf(':') >= 0) s = s.replace(':', '-');
+    return STEP_BY_KEY[s] ? s : null;
+  }
+
+  /* ───────────── 상태 (localStorage · v1 키 유지, 내부 v2 + 자동 이전) ───────────── */
   function loadM() {
-    var out = { v: 1, steps: {}, tickets: {}, updatedAt: 0 };
+    var out = { v: 2, steps: {}, tickets: {}, updatedAt: 0 };
+    var migrated = false;
     try {
       var raw = localStorage.getItem(MKEY);
       if (raw) {
         var d = JSON.parse(raw);
         if (d && typeof d === 'object') {
-          out.steps = (d.steps && typeof d.steps === 'object' && !Array.isArray(d.steps)) ? d.steps : {};
-          out.tickets = (d.tickets && typeof d.tickets === 'object' && !Array.isArray(d.tickets)) ? d.tickets : {};
+          if (d.steps && typeof d.steps === 'object' && !Array.isArray(d.steps)) {
+            Object.keys(d.steps).forEach(function (k) {
+              var nk = normKey(k);
+              if (/^\d+$/.test(k)) migrated = true;
+              if (nk && d.steps[k] && typeof d.steps[k] === 'object') out.steps[nk] = d.steps[k];
+            });
+          }
+          if (d.tickets && typeof d.tickets === 'object' && !Array.isArray(d.tickets)) {
+            Object.keys(d.tickets).forEach(function (k) {
+              if (/^\d+$/.test(k)) migrated = true;
+              var nk = normTicketKey(k);
+              if (nk && d.tickets[k]) out.tickets[nk] = true;
+            });
+          }
           out.updatedAt = Number(d.updatedAt) || 0;
+          if (Number(d.v) !== 2) migrated = true;
         }
       }
     } catch (e) {}
+    /* 알 수 없는 키·카드 번호 정리 */
+    Object.keys(out.steps).forEach(function (k) {
+      var s = STEP_BY_KEY[k], r = out.steps[k];
+      if (!s || !r || typeof r !== 'object') { delete out.steps[k]; return; }
+      if (r.cards && typeof r.cards === 'object') {
+        var c = {};
+        for (var i = 0; i < s.cards.length; i++) { if (r.cards[i]) c[i] = true; }
+        r.cards = c;
+      }
+    });
+    Object.keys(out.tickets).forEach(function (k) { if (!STEP_BY_KEY[k]) delete out.tickets[k]; });
+    if (migrated) {
+      out.updatedAt = out.updatedAt || Date.now();
+      try { localStorage.setItem(MKEY, JSON.stringify(out)); } catch (e) {}
+    }
     return out;
   }
   var M = loadM();
 
-  var U = { screen: 'roadmap', step: null, hideTest: false, peek: {}, cardFocus: null, reviewCards: null, quiz: null, result: null, timer: null };
+  var U = { screen: 'roadmap', subj: null, key: null, hideTest: false, peek: {}, cardFocus: null, reviewCards: null, quiz: null, result: null, timer: null };
+
+  function getS() { try { if (typeof S !== 'undefined' && S) return S; } catch (e) {} return null; }
+  function activeSubj() { var s = getS(); if (s && D.subjects[s.subj]) return s.subj; if (U.subj && D.subjects[U.subj]) return U.subj; return SUBJ_ORDER[0]; }
+  function curSubj() { return (U.subj && D.subjects[U.subj]) ? U.subj : activeSubj(); }
+  function setSubject(subj) {
+    if (!D.subjects[subj]) return false;
+    U.subj = subj;
+    var s = getS();
+    if (s && s.subj !== subj) {
+      s.subj = subj;
+      try { if (typeof saveS === 'function') saveS(); } catch (e) {}
+      try { document.body.dataset.subj = subj; } catch (e) {}
+    }
+    return true;
+  }
 
   function saveM() {
     M.updatedAt = Date.now();
@@ -50,36 +137,35 @@
     M.updatedAt = Math.max(M.updatedAt || 0, Date.now());
     try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch (e) {}
   }
-
-  function stepRec(n) { return M.steps[n] || (M.steps[n] = {}); }
-  function recOf(n) { return M.steps[n] || {}; }
-  function isPassed(n) { var r = M.steps[n]; return !!(r && r.passed); }
-  function firstUnpassed() {
-    for (var i = 0; i < D.steps.length; i++) {
-      if (!isPassed(D.steps[i].n)) return D.steps[i].n;
-    }
+  function stepRec(key) { return M.steps[key] || (M.steps[key] = {}); }
+  function recOf(key) { return M.steps[key] || {}; }
+  function isPassed(key) { var r = M.steps[key]; return !!(r && r.passed); }
+  function stepsOf(subj) { return STEPS_BY_SUBJ[subj] || []; }
+  function firstUnpassedKey(subj) {
+    var list = stepsOf(subj);
+    for (var i = 0; i < list.length; i++) { if (!isPassed(list[i].id)) return list[i].id; }
     return null;
   }
-  function stepOpen(n) {
-    if (isPassed(n)) return true;
-    return firstUnpassed() === n;
+  function stepOpen(key) {
+    var s = STEP_BY_KEY[key];
+    if (!s) return false;
+    if (isPassed(key)) return true;
+    return firstUnpassedKey(s.subject) === key;
   }
-  function passCount() {
+  function passCount(subj) {
+    if (subj) return stepsOf(subj).filter(function (s) { return isPassed(s.id); }).length;
+    return D.steps.filter(function (s) { return isPassed(s.id); }).length;
+  }
+  function cardsDoneIn(key) {
+    var r = M.steps[key], s = STEP_BY_KEY[key];
+    if (!r || !r.cards || !s) return 0;
     var c = 0;
-    D.steps.forEach(function (s) { if (isPassed(s.n)) c++; });
+    for (var i = 0; i < s.cards.length; i++) { if (r.cards[i]) c++; }
     return c;
   }
-  function cardsDoneIn(n) {
-    var r = M.steps[n];
-    if (!r || !r.cards) return 0;
+  function cardsDoneTotal(subj) {
     var c = 0;
-    var max = (STEP_BY_N[n] ? STEP_BY_N[n].cards.length : 0);
-    for (var i = 0; i < max; i++) { if (r.cards[i]) c++; }
-    return c;
-  }
-  function cardsDoneTotal() {
-    var c = 0;
-    D.steps.forEach(function (s) { c += cardsDoneIn(s.n); });
+    (subj ? stepsOf(subj) : D.steps).forEach(function (s) { c += cardsDoneIn(s.id); });
     return c;
   }
   function hasProgress() {
@@ -92,64 +178,65 @@
     return false;
   }
 
-  /* ───────────── 동기화 스냅샷 / 복원 ───────────── */
+  /* ───────────── 동기화 스냅샷 / 복원 (v2 과목별 키 + v1 호환) ───────────── */
   function syncRecord() {
-    var passed = [], best = {}, cards = {}, tickets = [];
+    var passed = [], best = {}, cards = {}, tickets = [], bySubject = {};
+    SUBJ_ORDER.forEach(function (k) { bySubject[k] = { passed: 0, total: stepsOf(k).length, cardsDone: 0 }; });
     D.steps.forEach(function (s) {
-      var r = M.steps[s.n];
+      var r = M.steps[s.id];
       if (!r) return;
-      if (r.passed) passed.push(s.n);
-      if (Number(r.best) > 0) best[s.n] = Number(r.best);
+      if (r.passed) { passed.push(s.id); if (bySubject[s.subject]) bySubject[s.subject].passed++; }
+      if (Number(r.best) > 0) best[s.id] = Number(r.best);
       var cs = [];
       for (var i = 0; i < s.cards.length; i++) { if (r.cards && r.cards[i]) cs.push(i); }
-      if (cs.length) cards[s.n] = cs;
+      if (cs.length) { cards[s.id] = cs; if (bySubject[s.subject]) bySubject[s.subject].cardsDone += cs.length; }
     });
-    Object.keys(M.tickets || {}).forEach(function (k) { if (M.tickets[k]) tickets.push(Number(k)); });
+    Object.keys(M.tickets || {}).forEach(function (k) { if (M.tickets[k] && STEP_BY_KEY[k]) tickets.push(k); });
     var cd = 0;
     Object.keys(cards).forEach(function (k) { cd += cards[k].length; });
     return {
-      v: 1, passed: passed, best: best, cards: cards, tickets: tickets,
-      totalPassed: passed.length, cardsDone: cd, updatedAt: M.updatedAt || 0
+      v: 2, passed: passed, best: best, cards: cards, tickets: tickets,
+      totalPassed: passed.length, cardsDone: cd, totalSteps: D.steps.length,
+      bySubject: bySubject, updatedAt: M.updatedAt || 0
     };
   }
   function hydrate(rec) {
     if (!rec || typeof rec !== 'object') return false;
-    var changed = false;
+    var changed = false, stamp = Number(rec.updatedAt) || Date.now();
     (rec.passed || []).forEach(function (raw) {
-      var n = Number(raw);
-      if (!STEP_BY_N[n]) return;
-      var r = stepRec(n);
+      var k = normKey(raw);
+      if (!k) return;
+      var r = stepRec(k);
       if (!r.passed) { r.passed = true; changed = true; }
-      if (!r.passedAt) r.passedAt = Number(rec.updatedAt) || Date.now();
+      if (!r.passedAt) r.passedAt = stamp;
     });
     if (rec.best && typeof rec.best === 'object') {
-      Object.keys(rec.best).forEach(function (k) {
-        var n = Number(k);
-        if (!STEP_BY_N[n]) return;
-        var b = Math.max(0, Math.min(100, Number(rec.best[k]) || 0));
-        var r = stepRec(n);
+      Object.keys(rec.best).forEach(function (raw) {
+        var k = normKey(raw);
+        if (!k) return;
+        var b = Math.max(0, Math.min(100, Number(rec.best[raw]) || 0));
+        var r = stepRec(k);
         if (b > (Number(r.best) || 0)) { r.best = b; changed = true; }
       });
     }
     if (rec.cards && typeof rec.cards === 'object') {
-      Object.keys(rec.cards).forEach(function (k) {
-        var n = Number(k);
-        if (!STEP_BY_N[n]) return;
-        var r = stepRec(n);
-        var cur = r.cards || (r.cards = {});
-        (rec.cards[k] || []).forEach(function (raw) {
-          var i = Number(raw);
-          if (i >= 0 && i < STEP_BY_N[n].cards.length && !cur[i]) { cur[i] = true; changed = true; }
+      Object.keys(rec.cards).forEach(function (raw) {
+        var k = normKey(raw);
+        if (!k) return;
+        var s = STEP_BY_KEY[k], r = stepRec(k), cur = r.cards || (r.cards = {});
+        (rec.cards[raw] || []).forEach(function (rawI) {
+          var i = Number(rawI);
+          if (i >= 0 && i < s.cards.length && !cur[i]) { cur[i] = true; changed = true; }
         });
       });
     }
     (rec.tickets || []).forEach(function (raw) {
-      var n = Number(raw);
-      if (!STEP_BY_N[n]) return;
-      if (!M.tickets[n]) { M.tickets[n] = true; changed = true; }
+      var k = normTicketKey(raw);
+      if (!k) return;
+      if (!M.tickets[k]) { M.tickets[k] = true; changed = true; }
     });
     if (changed) {
-      M.updatedAt = Math.max(M.updatedAt || 0, Number(rec.updatedAt) || 0) || Date.now();
+      M.updatedAt = Math.max(M.updatedAt || 0, stamp) || Date.now();
       saveMLocalOnly();
     }
     return changed;
@@ -163,7 +250,7 @@
   function normAns(s) {
     return String(s == null ? '' : s).toLowerCase()
       .replace(/[\s\u00a0]+/g, '')
-      .replace(/[.,'"’‘`~!?·:;()\[\]{}]/g, '')
+      .replace(/[.,'\"’‘`~!?·:;()\[\]{}]/g, '')
       .replace(/(입니다|이에요|예요|이다)$/, '');
   }
   function fmtTime(ms) {
@@ -180,30 +267,41 @@
       try { var el = document.querySelector(sel); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
     }, ms || 40);
   }
+  function nextInSubject(key) {
+    var s = STEP_BY_KEY[key];
+    if (!s) return null;
+    var list = stepsOf(s.subject);
+    for (var i = 0; i < list.length; i++) { if (list[i].id === key) return list[i + 1] || null; }
+    return null;
+  }
 
-  /* ───────────── 15단계 로드맵 ───────────── */
-  function secRange(subj) {
-    var ns = D.steps.filter(function (s) { return s.subject === subj; }).map(function (s) { return s.n; });
-    if (!ns.length) return '';
-    return ns[0] === ns[ns.length - 1] ? ns[0] + '단계' : ns[0] + '~' + ns[ns.length - 1] + '단계';
+  /* ───────────── 과목별 15단계 로드맵 ───────────── */
+  function subjectChipsHtml(subj) {
+    return '<div class="sm-subjchips" role="group" aria-label="과목별 필수암기 15단계">'
+      + SUBJ_ORDER.map(function (k) {
+        var sj = D.subjects[k];
+        if (!sj) return '';
+        return '<button type="button" class="sm-subjchip sj-' + k + (k === subj ? ' on' : '') + '" data-act="smsubj" data-s="' + k + '" aria-pressed="' + (k === subj) + '">'
+          + sj.icon + ' ' + sj.name + ' <small>' + passCount(k) + '/' + stepsOf(k).length + '</small></button>';
+      }).join('') + '</div>';
   }
   function stepCardHtml(s) {
-    var passed = isPassed(s.n), open = stepOpen(s.n);
-    var r = recOf(s.n);
+    var key = s.id, passed = isPassed(key), open = stepOpen(key);
+    var r = recOf(key);
     var cls = passed ? 'passed' : (open ? 'open' : 'locked');
     var status = passed
       ? '<span class="sm-st pass">✅ 통과</span>'
       : (open ? '<span class="sm-st open">🔓 도전 가능</span>' : '<span class="sm-st locked">🔒 이전 단계 통과 필요</span>');
     var best = (Number(r.best) > 0) ? '<span class="sm-best">최고 ' + Number(r.best) + '점</span>' : '';
     var ms = isMilestone(s.n)
-      ? '<span class="sm-ms' + (M.tickets[s.n] ? ' got' : '') + '">🎟️ +1' + (M.tickets[s.n] ? ' 획득' : '') + '</span>'
+      ? '<span class="sm-ms' + (M.tickets[key] ? ' got' : '') + '">🎟️ +1' + (M.tickets[key] ? ' 획득' : '') + '</span>'
       : '';
     var sj = subjOf(s);
-    var cardN = cardsDoneIn(s.n);
-    return '<button type="button" class="sm-step ' + cls + ' sj-' + s.subject + '" data-act="smopen" data-n="' + s.n + '"'
+    var cardN = cardsDoneIn(key);
+    return '<button type="button" class="sm-step ' + cls + ' sj-' + s.subject + '" data-act="smopen" data-key="' + key + '"'
       + (open ? '' : ' aria-disabled="true"') + ' aria-label="' + s.n + '단계 ' + h(s.title) + '">'
       + '<span class="sm-num">' + s.n + '</span>'
-      + '<span class="sm-sj">' + sj.icon + ' ' + sj.name + '</span>'
+      + '<span class="sm-sj">' + sj.icon + ' ' + sj.name + ' · ' + s.n + '/15</span>'
       + '<b class="sm-title">' + h(s.title) + '</b>'
       + '<span class="sm-meta">' + ms + status + best + '</span>'
       + '<span class="sm-subline">📖 카드 ' + cardN + '/' + s.cards.length + ' · 📝 ' + s.quiz.length + '문항</span>'
@@ -211,33 +309,29 @@
       + '</button>';
   }
   function roadmapHtml() {
-    var passed = passCount(), total = D.steps.length, next = firstUnpassed();
-    var pct = Math.round(passed / total * 100);
-    var qTotal = D.steps.reduce(function (a, s) { return a + s.quiz.length; }, 0);
-    var groups = SUBJ_ORDER.map(function (k) {
-      var list = D.steps.filter(function (s) { return s.subject === k; });
-      if (!list.length) return '';
-      var sj = D.subjects[k];
-      var done = list.filter(function (s) { return isPassed(s.n); }).length;
-      return '<div class="sm-sec sj-' + k + '"><span class="sm-secic">' + sj.icon + '</span><b>' + sj.name + '</b>'
-        + '<span class="sm-secrange">' + secRange(k) + '</span><span class="sm-seccnt">' + done + ' / ' + list.length + ' 통과</span></div>'
-        + '<div class="sm-grid">' + list.map(stepCardHtml).join('') + '</div>';
-    }).join('');
-    return '<section class="sm-hero">'
-      + '<div class="sm-eyebrow">MUST-MEMORIZE · 15 STEPS · PASS 80</div>'
-      + '<h1>🧠 필수암기 15단계</h1>'
-      + '<p class="sm-sub">핵심 암기 카드로 외우고 → <b>단계 시험</b>에서 <b>80점 이상</b>이면 통과! 1단계부터 차례대로 열려요.</p>'
+    var subj = curSubj(), sj = D.subjects[subj], list = stepsOf(subj);
+    var passed = passCount(subj), total = list.length, nextKey = firstUnpassedKey(subj);
+    var nextStep = nextKey ? STEP_BY_KEY[nextKey] : null;
+    var pct = total ? Math.round(passed / total * 100) : 0;
+    var qTotal = list.reduce(function (a, s) { return a + s.quiz.length; }, 0);
+    return '<section class="sm-hero sj-' + subj + '">'
+      + subjectChipsHtml(subj)
+      + '<div class="sm-eyebrow">MUST-MEMORIZE · ' + sj.name.toUpperCase() + ' 15 STEPS · PASS 80</div>'
+      + '<h1>' + sj.icon + ' ' + sj.name + ' 필수암기 15단계</h1>'
+      + '<p class="sm-sub">' + sj.name + ' 핵심 개념을 암기 카드로 외우고 → <b>단계 시험</b>에서 <b>80점 이상</b>이면 통과! ' + sj.name + ' <b>1단계부터 차례대로</b> 열려요.</p>'
       + '<div class="sm-progrow"><div class="sm-pbar lg"><i style="width:' + pct + '%"></i></div><b class="sm-prognum">' + passed + ' / ' + total + ' 통과</b></div>'
       + '<div class="sm-chips">'
-      + '<span class="sm-chip">📖 암기 카드 ' + cardsDoneTotal() + '장 외웠어요</span>'
+      + '<span class="sm-chip">📖 ' + sj.name + ' 암기 카드 ' + cardsDoneTotal(subj) + '장 외웠어요</span>'
       + '<span class="sm-chip">📝 시험 ' + qTotal + '문항</span>'
       + '<span class="sm-chip gold">🎟️ 3·6·9·12·15단계 통과 → 버스 티켓 +1장</span>'
       + '</div>'
-      + (next
-        ? '<button type="button" class="btn primary sm-cta" data-act="smopen" data-n="' + next + '">' + next + '단계 도전하기 →</button>'
-        : '<div class="sm-allpass">🏆 15단계 모두 통과했어요! 아무 단계나 골라 복습·재시험해도 돼요.</div>')
+      + (nextStep
+        ? '<button type="button" class="btn primary sm-cta" data-act="smopen" data-key="' + nextKey + '">' + nextStep.n + '단계 도전하기 →</button>'
+        : '<div class="sm-allpass">🏆 ' + sj.icon + ' ' + sj.name + ' 15단계를 모두 통과했어요! 아무 단계나 골라 복습·재시험해도 돼요.</div>')
       + '</section>'
-      + groups;
+      + '<div class="sm-sec sj-' + subj + '"><span class="sm-secic">' + sj.icon + '</span><b>' + sj.name + ' 15단계</b>'
+      + '<span class="sm-secrange">1~15단계</span><span class="sm-seccnt">' + passed + ' / ' + total + ' 통과</span></div>'
+      + '<div class="sm-grid">' + list.map(stepCardHtml).join('') + '</div>';
   }
 
   /* ───────────── 암기 카드 화면 ───────────── */
@@ -264,24 +358,24 @@
       + '</div>' + body + '</article>';
   }
   function cardsHtml() {
-    var s = STEP_BY_N[U.step];
+    var s = STEP_BY_KEY[U.key];
     if (!s) { U.screen = 'roadmap'; return roadmapHtml(); }
-    var r = recOf(s.n), n = s.cards.length, done = cardsDoneIn(s.n);
+    var r = recOf(s.id), n = s.cards.length, done = cardsDoneIn(s.id);
     var sj = subjOf(s);
     var needQ = Math.ceil(s.quiz.length * PASS / 100);
-    var passedNote = isPassed(s.n)
+    var passedNote = isPassed(s.id)
       ? '✅ 이미 통과한 단계예요 (최고 ' + (Number(r.best) || 0) + '점) · 언제든 다시 복습하고 재시험해도 돼요!'
       : '📝 시험은 ' + s.quiz.length + '문항, ' + needQ + '문항 이상 맞히면 <b>80점 통과</b>!';
     var reviewNote = (U.reviewCards && U.reviewCards.length)
       ? '<div class="sm-reviewnote">🔎 틀린 개념 카드 ' + U.reviewCards.length + '장을 표시했어요. 노란 테두리 카드부터 복습해요!</div>'
       : '';
     return '<div class="sm-head">'
-      + '<div class="sm-backrow"><button type="button" class="back" data-act="smroad">← 15단계 로드맵</button>'
+      + '<div class="sm-backrow"><button type="button" class="back" data-act="smroad">← ' + sj.name + ' 15단계 로드맵</button>'
       + '<button type="button" class="back sub" data-act="smtab" data-tab="learn">📖 단원 학습</button></div>'
       + '<div class="sm-stephead sj-' + s.subject + '">'
-      + '<div class="sm-badges"><span class="sm-badge">' + s.n + '단계</span><span class="sm-badge sj">' + sj.icon + ' ' + sj.name + '</span>'
+      + '<div class="sm-badges"><span class="sm-badge">' + sj.name + ' ' + s.n + '단계</span><span class="sm-badge sj">' + sj.icon + ' ' + sj.name + '</span>'
       + (isMilestone(s.n) ? '<span class="sm-badge gold">🎟️ 마일스톤 · 통과 시 버스 티켓 +1장</span>' : '')
-      + (isPassed(s.n) ? '<span class="sm-badge pass">✅ 통과 완료</span>' : '')
+      + (isPassed(s.id) ? '<span class="sm-badge pass">✅ 통과 완료</span>' : '')
       + '</div>'
       + '<h2>' + h(s.title) + '</h2>'
       + '<p>' + h(s.subtitle) + '</p>'
@@ -295,8 +389,8 @@
       + '</div></div>'
       + '<div class="sm-cards">' + s.cards.map(function (c, i) { return cardHtml(s, c, i, r); }).join('') + '</div>'
       + '<div class="sm-ctawrap">'
-      + '<button type="button" class="btn primary wide sm-testbtn" data-act="smstart" data-n="' + s.n + '">'
-      + '📝 단계 시험 보기 (' + s.quiz.length + '문항 · 80점 이상 통과)</button>'
+      + '<button type="button" class="btn primary wide sm-testbtn" data-act="smstart" data-key="' + s.id + '">'
+      + '📝 ' + sj.name + ' ' + s.n + '단계 시험 보기 (' + s.quiz.length + '문항 · 80점 이상 통과)</button>'
       + '<div class="sm-ctasmall">' + passedNote + '</div>'
       + '</div>';
   }
@@ -306,7 +400,7 @@
   function quizHtml() {
     var qz = U.quiz;
     if (!qz) { U.screen = 'roadmap'; return roadmapHtml(); }
-    var s = STEP_BY_N[qz.n];
+    var s = STEP_BY_KEY[qz.key];
     var total = s.quiz.length, i = qz.i, q = s.quiz[i];
     var a = qz.answers[i];
     var answered = (q.type === 'choice') ? (a != null) : (a != null && String(a).trim() !== '');
@@ -330,7 +424,7 @@
     return '<div class="sm-quiz">'
       + '<div class="sm-quiztop">'
       + '<div class="sm-quizhead">'
-      + '<span class="sm-qbadge sj-' + s.subject + '">' + s.n + '단계 · ' + sj.icon + ' ' + sj.name + ' 시험</span>'
+      + '<span class="sm-qbadge sj-' + s.subject + '">' + sj.name + ' ' + s.n + '단계 · ' + sj.icon + ' 시험</span>'
       + '<div class="sm-qtools"><span class="sm-timer" aria-label="걸린 시간">⏱ <b id="smTimer">' + fmtTime(elapsed) + '</b></span>'
       + '<button type="button" class="sm-quit" data-act="smquit">✕ 그만두기</button></div>'
       + '</div>'
@@ -339,7 +433,7 @@
       + '</div>'
       + '<div class="sm-qcard">'
       + '<div class="sm-qmeta"><span class="sm-qtype ' + (q.type === 'choice' ? 'c' : 's') + '">' + (q.type === 'choice' ? '객관식' : '단답형') + '</span>'
-      + '<span class="sm-qno">' + (i + 1) + '번 문제</span></div>'
+      + '<span class="sm-qno">' + sj.name + ' ' + s.n + '단계 · ' + (i + 1) + '번 문제</span></div>'
       + '<div class="sm-qtext">' + q.q + '</div>'
       + body
       + '<div class="sm-qnav">'
@@ -371,18 +465,18 @@
     }, 30);
   }
 
-  function startQuiz(n) {
-    var s = STEP_BY_N[n];
+  function startQuiz(key) {
+    var s = STEP_BY_KEY[key];
     if (!s) return;
-    if (!stepOpen(n)) { toastMsg('🔒 ' + (n - 1) + '단계를 먼저 통과하면 열려요!'); return; }
-    U.step = n;
+    if (!stepOpen(key)) { toastMsg('🔒 이전 단계를 먼저 통과하면 열려요!'); return; }
+    U.subj = s.subject; U.key = key;
     U.screen = 'quiz';
     U.result = null;
     U.hideTest = false;
     U.peek = {};
     U.cardFocus = null;
     U.reviewCards = null;
-    U.quiz = { n: n, i: 0, answers: new Array(s.quiz.length).fill(null), startAt: Date.now() };
+    U.quiz = { key: key, i: 0, answers: new Array(s.quiz.length).fill(null), startAt: Date.now() };
     render();
     top();
     if (s.quiz[0].type === 'short') focusShort();
@@ -390,7 +484,7 @@
   function nextQuiz() {
     var qz = U.quiz;
     if (!qz) return;
-    var s = STEP_BY_N[qz.n], q = s.quiz[qz.i], a = qz.answers[qz.i];
+    var s = STEP_BY_KEY[qz.key], q = s.quiz[qz.i], a = qz.answers[qz.i];
     if (q.type === 'choice') {
       if (a == null) { toastMsg('답을 하나 골라 주세요'); return; }
     } else {
@@ -408,7 +502,7 @@
   function gradeQuiz() {
     var qz = U.quiz;
     if (!qz) return;
-    var s = STEP_BY_N[qz.n];
+    var s = STEP_BY_KEY[qz.key], sj = subjOf(s);
     var total = s.quiz.length, correct = 0, review = [], wrongCards = [];
     s.quiz.forEach(function (q, i) {
       var a = qz.answers[i], ok = false, mine = '';
@@ -431,7 +525,7 @@
     var score = Math.round(correct / total * 100);
     var passed = score >= PASS;
     var now = Date.now();
-    var r = stepRec(s.n);
+    var r = stepRec(s.id);
     var wasPassed = !!r.passed;
     var prevBest = Number(r.best) || 0;
     r.attempts = (Number(r.attempts) || 0) + 1;
@@ -441,9 +535,9 @@
     var newPass = passed && !wasPassed;
     if (passed) { r.passed = true; if (!r.passedAt) r.passedAt = now; }
     var ticket = false;
-    if (passed && isMilestone(s.n) && !M.tickets[s.n]) { M.tickets[s.n] = true; ticket = true; }
+    if (passed && isMilestone(s.n) && !M.tickets[s.id]) { M.tickets[s.id] = true; ticket = true; }
     U.result = {
-      n: s.n, correct: correct, total: total, score: score, passed: passed,
+      key: s.id, subj: s.subject, n: s.n, correct: correct, total: total, score: score, passed: passed,
       newPass: newPass, wasPassed: wasPassed, prevBest: prevBest, best: Number(r.best) || score,
       ticket: ticket, review: review, wrongCards: wrongCards, elapsed: now - qz.startAt
     };
@@ -451,7 +545,7 @@
     U.screen = 'result';
     saveM();
     if (ticket) {
-      try { if (typeof addTickets === 'function') addTickets(1, '필수암기 ' + s.n + '단계 통과'); } catch (e) {}
+      try { if (typeof addTickets === 'function') addTickets(1, '필수암기 ' + sj.name + ' ' + s.n + '단계 통과'); } catch (e) {}
       saveM();
     }
     try { if (typeof ding === 'function') ding(passed); } catch (e) {}
@@ -462,15 +556,15 @@
   function resultHtml() {
     var R = U.result;
     if (!R) { U.screen = 'roadmap'; return roadmapHtml(); }
-    var s = STEP_BY_N[R.n];
-    var next = D.steps.filter(function (x) { return x.n === R.n + 1; })[0];
-    var nextOpen = next && stepOpen(next.n) && !isPassed(next.n);
-    var allDone = passCount() === D.steps.length;
+    var s = STEP_BY_KEY[R.key], sj = subjOf(s);
+    var next = nextInSubject(R.key);
+    var nextOpen = next && stepOpen(next.id) && !isPassed(next.id);
+    var allDone = passCount(s.subject) === stepsOf(s.subject).length;
     var wrongN = R.review.filter(function (x) { return !x.ok; }).length;
     var passHead, passSub;
     if (R.passed) {
-      if (R.n === D.steps.length) { passHead = '🏆 15단계 종합 마스터 달성!'; passSub = '필수암기 15단계를 모두 통과했어요!'; }
-      else if (nextOpen) { passHead = '🎉 통과! ' + next.n + '단계가 열렸어요'; passSub = '다음 단계의 암기 카드를 펼쳐 보세요!'; }
+      if (R.n === stepsOf(s.subject).length) { passHead = '🏆 ' + sj.name + ' 15단계 마스터 달성!'; passSub = sj.icon + ' ' + sj.name + ' 필수암기 15단계를 모두 통과했어요!'; }
+      else if (nextOpen) { passHead = '🎉 통과! ' + sj.name + ' ' + next.n + '단계가 열렸어요'; passSub = '다음 단계의 암기 카드를 펼쳐 보세요!'; }
       else { passHead = '🎉 통과! 참 잘했어요!'; passSub = '이미 통과한 단계를 다시 시험 봤어요.'; }
     } else {
       passHead = '아쉬워요! (' + R.score + '점)';
@@ -487,7 +581,7 @@
         + (x.ok ? '<span class="right">정답 ✓</span>' : '<span class="right">정답 <b>' + h(x.right) + '</b></span>')
         + '</div>'
         + '<div class="sm-rvwhy"><span>💡</span><span>' + x.explain + '</span></div>'
-        + (x.ok ? '' : '<div class="sm-rvact"><button type="button" class="sm-mini" data-act="smcards" data-n="' + R.n + '" data-card="' + x.card + '">📖 이 개념 카드 다시 보기</button></div>')
+        + (x.ok ? '' : '<div class="sm-rvact"><button type="button" class="sm-mini" data-act="smcards" data-key="' + R.key + '" data-card="' + x.card + '">📖 이 개념 카드 다시 보기</button></div>')
         + '</div>';
     }).join('');
     return '<div class="sm-result">'
@@ -495,29 +589,29 @@
       + '<div class="sm-ring" style="--p:' + R.score + '%"><div class="in"><b>' + R.score + '</b><span>점 / 100</span></div></div>'
       + '<div class="sm-rtext">'
       + (R.passed ? '<div class="sm-stamp2">통과</div>' : '')
-      + '<div class="sm-rtag">' + R.n + '단계 · ' + subjOf(s).icon + ' ' + subjOf(s).name + ' 시험</div>'
+      + '<div class="sm-rtag">' + sj.name + ' ' + R.n + '단계 · ' + sj.icon + ' 시험</div>'
       + '<h2>' + passHead + '</h2>'
       + '<p class="sm-rsub">' + passSub + '</p>'
       + '<div class="sm-rmeta">' + R.correct + ' / ' + R.total + '문항 정답 · ⏱ ' + fmtTime(R.elapsed) + ' · 최고 점수 ' + R.best + '점</div>'
       + (R.ticket ? '<div class="sm-ticket">🎟️ 마일스톤 달성! 버스 티켓 +1장 획득!</div>' : '')
-      + (R.passed && isMilestone(R.n) && !R.ticket && M.tickets[R.n] ? '<div class="sm-ticket got">🎟️ 이 단계의 버스 티켓은 이미 받았어요</div>' : '')
+      + (R.passed && isMilestone(R.n) && !R.ticket && M.tickets[R.key] ? '<div class="sm-ticket got">🎟️ 이 단계의 버스 티켓은 이미 받았어요</div>' : '')
       + '<div class="sm-ractions">'
       + (R.passed
-        ? (nextOpen ? '<button type="button" class="btn primary" data-act="smopen" data-n="' + next.n + '">' + next.n + '단계 도전 →</button>' : '')
-        : '<button type="button" class="btn primary" data-act="smstart" data-n="' + R.n + '">📝 재시험 보기</button>')
-      + '<button type="button" class="btn ghost" data-act="smcards" data-n="' + R.n + '">📖 암기 카드 다시 보기</button>'
+        ? (nextOpen ? '<button type="button" class="btn primary" data-act="smopen" data-key="' + next.id + '">' + next.n + '단계 도전 →</button>' : '')
+        : '<button type="button" class="btn primary" data-act="smstart" data-key="' + R.key + '">📝 재시험 보기</button>')
+      + '<button type="button" class="btn ghost" data-act="smcards" data-key="' + R.key + '">📖 암기 카드 다시 보기</button>'
       + '<button type="button" class="btn ghost" data-act="smroad">🗺️ 로드맵</button>'
       + '</div>'
       + '</div></div>'
       + (R.passed ? '' : '<div class="sm-failcta">'
         + '<div class="sm-failmsg">❌ 틀린 문제 <b>' + wrongN + '개</b> · 아래 <b>오답 해설</b>을 읽고, 틀린 개념 카드를 먼저 복습해요!</div>'
         + '<div class="sm-failbtns">'
-        + '<button type="button" class="btn primary" data-act="smreview" data-n="' + R.n + '">📖 틀린 개념 카드 바로 복습 (' + R.wrongCards.length + '장)</button>'
-        + '<button type="button" class="btn ghost" data-act="smstart" data-n="' + R.n + '">📝 재시험 보기</button>'
+        + '<button type="button" class="btn primary" data-act="smreview" data-key="' + R.key + '">📖 틀린 개념 카드 바로 복습 (' + R.wrongCards.length + '장)</button>'
+        + '<button type="button" class="btn ghost" data-act="smstart" data-key="' + R.key + '">📝 재시험 보기</button>'
         + '</div></div>')
       + '<h3 class="sm-rvtitle">📋 채점 결과 · 오답 해설 <span>' + (R.total - R.correct) + '개 틀림</span></h3>'
       + '<div class="sm-rvlist">' + reviewHtml + '</div>'
-      + (allDone ? '<div class="sm-allpass" style="margin-top:16px">🏆 15단계를 모두 통과했어요! 어떤 단계든 다시 복습하고 재시험해 볼 수 있어요.</div>' : '')
+      + (allDone ? '<div class="sm-allpass" style="margin-top:16px">🏆 ' + sj.icon + ' ' + sj.name + ' 15단계를 모두 통과했어요! 어떤 단계든 다시 복습하고 재시험해 볼 수 있어요.</div>' : '')
       + '</div>';
   }
 
@@ -525,22 +619,25 @@
   function view() {
     if (U.screen === 'quiz') { if (U.quiz) startTimer(); else U.screen = 'roadmap'; }
     else stopTimer();
+    if (!U.subj || !D.subjects[U.subj]) U.subj = activeSubj();
     if (U.screen === 'cards') return cardsHtml();
     if (U.screen === 'quiz') return quizHtml();
     if (U.screen === 'result') return resultHtml();
     return roadmapHtml();
   }
   function homeBanner() {
-    var passed = passCount(), total = D.steps.length, next = firstUnpassed();
-    var pct = Math.round(passed / total * 100);
-    return '<section class="sm-banner" aria-label="필수암기 15단계">'
+    var subj = activeSubj(), sj = D.subjects[subj], list = stepsOf(subj);
+    var passed = passCount(subj), total = list.length, nextKey = firstUnpassedKey(subj);
+    var next = nextKey ? STEP_BY_KEY[nextKey] : null;
+    var pct = total ? Math.round(passed / total * 100) : 0;
+    return '<section class="sm-banner sj-' + subj + '" aria-label="' + sj.name + ' 필수암기 15단계">'
       + '<div class="sm-banner-l"><span class="sm-banner-ic">🧠</span>'
-      + '<div class="sm-banner-tx"><b>필수암기 15단계 <em>80점↑ 통과</em></b>'
-      + '<span>수학·영어·국어·사회·과학 핵심 15단계 · <b>' + passed + '/' + total + '</b> 통과'
-      + (next ? ' · 다음은 <b>' + next + '단계</b>' : ' · 🏆 모두 통과!') + '</span></div></div>'
+      + '<div class="sm-banner-tx"><b>' + sj.icon + ' ' + sj.name + ' 필수암기 15단계 <em>80점↑ 통과</em></b>'
+      + '<span>' + sj.name + ' 과목 15단계 · <b>' + passed + '/' + total + '</b> 통과'
+      + (next ? ' · 다음은 <b>' + next.n + '단계</b>' : ' · 🏆 모두 통과!') + '</span></div></div>'
       + '<div class="sm-banner-r"><div class="sm-pbar"><i style="width:' + pct + '%"></i></div>'
       + '<button type="button" class="btn primary sm-banner-btn" data-act="smenter">'
-      + (next ? next + '단계 도전 →' : '복습하러 가기 →') + '</button></div>'
+      + (next ? next.n + '단계 도전 →' : '복습하러 가기 →') + '</button></div>'
       + '</section>';
   }
 
@@ -551,12 +648,32 @@
     var act = t.getAttribute('data-act') || '';
     if (act.indexOf('sm') !== 0) return;
 
+    function keyFromEl() {
+      var k = t.getAttribute('data-key');
+      if (k) return normKey(k);
+      var n = t.getAttribute('data-n');
+      if (n) { var sj = t.getAttribute('data-s') || curSubj(); return normKey(sj + '-' + Number(n)); }
+      return null;
+    }
+
     if (act === 'smenter') {
       try {
+        var cs = activeSubj();
         if (typeof lv !== 'undefined') { lv.tab = 'mastery'; lv.unit = null; lv.review = null; }
-        U.screen = 'roadmap';
+        U.subj = cs;
+        U.screen = 'roadmap'; U.quiz = null; U.result = null;
         if (typeof renderAll === 'function') renderAll();
       } catch (err) {}
+      top();
+      return;
+    }
+    if (act === 'smsubj') {
+      var sk = t.getAttribute('data-s');
+      if (!D.subjects[sk]) return;
+      setSubject(sk);
+      U.screen = 'roadmap'; U.key = null; U.quiz = null; U.result = null; U.reviewCards = null; U.cardFocus = null;
+      stopTimer();
+      try { if (typeof renderAll === 'function') renderAll(); else render(); } catch (err) {}
       top();
       return;
     }
@@ -569,10 +686,11 @@
       return;
     }
     if (act === 'smopen') {
-      var n = Number(t.getAttribute('data-n'));
-      if (!STEP_BY_N[n]) return;
-      if (!stepOpen(n)) { toastMsg('🔒 ' + (n - 1) + '단계를 먼저 통과하면 ' + n + '단계가 열려요!'); return; }
-      U.step = n; U.screen = 'cards'; U.peek = {}; U.hideTest = false;
+      var key = keyFromEl();
+      if (!key) return;
+      if (!stepOpen(key)) { toastMsg('🔒 이전 단계를 먼저 통과하면 열려요!'); return; }
+      var s = STEP_BY_KEY[key];
+      U.subj = s.subject; U.key = key; U.screen = 'cards'; U.peek = {}; U.hideTest = false;
       U.cardFocus = null; U.reviewCards = null; U.quiz = null;
       render(); top();
       return;
@@ -583,10 +701,11 @@
       return;
     }
     if (act === 'smcards') {
-      var cn = Number(t.getAttribute('data-n'));
-      if (!STEP_BY_N[cn]) return;
+      var ck = keyFromEl();
+      if (!ck) return;
       var cardAttr = t.getAttribute('data-card');
-      U.step = cn; U.screen = 'cards'; U.peek = {}; U.hideTest = false; U.quiz = null;
+      var cs2 = STEP_BY_KEY[ck];
+      U.subj = cs2.subject; U.key = ck; U.screen = 'cards'; U.peek = {}; U.hideTest = false; U.quiz = null;
       U.reviewCards = null;
       U.cardFocus = (cardAttr != null && cardAttr !== '') ? Number(cardAttr) : null;
       render(); top();
@@ -594,16 +713,16 @@
       return;
     }
     if (act === 'smmem') {
-      if (!U.step) return;
+      if (!U.key) return;
       var i = Number(t.getAttribute('data-i'));
-      var s = STEP_BY_N[U.step];
-      if (!s || !(i >= 0 && i < s.cards.length)) return;
-      var r = stepRec(s.n);
+      var sm = STEP_BY_KEY[U.key];
+      if (!sm || !(i >= 0 && i < sm.cards.length)) return;
+      var r = stepRec(sm.id);
       r.cards = r.cards || {};
       if (r.cards[i]) delete r.cards[i]; else r.cards[i] = true;
       r.updatedAt = Date.now();
       saveM(); render();
-      if (cardsDoneIn(s.n) === s.cards.length) toastMsg('🎉 암기 카드를 다 외웠어요! 이제 시험에 도전해 봐요!');
+      if (cardsDoneIn(sm.id) === sm.cards.length) toastMsg('🎉 암기 카드를 다 외웠어요! 이제 시험에 도전해 봐요!');
       return;
     }
     if (act === 'smhide') {
@@ -616,8 +735,8 @@
       return;
     }
     if (act === 'smstart') {
-      var sn = Number(t.getAttribute('data-n'));
-      startQuiz(sn);
+      var stKey = keyFromEl();
+      if (stKey) startQuiz(stKey);
       return;
     }
     if (act === 'smopt') {
@@ -636,16 +755,16 @@
       return;
     }
     if (act === 'smquit') {
-      var qn = U.quiz ? U.quiz.n : U.step;
+      var qk = U.quiz ? U.quiz.key : U.key;
       stopTimer();
-      U.quiz = null; U.screen = 'cards'; U.step = qn;
+      U.quiz = null; U.screen = 'cards'; U.key = qk;
       render(); top();
       toastMsg('시험을 그만뒀어요. 언제든 다시 도전할 수 있어요!');
       return;
     }
     if (act === 'smreview') {
       if (!U.result) return;
-      U.step = U.result.n;
+      U.key = U.result.key; U.subj = U.result.subj;
       U.reviewCards = U.result.wrongCards.slice();
       U.screen = 'cards'; U.hideTest = false; U.peek = {};
       U.cardFocus = U.reviewCards.length ? U.reviewCards[0] : null;
@@ -677,6 +796,8 @@
   window.StudyMastery = {
     view: view,
     homeBanner: homeBanner,
+    setSubject: setSubject,
+    currentSubject: curSubj,
     syncRecord: syncRecord,
     hydrate: hydrate,
     hasProgress: hasProgress,
