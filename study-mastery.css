@@ -66,6 +66,19 @@
 .sm-progrow .sm-pbar{ flex: 1 1 auto; background: rgba(255,255,255,.22); }
 .sm-progrow .sm-pbar i{ background: linear-gradient(90deg, #ffe066, #a7f3d0); }
 .sm-prognum{ flex: none; font-size: 14.5px; font-weight: 900; color: #ffe066; white-space: nowrap; }
+/* 과목 전환 칩 (로드맵 상단) */
+.sm-subjchips{ display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.sm-subjchip{
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12); color: #fff;
+  font-family: inherit; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; white-space: nowrap;
+  transition: background .14s ease, color .14s ease, transform .12s ease;
+}
+.sm-subjchip small{ font-size: 11px; font-weight: 800; opacity: .82; }
+.sm-subjchip:hover{ background: rgba(255,255,255,.22); }
+.sm-subjchip:active{ transform: scale(.97); }
+.sm-subjchip.on{ background: #fff; color: var(--sc, #32278f); border-color: #fff; box-shadow: 0 8px 18px -12px rgba(0,0,0,.55); }
+.sm-subjchip.on small{ opacity: .75; color: inherit; }
 .sm-chips{ display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
 .sm-chip{
   display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 999px;
@@ -352,6 +365,9 @@
 /* ── 모바일 ── */
 @media (max-width: 640px){
   .sm-hero{ padding: 20px 16px 18px; border-radius: 20px; }
+  .sm-subjchips{ gap: 5px; margin-bottom: 12px; }
+  .sm-subjchip{ min-height: 32px; padding: 0 10px; font-size: 12px; gap: 4px; }
+  .sm-subjchip small{ font-size: 10.5px; }
   .sm-banner{ padding: 14px; border-radius: 18px; }
   .sm-banner-tx b{ font-size: 16px; }
   .sm-banner-r{ flex: 1 1 100%; }
@@ -377,6 +393,7 @@
 }
 
 @media (max-width: 380px){
+  .sm-subjchip{ padding: 0 9px; font-size: 11.5px; }
   .sm-grid{ gap: 8px; }
   .sm-step{ padding-left: 46px; }
   .sm-num{ left: 9px; width: 28px; height: 28px; }
