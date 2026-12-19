@@ -5,11 +5,12 @@
 <link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="all" onerror="this.remove()">
 <link rel="stylesheet" href="opic-exam.css?v=6.1">
+<link rel="stylesheet" href="tutor-teacher.css?v=6.2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b6ef5'/%3E%3Cpath d='M20%2024h24M20%2032h24M20%2040h16' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Every Studytime · 지용이 학습 · AI 영어 대화 · OPIc AL</title>
+<title>Every Studytime · 지용이 학습 · AI 영어 선생님 · OPIc AL</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -47,7 +48,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
   background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 8px 18px -8px rgba(86,103,242,.8);color:#fff}
 .brand b{display:block;font-size:17px;letter-spacing:-.4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{color:var(--mut);font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#eef1f8;padding:4px;border-radius:16px;
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#eef1f8;padding:4px;border-radius:16px;
   flex:1 1 100%;order:3;min-width:0}
 .mode{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border-radius:12px;
   font-weight:800;font-size:13.5px;color:#5b6a85;white-space:nowrap;transition:.16s}
@@ -60,6 +61,7 @@ body[data-mode="learn"] #hudLearn{display:flex}
 body[data-mode="talk"] #hudTalk{display:flex}
 body[data-mode="opic"] #hudOpic{display:flex}
 body[data-mode="trip"] #hudTrip{display:flex}
+body[data-mode="tutor"] #hudTutor{display:flex}
 .pill{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;
   min-height:40px;padding:0 12px;font-weight:800;font-size:14px;color:var(--ink2)}
 .pill .n{color:var(--indigo);font-size:16px}
@@ -457,7 +459,7 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
   .modes{display:none}
   body{padding-bottom:76px}
   main{padding-bottom:120px}
-  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;
     background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px}
   .bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;
@@ -660,7 +662,7 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
   .mode{padding:0 10px}
 }
 @media (min-width:680px){
-  .modes{grid-template-columns:repeat(4,auto)}
+  .modes{grid-template-columns:repeat(5,auto)}
   .mode{padding:0 14px;font-size:13.5px}
   .flashgrid{grid-template-columns:repeat(4,1fr)}
   .talkwrap{grid-template-columns:1fr}
@@ -1342,6 +1344,7 @@ body[data-mode="learn"] .seg button.on{color:var(--sig);box-shadow:0 1px 3px rgb
   <nav class="modes" aria-label="모드 선택">
     <button class="mode on" data-act="mode" data-mode="learn"><span>👦</span><span class="ml">지용이 학습</span><span class="ms">지용이</span></button>
     <button class="mode" data-act="mode" data-mode="talk"><span>🗣️</span><span class="ml">AI 영어 대화</span><span class="ms">AI 회화</span></button>
+    <button class="mode" data-act="mode" data-mode="tutor"><span>👩‍🏫</span><span class="ml">영어선생님</span><span class="ms">선생님</span></button>
     <button class="mode" data-act="mode" data-mode="opic"><span>🎯</span><span class="ml">OPIc AL</span><span class="ms">OPIc</span></button>
     <button class="mode" data-act="mode" data-mode="trip"><span>🎟️</span><span class="ml">여행 일기</span><span class="ms">여행</span></button>
   </nav>
@@ -1362,6 +1365,10 @@ body[data-mode="learn"] .seg button.on{color:var(--sig);box-shadow:0 1px 3px rgb
   <div class="hud" id="hudTrip">
     <div class="pill"><span>🎫</span><b class="n" id="tripN">0</b><span>/20</span></div>
     <button class="iconbtn" id="exportBtn" title="아빠에게 기록 보내기" aria-label="기록 보내기">📤</button>
+  </div>
+  <div class="hud" id="hudTutor">
+    <div class="pill"><span>🎟️</span><b class="n" id="tutorTkN">0</b><span>/20</span></div>
+    <button class="iconbtn" id="tutorSoundBtn" title="선생님 목소리 켜기/끄기" aria-label="선생님 음성">🔊</button>
   </div>
 </header>
 <div class="subbar" id="subbar"></div>
@@ -1408,6 +1415,7 @@ body[data-mode="learn"] .seg button.on{color:var(--sig);box-shadow:0 1px 3px rgb
 <nav class="bnav" aria-label="주요 메뉴">
   <button class="bn on" data-act="mode" data-mode="learn"><span>👦</span><b>지용이</b></button>
   <button class="bn" data-act="mode" data-mode="talk"><span>🗣️</span><b>AI 회화</b></button>
+  <button class="bn" data-act="mode" data-mode="tutor"><span>👩‍🏫</span><b>선생님</b></button>
   <button class="bn" data-act="mode" data-mode="opic"><span>🎯</span><b>OPIc</b></button>
   <button class="bn" data-act="mode" data-mode="trip"><span>🎟️</span><b>여행</b></button>
 </nav>
@@ -2900,20 +2908,32 @@ function startOmic(){
   }catch(e){toast('마이크를 시작할 수 없어요.');}
 }
 
+/* ═══════════════ 3-B. 👩‍🏫 AI 외국인 영어 선생님 (tutor-teacher.js) ═══════════════ */
+function renderTutorSub(){
+  return (typeof tutorSubHtml==='function')?tutorSubHtml():'<span class="chip on" style="pointer-events:none">👩‍🏫 AI 외국인 영어 선생님</span>';
+}
+function renderTutor(){
+  const n=$('#tutorTkN'); if(n) n.textContent=TR.tickets;
+  const v=$('#view');
+  v.innerHTML=(typeof tutorViewHtml==='function')?tutorViewHtml():'<div class="empty"><div class="e">👩‍🏫</div><p>영어 선생님 모듈을 불러오는 중이에요.</p></div>';
+  if(typeof tutorAfterRender==='function') tutorAfterRender();
+}
 function setMode(m){
   MODE=m; stopTimer(); document.body.dataset.mode=m;
   $$('.mode,.bn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(m!=='learn') speechSynthesis&&speechSynthesis.cancel();
+  if(typeof tutorModeChange==='function') tutorModeChange(m);
   renderAll(); window.scrollTo({top:0});
 }
 function renderAll(){
   document.body.dataset.mode=MODE;
   document.body.dataset.subj=(MODE==='learn'&&DATA[S.subj])?S.subj:MODE;
   const sb=$('#subbar');
-  sb.innerHTML=MODE==='learn'?renderLearnSub():MODE==='talk'?renderTalkSub():MODE==='trip'?renderTripSub():renderOpicSub();
+  sb.innerHTML=MODE==='learn'?renderLearnSub():MODE==='talk'?renderTalkSub():MODE==='trip'?renderTripSub():MODE==='tutor'?renderTutorSub():renderOpicSub();
   if(MODE==='learn') renderLearn();
   else if(MODE==='talk') renderTalk();
   else if(MODE==='trip'){document.body.dataset.subj='trip';renderTrip();}
+  else if(MODE==='tutor'){document.body.dataset.subj='tutor';renderTutor();}
   else {document.body.dataset.subj='opic';renderOpic();}
   if(MODE==='opic') updWc();
 }
@@ -3513,4 +3533,5 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="opic-exam.js?v=6.1"></script>
 <script src="opic-exam-ui.js?v=6.1"></script>
 <script src="opic-practice.js?v=6.1"></script>
+<script src="tutor-teacher.js?v=6.2"></script>
 </body></html>
