@@ -2046,6 +2046,48 @@ body[data-mode="learn"] main{max-width:1160px}
   .sbtools{flex-wrap:nowrap}
   .ucard .code.ucurr{padding-right:54px}
 }
+
+/* v9.2 · 사용자 피드백: 기존 글씨체 유지 + 히어로는 깔끔한 흰색 학습지 카드 */
+.lhero{background:#fff;border:1.5px solid #dbe5f7;
+  box-shadow:0 2px 4px rgba(20,40,90,.04),0 26px 50px -38px rgba(38,66,142,.55)}
+.lhero::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;z-index:2;
+  background:linear-gradient(90deg,var(--sig,var(--brand)),var(--sig2,var(--brand2)))}
+.lhero::after{display:none}
+.lhero .lh-blob{display:none}
+.lh-ringcard{background:#f8faff;border:1.5px solid #e1e9f8;box-shadow:none}
+.lh-ring .in{background:#fff;box-shadow:inset 0 0 0 1px #eef2fa}
+.lh-stat{background:#f8faff}
+
+/* v9.3 · 오늘의 숙제 화면 히어로도 흰색 학습지 카드로 + 서브바 활성 칩 색상 보정 */
+.subbar .chip.on{background:linear-gradient(135deg,var(--sig,var(--indigo,#0f8a6c)),var(--sig2,var(--violet,#34d399)));border-color:transparent;color:#fff}
+body[data-mode="hw"] .subbar .chip.on{background:linear-gradient(135deg,#0f8a6c,#34d399)}
+body[data-mode="vocab"] .subbar .chip.on{background:linear-gradient(135deg,#d9480f,#f76707)}
+body[data-mode="tutor"] .subbar .chip.on,body[data-mode="talk"] .subbar .chip.on{background:linear-gradient(135deg,#3d6bff,#7b5cff)}
+body[data-mode="opic"] .subbar .chip.on{background:linear-gradient(135deg,#5f5bd7,#a06bf0)}
+body[data-mode="trip"] .subbar .chip.on{background:linear-gradient(135deg,#0f8a6c,#38bdf8)}
+body[data-mode="toefl"] .subbar .chip.on{background:linear-gradient(135deg,#2563eb,#60a5fa)}
+
+.hwvhero{position:relative;overflow:hidden;background:#fff;border:1.5px solid #d8e7ef;
+  box-shadow:0 2px 4px rgba(20,40,90,.04),0 26px 50px -38px rgba(15,100,80,.45)}
+.hwvhero::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;
+  background:linear-gradient(90deg,#0f8a6c,#34d399)}
+.hwvhero .hwe{color:#0f8a6c}
+.hwvhero h1{color:var(--paper-ink);text-shadow:none}
+.hwvhero .hwvdesc{color:var(--paper-mut)}
+.hwvhero .hwvdesc b{color:#0f8a6c}
+.hwvlevel{margin-left:auto;background:#e7f8f2;border:1px solid #bfe8d8;color:#0b6b53}
+.hwvring{background:conic-gradient(#0f9d76 var(--p), #e4ecf7 0)}
+.hwvring .in{background:#fff}
+.hwvring .in b{color:var(--paper-ink)}
+.hwvring .in span{color:#0b7c63}
+.hwvbar{background:#f7fafc;border:1px solid #e2ecf4}
+.hwvbar .t{color:#203553}
+.hwvbar .t em{color:#5d6b86}
+.hwvbar .t b{color:var(--paper-ink)}
+.hwvbar .hb{background:#e4ecf5}
+.hwvbar small{color:#5d6b86}
+.hwvcta .btn.primary{background:linear-gradient(135deg,#0f8a6c,#34d399)}
+.hwvcta .btn.ghost{background:#fff;border:1.5px solid #d5e2f0;color:#2b4a63}
 </style></head><body data-mode="learn" data-subj="math">
 <header class="appbar">
   <div class="brand">
@@ -2551,8 +2593,8 @@ function homeView(){
   const studySub=lastInfo
     ?`${esc(lastInfo.subjName)} · ${esc(lastInfo.unit.title)} ${lastInfo.step}번${lastInfo.dateText?' · '+esc(lastInfo.dateText):''}`
     :`${sj.icon} ${sj.name} · ${esc(next.u?next.u.title:'처음부터')} ${next.step}번 시작`;
-  const rsideNext=lastInfo?('이어서: '+lastInfo.icon+' '+esc(lastInfo.unit.title)+' '+lastInfo.step+'번')
-    :('다음: '+esc(next.u?next.u.emoji+' '+next.u.title:'처음부터'));
+  const rsideNext=(lastInfo&&lastInfo.subj===S.subj)?('이어서: '+lastInfo.icon+' '+esc(lastInfo.unit.title)+' '+lastInfo.step+'번')
+    :('다음: '+esc(next.u?next.u.emoji+' '+next.u.title+' '+next.step+'번':'처음부터'));
   return `<section class="lhero" data-sj="${S.subj}">
     <i class="lh-blob a"></i><i class="lh-blob b"></i>
     <div class="lh-inner">
