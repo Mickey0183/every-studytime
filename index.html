@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Every Studytime · 지용이 학습 · AI 영어 선생님 · OPIc AL</title>
+<title>에브리스터디 Every Study · 5과목 맞춤 학습지 · AI 영어</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -1718,14 +1718,324 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
   .rmright .rmgo2{display:none}
   .rmbar{max-width:80px}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   v9 · 메인 UI/UX 리뉴얼 — 에브리스터디 학습지 (2026-12-21)
+   밝고 산뜻한 학습지 스타일: 선명한 컬러 타일 · 시원한 여백 ·
+   오늘의 핵심 동선 액션 카드 · 5과목 학습지 목차 · 학습자 프로필
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --paper:#fff; --paper-ink:#12203a; --paper-mut:#5d6b86; --paper-line:#e3eaf7;
+  --brand:#3d6bff; --brand2:#7b5cff; --brand-soft:#edf2ff;
+}
+body[data-mode="learn"]{
+  background:
+    radial-gradient(1000px 480px at 6% -8%, rgba(86,103,242,.09), rgba(86,103,242,0) 62%),
+    radial-gradient(900px 460px at 102% -2%, rgba(14,167,159,.08), rgba(14,167,159,0) 60%),
+    #f4f7fe;
+}
+body[data-mode="learn"] main{max-width:1160px}
+
+/* 1) 헤더: 학습지 브랜드 -------------------------------------- */
+.appbar{background:rgba(255,255,255,.94);border-bottom:1px solid #e4ebf8;
+  box-shadow:0 6px 22px -20px rgba(20,40,90,.45)}
+.brand{align-items:center}
+.brand .logo{width:44px;height:44px;flex:0 0 44px;border-radius:15px;font-size:22px;
+  box-shadow:0 10px 20px -10px rgba(61,107,255,.8)}
+.brand b{font-size:18px;letter-spacing:-.5px;color:var(--paper-ink);display:flex;align-items:center;gap:5px}
+.brand-tx{min-width:0}
+.brand b em{font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.02em;color:var(--brand);
+  background:var(--brand-soft);border:1px solid #dbe5ff;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.brand small{color:#7a889f;font-size:11.5px;font-weight:700}
+.modes{background:#eef2fa;border:1px solid #e1e8f5;border-radius:16px;padding:4px;gap:3px}
+.mode{border-radius:12px;font-size:13.5px;min-height:42px}
+.mode.on{background:#fff;box-shadow:0 2px 4px rgba(14,23,38,.08),0 10px 18px -14px var(--sig,var(--brand))}
+.hud .pill{background:#fff;border:1.5px solid #e4ebf8}
+.iconbtn{background:#fff;border:1.5px solid #e4ebf8;border-radius:13px}
+@media (max-width:899px){
+  .bnav{background:rgba(255,255,255,.97);border-top:1px solid #e3eaf7;box-shadow:0 -8px 24px -18px rgba(20,40,90,.45)}
+  .bn{border-radius:14px}
+  .bn.on{background:var(--soft,var(--brand-soft));color:var(--sig,var(--brand))}
+}
+
+/* 2) 서브바: 과목 선택 + 학습 도구 두 줄로 정돈 ------------------ */
+.subbar{align-items:center;background:rgba(255,255,255,.94);border-bottom:1px solid #e4ebf8;
+  padding:8px clamp(12px,3vw,26px);gap:8px}
+.sbtop{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0}
+.sbtop .subjseg{flex:0 1 auto;max-width:100%}
+.sbtop .gprog{flex:1 1 60px;max-width:260px;min-width:70px;margin-left:auto;height:8px;background:#e6ecf8}
+.sbtools{display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;padding-bottom:1px}
+.sbtools::-webkit-scrollbar{display:none}
+.sbtabs,.sblinks{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.sblinks{border-left:1.5px dashed #d8e1f1;padding-left:8px}
+.subbar .chip{min-height:40px;padding:0 12px;font-size:13px;background:#fff;border:1.5px solid #e4ebf8;color:#4c5d7b;font-weight:800;flex:0 0 auto}
+.subbar .chip.on{background:linear-gradient(135deg,var(--sig),var(--sig2));border-color:transparent;color:#fff;
+  box-shadow:0 10px 18px -12px var(--sig)}
+.subbar .chip.rmchip{background:#f1f5ff;border-color:#d4dfff;color:#2c46bd}
+.subbar .chip.hwchip{background:linear-gradient(135deg,#fff3df,#ffe8cb);border-color:#f1cd92;color:#8a5600}
+.subbar .chip.educhip{background:#f3f7ff;border-color:#dbe6fb;color:#2a56a8}
+.subbar .chip.hwret{background:#12203a;border-color:#12203a;color:#fff}
+.subbar .seg{background:#e9eef9;border:1px solid #e0e7f4}
+.subbar .seg button{min-height:40px;padding:0 13px;font-size:13.5px}
+@media (max-width:899px){
+  .subbar{position:static;top:auto}
+}
+@media (max-width:670px){
+  .subbar{padding:8px 12px;gap:6px}
+  .subbar .chip{min-height:38px;font-size:12.5px;padding:0 11px}
+  .sbtop .gprog{display:none}
+  .sblinks{border-left:0;padding-left:0}
+}
+
+/* 3) 홈 히어로: 밝은 학습지 대시보드 --------------------------- */
+.lhero{position:relative;overflow:hidden;border-radius:30px;padding:clamp(18px,3vw,30px);
+  background:
+    radial-gradient(720px 320px at 100% -10%, color-mix(in srgb, var(--sig,var(--brand)) 16%, transparent) 0%, rgba(255,255,255,0) 64%),
+    radial-gradient(560px 280px at -6% 118%, rgba(14,167,159,.10) 0%, rgba(255,255,255,0) 62%),
+    #fff;
+  border:1px solid #dfe8fa;
+  box-shadow:0 2px 4px rgba(20,40,90,.04),0 30px 60px -40px rgba(38,66,142,.55)}
+.lhero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.55;
+  background-image:radial-gradient(rgba(86,103,242,.16) 1.2px, transparent 1.2px);
+  background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(120deg,#000 0%,transparent 46%);mask-image:linear-gradient(120deg,#000 0%,transparent 46%)}
+.lh-blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.32;pointer-events:none;z-index:0}
+.lh-blob.a{width:280px;height:280px;right:-70px;top:-120px;background:var(--sig2,var(--brand2))}
+.lh-blob.b{width:220px;height:220px;left:-90px;bottom:-120px;background:var(--sig,var(--brand))}
+.lh-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:14px}
+.lh-head{display:flex;align-items:flex-start;gap:12px}
+.lh-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:18px;display:grid;place-items:center;font-size:28px;
+  background:linear-gradient(135deg,var(--sig,var(--brand)),var(--sig2,var(--brand2)));
+  box-shadow:0 14px 24px -14px var(--sig,var(--brand));color:#fff}
+.lh-tx{flex:1;min-width:0}
+.lh-eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.12em;color:var(--sig,var(--brand))}
+.lh-h1{font-size:clamp(21px,3vw,29px);letter-spacing:-.7px;line-height:1.25;margin-top:4px;color:var(--paper-ink)}
+.lh-sub{margin-top:5px;font-size:13.5px;font-weight:700;color:var(--paper-mut);line-height:1.6}
+.lh-sub b{color:var(--sig,var(--brand))}
+.lh-today-solved{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:#51627f;
+  background:#f1f5fd;border:1px solid #e2e9f7;border-radius:99px;padding:2px 9px;margin-left:4px;white-space:nowrap}
+.lh-today-solved.wrong{background:#fff2ee;border-color:#ffdccf;color:#b8441a}
+.lh-profile{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:99px;
+  background:#fff;border:1.5px solid #dfe7f6;font-size:12.5px;font-weight:800;color:#41527a;
+  box-shadow:0 8px 18px -16px rgba(20,40,90,.6);white-space:nowrap}
+.lh-profile b{color:var(--paper-ink);font-weight:900}
+.lh-profile span{font-size:10.5px;font-weight:900;color:var(--sig,var(--brand));background:var(--soft,rgba(86,103,242,.1));
+  border-radius:99px;padding:1px 6px}
+.lh-profile:active{transform:scale(.97)}
+.lh-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.lh-stat{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:18px;background:#f8faff;
+  border:1.5px solid #e5ecf8;text-align:left;text-decoration:none;color:inherit;min-width:0}
+.lh-stat .si{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#fff;
+  border:1px solid #e4ebf8}
+.lh-stat div{min-width:0}
+.lh-stat b{display:block;font-size:20px;font-weight:900;letter-spacing:-.4px;line-height:1.1;color:var(--paper-ink)}
+.lh-stat b small{font-size:12px;font-weight:800;color:var(--paper-mut)}
+.lh-stat>div>span{display:block;font-size:11px;font-weight:800;color:var(--paper-mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lh-stat.today .si{background:#eef3ff;border-color:#dbe5ff}
+.lh-stat.hot .si{background:#fff1e6;border-color:#ffdcc0}
+.lh-stat.star .si{background:#fff7db;border-color:#f4e0a4}
+.lh-stat.ticket{background:#fffaf0;border-color:#f4e3bd}
+.lh-stat.ticket .si{background:#fff;border-color:#f2dca6}
+.lh-ringcard{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;background:#fff;
+  border:1.5px solid #e2e9f8;box-shadow:0 14px 30px -26px rgba(20,40,90,.55);min-width:0}
+.lh-ring{width:108px;height:108px;flex:0 0 108px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--sig,var(--brand)) var(--p), #e8edf8 0)}
+.lh-ring .in{width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+.lh-ring b{display:block;font-size:23px;font-weight:900;letter-spacing:-.5px;line-height:1.1;color:var(--paper-ink)}
+.lh-ring span{font-size:10.5px;color:var(--paper-mut);font-weight:900}
+.lh-rside{min-width:0;font-size:12px;color:var(--paper-mut);font-weight:700;line-height:1.6}
+.lh-rside b{display:block;font-size:13.5px;color:var(--paper-ink);margin-bottom:2px}
+.lh-rside .hardside{color:#d1500f;font-weight:900}
+.lh-level{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;font-weight:900;color:#5d4bd6;
+  background:#f1eeff;border:1px solid #e0d9ff;border-radius:99px;padding:3px 9px}
+@media (min-width:640px){
+  .lh-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:860px){
+  .lh-inner{grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);align-items:center;gap:22px}
+}
+@media (max-width:479px){
+  .lhero{border-radius:24px;padding:16px 14px}
+  .lh-avatar{width:46px;height:46px;flex-basis:46px;border-radius:15px;font-size:24px}
+  .lh-profile{padding:0 9px;min-height:36px;font-size:11.5px}
+  .lh-profile span{display:none}
+  .lh-stat{padding:9px 10px;gap:8px}
+  .lh-stat .si{width:32px;height:32px;flex-basis:32px;font-size:17px;border-radius:10px}
+  .lh-stat b{font-size:17px}
+  .lh-ring{width:92px;height:92px;flex-basis:92px}
+  .lh-ring .in{width:72px;height:72px}
+  .lh-ring b{font-size:20px}
+}
+
+/* 4) 오늘의 핵심 동선: 큰 컬러 액션 카드 ------------------------- */
+.sectitle.home-sect{margin:26px 2px 12px}
+.sectitle.home-sect h2{font-size:20px}
+.sectitle .rmchip{margin-left:auto}
+.actgrid{display:grid;grid-template-columns:1fr;gap:12px}
+.actcard{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:104px;text-align:left;
+  padding:16px 18px;border-radius:22px;color:#fff;overflow:hidden;border:0;
+  box-shadow:0 18px 32px -22px rgba(20,40,90,.7);transition:transform .16s ease,box-shadow .16s ease}
+.actcard:hover{transform:translateY(-2px)}
+.actcard:active{transform:scale(.99)}
+.actcard .ac-ic{width:50px;height:50px;flex:0 0 50px;border-radius:16px;display:grid;place-items:center;font-size:25px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.actcard .ac-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.actcard .ac-kick{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:rgba(255,255,255,.82)}
+.actcard .ac-tx b{font-size:19px;letter-spacing:-.4px;line-height:1.3}
+.actcard .ac-tx small{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.9);overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45;overflow-wrap:anywhere}
+.actcard .ac-right{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.actcard .ac-badge{font-size:11.5px;font-weight:900;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.24);
+  border:1px solid rgba(255,255,255,.34);white-space:nowrap}
+.actcard .ac-go{font-size:12.5px;font-weight:900;color:#fff;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.36);
+  padding:7px 11px;border-radius:12px;white-space:nowrap}
+.actcard .ac-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.28)}
+.actcard .ac-bar i{display:block;height:100%;background:#fff;border-radius:0 99px 99px 0}
+.actcard.a-hw{background:linear-gradient(135deg,#3d6bff 0%,#6e8bff 100%)}
+.actcard.a-study{background:linear-gradient(135deg,#0b9a8f 0%,#2fcf9f 100%)}
+.actcard.a-tutor{background:linear-gradient(135deg,#6a4bf2 0%,#a98bff 100%)}
+/* 스파르타 영단어 홈 카드(SV.homeCard)도 같은 액션 카드 타일로 */
+.actgrid .svhome{display:flex;align-items:center;gap:14px;width:100%;min-height:104px;margin:0;padding:16px 18px;
+  border-radius:22px;border:0;text-align:left;color:#fff;overflow:hidden;position:relative;
+  background:linear-gradient(135deg,#f26b0f 0%,#ffab4a 100%);
+  box-shadow:0 18px 32px -22px rgba(180,80,10,.7);transition:transform .16s ease,box-shadow .16s ease}
+.actgrid .svhome:hover{transform:translateY(-2px)}
+.actgrid .svhome:active{transform:scale(.99)}
+.actgrid .svhome.done{background:linear-gradient(135deg,#0b9a8f 0%,#2fcf9f 100%);border:0;box-shadow:0 18px 32px -22px rgba(11,124,92,.65)}
+.actgrid .svhome-ic{width:50px;height:50px;flex:0 0 50px;border-radius:16px;display:grid;place-items:center;font-size:25px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:#fff}
+.actgrid .svhome.done .svhome-ic{background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.actgrid .svhome-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.actgrid .svhome-tx b{font-size:19px;letter-spacing:-.4px;line-height:1.3;color:#fff}
+.actgrid .svhome-tx b em{font-style:normal;font-size:10.5px;font-weight:900;color:#fff;background:rgba(255,255,255,.24);
+  border:1px solid rgba(255,255,255,.34);border-radius:99px;padding:1px 7px;margin-left:5px;white-space:nowrap;vertical-align:1px}
+.actgrid .svhome-tx span{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.9);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actgrid .svhome-cta{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#fff;background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.36);padding:7px 11px;border-radius:12px;white-space:nowrap}
+.actgrid .svhome.done .svhome-cta{background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.36)}
+@media (min-width:680px){
+  .actgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:479px){
+  .actcard,.actgrid .svhome{min-height:92px;padding:13px 14px;gap:11px;border-radius:19px}
+  .actcard .ac-ic,.actgrid .svhome-ic{width:42px;height:42px;flex-basis:42px;border-radius:13px;font-size:21px}
+  .actcard .ac-tx b,.actgrid .svhome-tx b{font-size:17px}
+  .actcard .ac-go,.actgrid .svhome-cta{padding:6px 8px;font-size:11.5px}
+  .actcard .ac-badge{display:none}
+}
+
+/* 5) 버스 상식 · 로드맵 배너(밝은 배경용) ---------------------- */
+.busstrip{margin-top:12px;background:linear-gradient(135deg,#eef5ff,#f4fbff);border:1.5px solid #d5e4fa;color:#203553;
+  box-shadow:0 12px 26px -24px rgba(20,60,120,.6)}
+.busstrip .bi{font-size:21px}
+.busstrip .bt{color:#203553;font-size:13px;white-space:normal}
+.busstrip .bt b{color:#2563a8}
+.busstrip .ba{color:#2563a8}
+.busstrip.today-lock{background:linear-gradient(135deg,#f3f6fc,#e9eef8);border-color:#d8e0ef;color:#5b6a85}
+.busstrip.today-lock .bt{color:#5b6a85}
+.busstrip.today-lock .bt b{color:#41527a}
+.busstrip.today-lock .ba{color:#41527a}
+.rmhome{margin-top:14px;background:linear-gradient(135deg,#eef3ff 0%,#f2fbff 55%,#e9faf3 100%);border:1.5px solid #cdd9f8;border-radius:22px}
+.rmhome-tx b{font-size:16px;color:#162449}
+.rmhome-tx b em{color:#2c46bd}
+.rmhome-cta{color:#2c46bd}
+
+/* 6) 더 배우기 (암기·토플·영상·영어 플러스) ---------------------- */
+.morestack{display:grid;grid-template-columns:1fr;gap:12px}
+.morestack > *{margin:0!important}
+.morestack .sm-banner{border-radius:22px}
+.morestack .tj-entry,.morestack .ev-entry{border-radius:20px}
+.morestack .ep-hub{border-radius:22px}
+@media (min-width:900px){
+  .morestack{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .morestack .sm-banner,.morestack .ep-hub{grid-column:1/-1}
+}
+
+/* 7) 5과목 학습지 + 단원 목차 ---------------------------------- */
+.subjsect{margin-top:4px}
+.subjshelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.subjcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;
+  padding:13px 13px 12px;border-radius:20px;background:#fff;border:1.5px solid #e3eaf7;min-width:0;
+  box-shadow:0 2px 4px rgba(20,40,90,.03),0 14px 26px -24px rgba(20,40,90,.5);transition:.15s}
+.subjcard:hover{transform:translateY(-2px);border-color:var(--sc)}
+.subjcard:active{transform:scale(.98)}
+.subjcard .sc-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 14%,#fff),#fff);border:1px solid color-mix(in srgb,var(--sc) 22%,#fff)}
+.subjcard .sc-tx{min-width:0}
+.subjcard .sc-tx b{display:block;font-size:15.5px;letter-spacing:-.3px;color:var(--paper-ink);line-height:1.25}
+.subjcard .sc-tx small{display:block;font-size:11px;font-weight:800;color:var(--paper-mut);margin-top:1px;white-space:nowrap}
+.subjcard .sc-bar{width:100%;height:6px;border-radius:99px;background:#edf1f9;overflow:hidden}
+.subjcard .sc-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sc),var(--sc2))}
+.subjcard .sc-on{position:absolute;top:10px;right:10px;font-size:9.5px;font-weight:900;color:#fff;letter-spacing:.02em;
+  background:linear-gradient(135deg,var(--sc),var(--sc2));border-radius:99px;padding:2px 7px;white-space:nowrap}
+.subjcard.on{border-color:var(--sc);background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 9%,#fff),#fff 70%);
+  box-shadow:0 4px 8px rgba(20,40,90,.05),0 20px 34px -24px var(--sc)}
+.subjcard.on .sc-tx b{color:var(--sc)}
+.subjcard:focus-visible{outline:3px solid color-mix(in srgb,var(--sc) 35%,#fff)}
+.filterbar{margin:14px 0 10px}
+.gradebar{background:#e9eef9;border:1px solid #e0e7f4}
+.gchip{min-height:38px;border-radius:11px}
+.gchip.on{color:var(--sig);box-shadow:0 2px 4px rgba(14,23,38,.08),0 10px 16px -12px var(--sig)}
+.semtabs{gap:6px}
+.semtab{border-radius:12px;border-width:1.5px}
+.semtab.on{background:linear-gradient(135deg,var(--sig),var(--sig2));border-color:transparent;color:#fff}
+.semtab.on .n{color:rgba(255,255,255,.85)}
+.semtab.on .dot{background:#fff}
+.ugrid{gap:12px}
+.ucard{border-radius:22px;border:1.5px solid #e4ebf7;padding:15px;box-shadow:0 2px 4px rgba(20,40,90,.03),0 16px 30px -26px rgba(20,40,90,.5)}
+.ucard::before{height:5px}
+.ucard .ue{width:54px;height:54px;flex:0 0 54px;border-radius:17px;font-size:27px}
+.ucard h3{font-size:17px;letter-spacing:-.4px;color:var(--paper-ink)}
+.ucard .tagline{color:var(--paper-mut);font-size:13px}
+.ucard .code.ucurr{color:var(--sig);font-size:11.5px}
+.ucard .ub.ok{background:#e6f8f1;color:#0b7c63}
+.ucard.done{border-color:#bfe8d6;background:linear-gradient(180deg,#f7fdfa,#fff 70%)}
+.ucard .umeta{font-size:12px}
+.ucard .umeta .st{color:#d99a00}
+@media (max-width:760px){
+  .subjshelf{display:flex;overflow-x:auto;gap:8px;padding:2px 2px 6px;scrollbar-width:none;margin:0 -2px}
+  .subjshelf::-webkit-scrollbar{display:none}
+  .subjcard{flex:0 0 116px}
+}
+@media (max-width:479px){
+  .subjcard{flex-basis:108px;padding:11px 11px 10px;border-radius:17px}
+  .subjcard .sc-ic{width:36px;height:36px;font-size:20px;border-radius:11px}
+  .subjcard .sc-tx b{font-size:14.5px}
+  .sectitle.home-sect h2{font-size:19px}
+  .sectitle .rmchip{min-height:38px;font-size:12.5px;padding:0 11px}
+}
+
+/* 8) PR #29 '이전 학습 완료' 정보도 밝은 배경에 맞춤 --------------- */
+.laststudy{margin-top:10px;background:#fff;border:1.5px solid #dfe8fa;color:#41527a;box-shadow:0 12px 26px -24px rgba(20,40,90,.5)}
+.laststudy .lsb{background:#eef3ff;border-color:#d6e1ff;color:#2c46bd}
+.laststudy .lst{color:var(--paper-ink)}
+.laststudy .lst b{color:var(--sig,var(--brand))}
+.laststudy .lsm{color:var(--paper-mut)}
+.laststudy .lsm b{color:var(--paper-ink)}
+.laststudy .lsbar{background:#e9eef9}
+.laststudy .lsbar i{background:linear-gradient(90deg,var(--sig,var(--brand)),var(--sig2,var(--brand2)))}
+@media (max-width:670px){
+  .laststudy{padding:9px 11px;gap:6px;font-size:12px}
+  .laststudy .lst{flex-basis:100%;font-size:12.5px}
+  .laststudy .lsm{white-space:normal}
+}
+
+/* v9.1 · 메인 리뉴얼 세부 보정 */
+.sbtools{flex-wrap:wrap}
+.ucard .code.ucurr{padding-right:62px}
+@media (max-width:670px){
+  .sbtools{flex-wrap:nowrap}
+  .ucard .code.ucurr{padding-right:54px}
+}
 </style></head><body data-mode="learn" data-subj="math">
 <header class="appbar">
   <div class="brand">
     <span class="logo">📚</span>
-    <div><b>Every Studytime</b><small>지용이 학습 · AI 영어 대화 · OPIc AL</small></div>
+    <div class="brand-tx"><b>에브리스터디 <em>Every Study</em></b><small>5과목 맞춤 학습지 · AI 영어 · 오늘의 숙제</small></div>
   </div>
   <nav class="modes" aria-label="모드 선택">
-    <button class="mode on" data-act="mode" data-mode="learn"><span>👦</span><span class="ml">지용이 학습</span><span class="ms">지용이</span></button>
+    <button class="mode on" data-act="mode" data-mode="learn"><span>👦</span><span class="ml"><span data-profile="name">지용이</span> 학습</span><span class="ms" data-profile="name">지용이</span></button>
     <button class="mode" data-act="mode" data-mode="hw" title="오늘의 숙제"><span>📅</span><span class="ml">오늘의 숙제</span><span class="ms">숙제</span><b class="hwb" data-hwbadge>0/6</b></button>
     <button class="mode" data-act="mode" data-mode="talk"><span>🗣️</span><span class="ml">AI 영어 대화</span><span class="ms">AI 회화</span></button>
     <button class="mode" data-act="mode" data-mode="tutor"><span>👩‍🏫</span><span class="ml">영어선생님</span><span class="ms">선생님</span></button>
@@ -1766,7 +2076,7 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
 </header>
 <div class="subbar" id="subbar"></div>
 <main id="view"></main>
-<div class="foot">Every Studytime · 가족 전용 학습 공간 · 검색 노출 없음</div>
+<div class="foot">에브리스터디 Every Study · 5과목 맞춤 학습지 · 가족 전용 학습 공간</div>
 
 <div class="modal" id="modal"><div class="mbox">
   <h3>학습 기록을 모두 지울까요?</h3>
@@ -1806,8 +2116,15 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
   <div class="row"><button class="btn ghost" id="copyCode">복사</button><button class="btn primary" id="exportClose">닫기</button></div>
 </div></div>
 
+<div class="modal" id="profileModal"><div class="mbox">
+  <h3>👤 학습자 프로필</h3>
+  <p>홈 인사말과 학습자 표시에 쓰는 이름이에요. 여러 아이가 함께 쓰거나 이름을 바꾸고 싶을 때 언제든 바꿀 수 있어요.</p>
+  <div class="field"><label for="profileInput">학습자 이름</label><input id="profileInput" maxlength="12" placeholder="예: 지용이" autocomplete="off"></div>
+  <div class="row"><button class="btn ghost" id="profileClose">닫기</button><button class="btn primary" id="profileSave">저장</button></div>
+</div></div>
+
 <nav class="bnav" aria-label="주요 메뉴">
-  <button class="bn on" data-act="mode" data-mode="learn"><span>👦</span><b>지용이</b></button>
+  <button class="bn on" data-act="mode" data-mode="learn"><span>👦</span><b data-profile="name">지용이</b></button>
   <button class="bn" data-act="mode" data-mode="hw"><span>📅</span><b>숙제<i class="hwb" data-hwbadge="short">0/6</i></b></button>
   <button class="bn" data-act="mode" data-mode="talk"><span>🗣️</span><b>AI 회화</b></button>
   <button class="bn" data-act="mode" data-mode="tutor"><span>👩‍🏫</span><b>선생님</b></button>
@@ -1848,6 +2165,49 @@ function loadS(){let d={};try{d=JSON.parse(localStorage.getItem(LKEY)||'{}');}ca
   s.rew=s.rew||{sets:{},units:{}}; s.log=s.log||{}; s.ans=s.ans||{}; s.att=s.att||{}; s.fail=s.fail||{}; s.first=s.first||{}; s.semTab=s.semTab||'all'; return s;}
 let S=loadS();
 let lv={tab:'learn',unit:null,step:0,review:null};
+/* ═══════════════ 0. 학습자 프로필 (범용 사용성) ═══════════════
+   기본 학습자 이름은 '지용이'. 설정 모달에서 이름을 바꾸면 이 기기(localStorage)에 저장되고
+   헤더·인사말·내비게이션 라벨이 모두 PROFILE_NAME을 따라간다. */
+const PROFILE_KEY='everystudy.profile.v1';
+const DEFAULT_PROFILE={name:'지용이'};
+function loadProfile(){
+  try{
+    const d=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}')||{};
+    const name=String(d.name||'').trim().slice(0,12);
+    return {name:name||DEFAULT_PROFILE.name};
+  }catch(e){ return {name:DEFAULT_PROFILE.name}; }
+}
+let PROFILE=loadProfile();
+let PROFILE_NAME=PROFILE.name;
+function profileVocative(n){
+  n=String(n||'').trim(); if(!n) return '';
+  const c=n.charCodeAt(n.length-1); const hangul=(c>=0xAC00&&c<=0xD7A3);
+  if(!hangul) return n;
+  if(n.length>1&&n.endsWith('이')) return n.slice(0,-1)+'아';
+  return n+(((c-0xAC00)%28!==0)?'아':'야');
+}
+function saveProfile(name){
+  const clean=String(name||'').trim().slice(0,12)||DEFAULT_PROFILE.name;
+  PROFILE={name:clean}; PROFILE_NAME=clean;
+  try{ localStorage.setItem(PROFILE_KEY,JSON.stringify(PROFILE)); }catch(e){}
+  applyProfileUI();
+}
+function applyProfileUI(){
+  try{
+    document.querySelectorAll('[data-profile="name"]').forEach(el=>{ el.textContent=PROFILE_NAME; });
+    const ti=document.getElementById('profileInput');
+    if(ti&&!(document.activeElement===ti)) ti.value=PROFILE_NAME;
+    document.title='에브리스터디 Every Study · '+PROFILE_NAME+' 학습';
+    const v=document.getElementById('view');
+    if(typeof MODE!=='undefined'&&MODE==='learn'&&lv&&!lv.unit&&!lv.review&&lv.tab==='learn'&&v&&v.querySelector('.lhero')) renderLearn();
+  }catch(e){}
+}
+function openProfileModal(){
+  const m=document.getElementById('profileModal'); if(!m) return;
+  const i=document.getElementById('profileInput'); if(i) i.value=PROFILE_NAME;
+  m.classList.add('show');
+  setTimeout(()=>{ try{ if(i){ i.focus(); i.select(); } }catch(e){} },40);
+}
 const SEMS=['4-1','4-2','5-1','5-2','6-1','6-2'];
 const SEMNAME={'4-1':'4학년 1학기','4-2':'4학년 2학기','5-1':'5학년 1학기','5-2':'5학년 2학기','6-1':'6학년 1학기','6-2':'6학년 2학기'};
 const SEMOF={"m1": "5-1", "m2": "5-1", "m3": "5-1", "m4": "5-1", "m5": "5-1", "m6": "5-2", "m7": "5-2", "m11": "5-2", "m12": "5-2", "m13": "5-2", "m8": "6-1", "m9": "6-2", "m10": "6-1", "m14": "6-1", "m15": "6-1", "m16": "6-2", "m17": "6-2", "m18": "6-2", "m19": "6-2", "m20": "6-2"};
@@ -2002,18 +2362,26 @@ function renderLearnSub(){
   const _hp=hwProgress(), hwAll=_hp.done>=_hp.total;
   const _ap=hwAllProgress();
   const subjBtns=Object.keys(DATA).map(k=>`<button class="${S.subj===k?'on':''}" data-act="subj" data-subj="${k}" aria-pressed="${S.subj===k}">${DATA[k].icon} ${DATA[k].name}</button>`).join('');
-  return `<div class="seg subjseg" role="group" aria-label="과목 선택">${subjBtns}</div>
-    <button class="chip ${lv.tab==='learn'?'on':''}" data-act="tab" data-tab="learn">📖 학습</button>
-    <button class="chip ${lv.tab==='ai'?'on':''}" data-act="tab" data-tab="ai">✨ AI 문제</button>
-    <button class="chip ${lv.tab==='wrong'?'on':''}" data-act="tab" data-tab="wrong">🔁 오답 <span class="cnt">${w}</span></button>
-    <button class="chip ${lv.tab==='mastery'?'on':''}" data-act="tab" data-tab="mastery">🧠 필수암기 15단계</button>
-    ${S.subj==='eng'?'<button class="chip '+(lv.tab==='engplus'?'on':'')+'" data-act="tab" data-tab="engplus">📘 영어 기초</button>':''}
-    <button class="chip educhip" data-edu="open" aria-label="전 과목 교육동영상 열기">🎬 전 과목 영상</button>
-    <button class="chip rmchip" data-act="rmopen">🗺️ 전체 단원</button>
-    <button class="chip hwchip" data-act="hwopen">${_ap.allDone?'🎉 숙제 완료':'📅 오늘의 숙제 '+_ap.rowsDone+'/'+_ap.rows}</button>
-    <button class="chip buschip" data-act="bus">🚌 버스 상식</button>
-    <a class="chip buschip" href="bus/" style="text-decoration:none">🗺️ 버스 지도</a>
-    <div class="gprog"><i style="width:${t?Math.round(d/t*100):0}%"></i></div>`;
+  return `<div class="sbtop">
+      <div class="seg subjseg" role="group" aria-label="과목 선택">${subjBtns}</div>
+      <div class="gprog" aria-hidden="true"><i style="width:${t?Math.round(d/t*100):0}%"></i></div>
+    </div>
+    <div class="sbtools" role="group" aria-label="학습 도구">
+      <div class="sbtabs">
+        <button class="chip ${lv.tab==='learn'?'on':''}" data-act="tab" data-tab="learn">📖 학습</button>
+        <button class="chip ${lv.tab==='ai'?'on':''}" data-act="tab" data-tab="ai">✨ AI 문제</button>
+        <button class="chip ${lv.tab==='wrong'?'on':''}" data-act="tab" data-tab="wrong">🔁 오답 <span class="cnt">${w}</span></button>
+        <button class="chip ${lv.tab==='mastery'?'on':''}" data-act="tab" data-tab="mastery">🧠 필수암기 15단계</button>
+        ${S.subj==='eng'?'<button class="chip '+(lv.tab==='engplus'?'on':'')+'" data-act="tab" data-tab="engplus">📘 영어 기초</button>':''}
+      </div>
+      <div class="sblinks">
+        <button class="chip educhip" data-edu="open" aria-label="전 과목 교육동영상 열기">🎬 전 과목 영상</button>
+        <button class="chip rmchip" data-act="rmopen">🗺️ 전체 단원</button>
+        <button class="chip hwchip" data-act="hwopen">${_ap.allDone?'🎉 숙제 완료':'📅 오늘의 숙제 '+_ap.rowsDone+'/'+_ap.rows}</button>
+        <button class="chip buschip" data-act="bus">🚌 버스 상식</button>
+        <a class="chip buschip" href="bus/" style="text-decoration:none">🗺️ 버스 지도</a>
+      </div>
+    </div>`;
 }
 function hudLearn(){
   $('#starN').textContent=doneP(S.subj); $('#starT').textContent='/'+totalP(S.subj);
@@ -2064,6 +2432,7 @@ function homeView(){
   const ts=todaySolved();
   const next=firstUndone(S.subj);
   const last=(S.last&&unitById(S.last.id))?{u:unitById(S.last.id),step:Math.min(Math.max(1,S.last.step||1),unitById(S.last.id).problems.length)}:null;
+  const lastInfo=(typeof lastStudyInfo==='function')?lastStudyInfo():null;
   const hwDone=hwd>=goal;
   const isMath=S.subj==='math';
   const grade=S.grade||'all';
@@ -2075,18 +2444,29 @@ function homeView(){
   const hard=subjHardCount(S.subj);
   const gradedCount=g=>us.filter(u=>unitGrade(u)===g).length;
   const sj=DATA[S.subj];
+  const SUBJ_ACC={math:['#5667f2','#a879ff'],eng:['#0ea79f','#34d399'],kor:['#e64980','#ff9152'],soc:['#d98a00','#ffc94d'],sci:['#0b8fbf','#4f7cff']};
+  const subjCards=Object.keys(DATA).map(k=>{
+    const sk=DATA[k], st=totalP(k), sd=doneP(k), sp=st?Math.round(sd/st*100):0;
+    const acc=SUBJ_ACC[k]||['#5667f2','#a879ff'];
+    return `<button type="button" class="subjcard ${S.subj===k?'on':''}" style="--sc:${acc[0]};--sc2:${acc[1]}" data-act="subj" data-subj="${k}" aria-pressed="${S.subj===k}" aria-label="${esc(sk.name)} 학습지 고르기">
+      <span class="sc-ic">${sk.icon}</span>
+      <span class="sc-tx"><b>${sk.name}</b><small>${sd}/${st} · ${sp}%</small></span>
+      <span class="sc-bar" aria-hidden="true"><i style="width:${sp}%"></i></span>
+      ${S.subj===k?'<span class="sc-on">학습 중</span>':''}
+    </button>`;
+  }).join('');
   const cards=shown.map(u=>{
     const n=u.problems.length, dn=u.problems.filter(p=>S.done[p.id]).length, pc=Math.round(dn/n*100), hn=hardOf(u).length;
-    return `<button class="ucard g-${unitGrade(u)}" data-act="open" data-id="${u.id}">
+    return `<button class="ucard g-${unitGrade(u)}${dn>=n?' done':''}" data-act="open" data-id="${u.id}" aria-label="${esc(u.title)} 단원 열기">
       <span class="semchip">${gradeName(unitGrade(u))}</span>
       <div class="ue">${u.emoji}</div>
       <div class="body">
         <div class="code ucurr">${currCard(u)}</div>
         <h3>${u.title}</h3>
         <div class="tagline">${u.tagline}</div>
-        <div class="ubadges">${u.res?'<span class="ub v">📺 영상</span><span class="ub w">📖 위키</span>':''}${hn?`<span class="ub h">🔥 심화 ${hn}</span>`:''}</div>
+        <div class="ubadges">${dn>=n?'<span class="ub ok">✅ 완료</span>':''}${u.res?'<span class="ub v">📺 영상</span><span class="ub w">📖 위키</span>':''}${hn?`<span class="ub h">🔥 심화 ${hn}</span>`:''}</div>
         <div class="ubar"><i style="width:${pc}%"></i></div>
-        <div class="umeta"><span>${dn} / ${n} 문제</span><span class="st">★ ${dn}</span></div>
+        <div class="umeta"><span>${dn} / ${n} 문제 · ${pc}%</span><span class="st">★ ${dn}</span></div>
       </div></button>`;
   }).join('');
   const gOpts=[['all','전체']].concat(us.some(u=>unitGrade(u)==='g3')?[['g3','3학년']]:[]).concat([['g4','4학년'],['g5','5학년'],['g6','6학년']]);
@@ -2098,61 +2478,99 @@ function homeView(){
     const dd=list.reduce((a,u)=>a+u.problems.filter(p=>S.done[p.id]).length,0);
     return `<button class="semtab ${k===sem?'on':''}" data-act="sem" data-sem="${k}" aria-pressed="${k===sem}"><span class="dot"></span>${k==='all'?'전체 학기':(SEMNAME[k]||k)}<span class="n">${dd}/${tt}</span></button>`;
   }).join('')}</div>`:'';
-  const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
-  return `<section class="hero2" data-sj="${S.subj}"><i class="glow a"></i><i class="glow b"></i><i class="grid"></i>
-    <div class="inner">
-      <div class="hcol">
-        <div class="eyebrow">TODAY'S MISSION · ${new Date().getMonth()+1}월 ${new Date().getDate()}일</div>
-        <h1>안녕, 지용아! 오늘도 한 걸음 👋</h1>
-        <div class="sub">${hwDone?'오늘 숙제 완료! 🎉 오늘의 버스 회사가 열렸어요':'오늘의 숙제까지 '+(goal-hwd)+'문제 남았어요.'}</div>
-        <div class="herostat">${stat(us.length,'단원')}${stat(t,'문항')}${stat(hard,'🔥 심화')}${stat(d+'/'+t,'내 별')}</div>
-        <div class="mission">
-          <div class="mrow"><span>${hwDone?'🎉 오늘 숙제 완료':'🔥 오늘 핵심 숙제'}</span><b>${hwd} / ${goal}</b></div>
-          <div class="mbar"><i style="width:${pct}%"></i></div>
-          <div class="mchips">
-            <span class="mchip ${streak>0?'hot':''}">🔥 연속 ${streak}일</span>
-            <span class="mchip" title="${esc(hwLv.nextText)}">🎚️ ${hwLv.label}</span>
-            <span class="mchip">✍️ 오늘 푼 ${ts}</span>
-            <button type="button" class="mchip" data-act="hwopen" title="전과목 숙제 체크리스트 열기">📚 전과목 ${hwVP.done}/${hwVP.total} · 영단어 ${hwVP.vocabOk?'✅':'⬜'}</button>
-            <span class="mchip">⭐ ${d} / ${t}</span>
-            <a class="mchip" href="bus/" style="text-decoration:none">🎟️ ${TR.tickets} / 20 · 지도 →</a>
-            <span class="mchip">🔁 오답 ${w}</span>
+  const todayLabel='일월화수목금토'.charAt(new Date().getDay())+'요일';
+  const dueLeft=Math.max(0,goal-hwd);
+  const heroSub=hwDone?'오늘 숙제 완료! 🎉 오늘의 버스 회사가 열렸어요':`오늘의 숙제까지 <b>${dueLeft}문제</b> 남았어요!`;
+  const studyIcon=lastInfo?((lastInfo.unit&&lastInfo.unit.emoji)||lastInfo.icon||'▶'):(last?(last.u.emoji||'▶'):(next.u?(next.u.emoji||'▶'):'▶'));
+  const studySub=lastInfo
+    ?`${esc(lastInfo.subjName)} · ${esc(lastInfo.unit.title)} ${lastInfo.step}번${lastInfo.dateText?' · '+esc(lastInfo.dateText):''}`
+    :(last?`${sj.icon} ${sj.name} · ${esc(last.u.title)} ${last.step}번`:`${sj.icon} ${sj.name} · ${esc(next.u?next.u.title:'처음부터')} ${next.step}번 시작`);
+  const rsideNext=lastInfo?('이어서: '+lastInfo.icon+' '+esc(lastInfo.unit.title)+' '+lastInfo.step+'번')
+    :(last?('이어서: '+last.u.emoji+' '+esc(last.u.title)+' '+last.step+'번')
+    :('다음: '+esc(next.u?next.u.emoji+' '+next.u.title:'처음부터')));
+  return `<section class="lhero" data-sj="${S.subj}">
+    <i class="lh-blob a"></i><i class="lh-blob b"></i>
+    <div class="lh-inner">
+      <div class="lh-main">
+        <div class="lh-head">
+          <span class="lh-avatar">👦</span>
+          <div class="lh-tx">
+            <div class="lh-eyebrow">TODAY'S STUDY · ${new Date().getMonth()+1}월 ${new Date().getDate()}일 ${todayLabel}</div>
+            <h1 class="lh-h1">안녕, ${esc(profileVocative(PROFILE_NAME))}! 오늘도 반짝반짝 ✨</h1>
+            <div class="lh-sub">${heroSub} <span class="lh-today-solved">✍️ 오늘 푼 문제 ${ts}개</span>${w?` <span class="lh-today-solved wrong">🔁 오답 ${w}</span>`:''}</div>
           </div>
+          <button type="button" class="lh-profile" data-act="profileopen" title="학습자 이름 바꾸기" aria-label="학습자 이름 바꾸기">👤 <b data-profile="name">${esc(PROFILE_NAME)}</b><span>학습자</span></button>
         </div>
-        <div class="hcta">
-          <button class="btn primary" data-act="continue">${last?'이어서 학습 →':(next.u?'이어서 학습 →':'학습 시작 →')}</button>
-          ${hwDone?'<button class="btn ghost" data-act="hwresult">🎉 오늘 숙제 완료</button><a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>'
-            :`<button class="btn ghost" data-act="hwopen">📅 오늘의 숙제 ${hwVP.rowsDone}/${hwVP.rows}</button><button class="btn ghost" data-act="aimode">✨ AI 문제</button>`}
+        <div class="lh-stats">
+          <div class="lh-stat today"><span class="si">📅</span><div><b>${hwVP.rowsDone}<small>/${hwVP.rows}</small></b><span>오늘 진도</span></div></div>
+          <div class="lh-stat hot"><span class="si">🔥</span><div><b>${streak}일</b><span>연속 학습</span></div></div>
+          <div class="lh-stat star"><span class="si">⭐</span><div><b>${d}<small>/${t}</small></b><span>${esc(sj.name)} 내 별</span></div></div>
+          <a class="lh-stat ticket" href="bus/" title="버스 지도 · 모은 티켓"><span class="si">🎟️</span><div><b>${TR.tickets}<small>/20</small></b><span>모은 티켓 →</span></div></a>
         </div>
-        ${(typeof SV!=='undefined'&&SV.homeCard)?SV.homeCard():''}
-        ${hwDone?`<button class="busstrip" data-act="bus">
-          <span class="bi">${busOfDay(0).e}</span>
-          <span class="bt"><b>오늘의 버스 상식</b>${busOfDay(0).t}</span>
-          <span class="ba">자세히 →</span>
-        </button>`:`<button class="busstrip today-lock" data-act="buslocked">
-          <span class="bi">🔒</span>
-          <span class="bt"><b>오늘의 버스 상식 · 버스 회사 사진</b>숙제를 끝내면 열려요 · ${hwd}/${goal}</span>
-          <span class="ba">숙제 풀기 →</span>
-        </button>`}
       </div>
-      <div class="ringwrap glass">
-        <div class="ring" style="--p:${pct}%"><div class="in"><div><b>${hwd}/${goal}</b><span>오늘의 숙제</span></div></div></div>
-        <div class="rside"><b>${sj.icon} ${sj.name} ${us.length}단원 · ${t}문항</b>
-          ${last?'이어서: '+last.u.emoji+' '+last.u.title+' '+last.step+'번':'다음: '+(next.u?next.u.emoji+' '+next.u.title:'처음부터')}<br>${d>=t?'모든 문제를 해결했어요! 🏆':'남은 문제 '+(t-d)+'개'}<br><span class="hardside">🔥 심화 도전 ${hard}문항</span></div>
+      <div class="lh-ringcard">
+        <div class="lh-ring" style="--p:${pct}%"><div class="in"><div><b>${hwd}/${goal}</b><span>오늘의 숙제</span></div></div></div>
+        <div class="lh-rside">
+          <b>${sj.icon} ${sj.name} ${us.length}단원 · ${t}문항</b>
+          <div class="lh-rline">${rsideNext}</div>
+          <div class="lh-rline">${d>=t?'모든 문제를 해결했어요! 🏆':'남은 문제 '+(t-d)+'개 · <span class="hardside">🔥 심화 '+hard+'</span>'}</div>
+          <div class="lh-level" title="${esc(hwLv.nextText)}">🎚️ ${hwLv.label}</div>
+        </div>
       </div>
-    </div></section>
-    ${roadmapHomeBanner()}
+    </div>
+  </section>
+
+  <div class="sectitle home-sect"><h2>🚀 오늘의 핵심 동선</h2><span>누르면 바로 시작해요</span></div>
+  <div class="actgrid">
+    <button type="button" class="actcard a-hw" data-act="mode" data-mode="hw">
+      <span class="ac-ic">${hwVP.allDone?'🎉':'📅'}</span>
+      <span class="ac-tx"><span class="ac-kick">오늘 할 일</span><b>오늘의 숙제</b><small>${hwVP.allDone?'오늘 숙제를 모두 마쳤어요! 🎉':`${hwVP.rowsDone}/${hwVP.rows} 항목 완료 · ${hwVP.done}/${hwVP.total}문제`}</small></span>
+      <span class="ac-right"><span class="ac-badge">${hwVP.rowsDone}/${hwVP.rows}</span><span class="ac-go">${hwVP.allDone?'보기':'시작하기'} →</span></span>
+      <span class="ac-bar" aria-hidden="true"><i style="width:${hwVP.pct}%"></i></span>
+    </button>
+    <button type="button" class="actcard a-study" data-act="continue">
+      <span class="ac-ic">${studyIcon}</span>
+      <span class="ac-tx"><span class="ac-kick">이어서</span><b>이어서 학습</b><small>${studySub}</small></span>
+      <span class="ac-right"><span class="ac-go">계속 →</span></span>
+    </button>
+    ${(typeof SV!=='undefined'&&SV.homeCard)?SV.homeCard():''}
+    <button type="button" class="actcard a-tutor" data-act="mode" data-mode="tutor">
+      <span class="ac-ic">👩‍🏫</span>
+      <span class="ac-tx"><span class="ac-kick">AI 영어</span><b>AI 영어선생님</b><small>Ms. Emma · Mr. Alex와 영어로 대화해요</small></span>
+      <span class="ac-right"><span class="ac-go">수업 →</span></span>
+    </button>
+  </div>
+  ${(typeof lastStudyHtml==='function')?lastStudyHtml(lastInfo):''}
+  ${hwDone?`<button class="busstrip" data-act="bus">
+    <span class="bi">${busOfDay(0).e}</span>
+    <span class="bt"><b>오늘의 버스 상식</b>${busOfDay(0).t}</span>
+    <span class="ba">자세히 →</span>
+  </button>`:`<button class="busstrip today-lock" data-act="buslocked">
+    <span class="bi">🔒</span>
+    <span class="bt"><b>오늘의 버스 상식 · 버스 회사 사진</b>숙제를 끝내면 열려요 · ${hwd}/${goal}</span>
+    <span class="ba">숙제 풀기 →</span>
+  </button>`}
+  ${roadmapHomeBanner()}
+
+  <div class="sectitle home-sect"><h2>🧰 더 배우기</h2><span>암기 · 영어 · 토플 · 영상 프로그램</span></div>
+  <div class="morestack">
     ${(window.StudyMastery&&StudyMastery.homeBanner)?StudyMastery.homeBanner():''}
     ${(typeof toeflLearnCard==='function')?toeflLearnCard():''}
     ${(typeof eduLearnCard==='function')?eduLearnCard():''}
     ${(window.EP&&EP.homeHub)?EP.homeHub():''}
+  </div>
+
+  <section class="subjsect" aria-label="5과목 학습지">
+    <div class="sectitle home-sect"><h2>📚 5과목 학습지</h2><span>과목을 고르면 아래 단원 목차가 바뀌어요</span></div>
+    <div class="subjshelf" role="group" aria-label="5과목 학습지 선택">${subjCards}</div>
+    <div class="sectitle"><h2>${sj.icon} ${sj.name} 단원 목차</h2><span>${shown.length}개 단원${grade==='all'?' · 전 학년':' · '+gradeName(grade)}${isMath&&sem!=='all'?' · '+(SEMNAME[sem]||sem):''}</span><button type="button" class="chip rmchip" data-act="rmopen">🗺️ 전체 단원 로드맵</button></div>
     <div class="filterbar">
       <div class="gradebar" role="group" aria-label="학년 선택">${gradeChips}</div>
       <button class="hchip ${hardOnly?'on':''}" data-act="hardonly" aria-pressed="${hardOnly}">🔥 심화만 도전<span class="n">${hard}</span></button>
     </div>
     ${semTabs}
-    <div class="sectitle"><h2>${sj.icon} ${sj.name} · ${grade==='all'?'전 학년':gradeName(grade)}${isMath&&sem!=='all'?' · '+(SEMNAME[sem]||sem):''}</h2><span>${shown.length}단원 · 카드를 눌러 시작!</span></div>
-    ${shown.length?`<div class="ugrid">${cards}</div>`:`<div class="empty"><div class="e">🔥</div><h3 style="color:var(--ink);margin:8px 0 5px">이 조건에는 단원이 없어요</h3><p>학년 필터를 <b>전체</b>로 바꾸거나 심화 필터를 꺼 보세요.</p><div style="margin-top:14px"><button class="btn primary" data-act="grade" data-g="all">전체 학년 보기</button></div></div>`}`;
+    ${shown.length?`<div class="ugrid">${cards}</div>`:`<div class="empty"><div class="e">🔥</div><h3 style="color:var(--ink);margin:8px 0 5px">이 조건에는 단원이 없어요</h3><p>학년 필터를 <b>전체</b>로 바꾸거나 심화 필터를 꺼 보세요.</p><div style="margin-top:14px"><button class="btn primary" data-act="grade" data-g="all">전체 학년 보기</button></div></div>`}
+  </section>`;
 }
 function unitView(){
   const u=unitById(lv.unit); if(!u){lv.unit=null;return homeView();}
@@ -2338,7 +2756,7 @@ function partValue(el){
   if(k==='order') return [...el.querySelectorAll('.line .tok')].map(b=>b.dataset.tok).join(' ');
   return el.querySelector('input').value;
 }
-const PRAISE=['정답이에요! 완전 잘했어 👏','딱 맞았어! ⭐ 하나 더!','역시 지용이 👍','완벽해! 다음 문제로 가자!','우와, 이건 어려운 건데! 🎉','머리 좋은데? 😎'];
+const PRAISE=['정답이에요! 완전 잘했어 👏','딱 맞았어! ⭐ 하나 더!','역시 최고야 👍','완벽해! 다음 문제로 가자!','우와, 이건 어려운 건데! 🎉','머리 좋은데? 😎'];
 const CHEER=['거의 다 왔어! 힌트를 볼까?','음, 한 번 더 생각해 보자 💪','아까워! 계산을 다시 확인해 봐','조금만 더! 할 수 있어 😤'];
 
 function restoreCard(card){
@@ -2664,7 +3082,7 @@ function renderTrip(){
     <div class="sectitle"><h2>🎫 서울 여행권</h2><span>${unused.length?'사용할 곳을 정해 보세요':'버스 티켓 20장을 모으면 생겨요'}</span></div>
     ${unused.length?`<div class="passrow">${passCards}</div>`:`<div class="locked-banner"><span class="lk">🚌</span><div>지금 <b>${TR.tickets} / 20</b>장! 문제를 <b>${(20-TR.tickets)*3}</b>개 정도 더 풀면 여행권이 생겨요.</div></div>`}
     ${usedChips}
-    <div class="sectitle"><h2>📔 지용이 여행 일기</h2><span>${TR.posts.length}편</span></div>
+    <div class="sectitle"><h2>📔 ${esc(PROFILE_NAME)} 여행 일기</h2><span>${TR.posts.length}편</span></div>
     ${canWrite?`<div class="locked-banner" style="background:#eefaf3;border-color:#a7e3c8;color:#0b6b4e"><span class="lk">🔓</span><div><b>글쓰기가 열렸어요!</b> 여행권을 사용한 만큼 여행기를 쓸 수 있어요. (남은 권한 ${TR.credits}회)</div>
       <button class="btn primary" style="margin-left:auto" data-act="travelnew">✍️ 여행기 쓰기</button></div>`
     :`<div class="locked-banner"><span class="lk">🔒</span><div><b>글쓰기가 잠겨 있어요.</b><br>${used.length?'이번 여행기 권한을 다 썼어요. 다음 서울 여행권을 사용하면 또 쓸 수 있어요.':'버스 티켓 20개를 모아 서울 여행권을 사용하면 글쓰기가 열립니다.'}</div></div>`}
@@ -2743,7 +3161,7 @@ let chat=[], turn=0, listening=false, rec=null, busyAI=false;
 const scById=id=>TALK.find(s=>s.id===id);
 function renderTalkSub(){
   return `<div class="seg">
-      <button class="${TS.modeId==='kids'?'on':''}" data-act="talkmode" data-m="kids">👦 지용이</button>
+      <button class="${TS.modeId==='kids'?'on':''}" data-act="talkmode" data-m="kids">👦 ${esc(PROFILE_NAME)}</button>
       <button class="${TS.modeId==='adult'?'on':''}" data-act="talkmode" data-m="adult">🧑‍💼 성인·OPIc</button>
     </div>
     ${TS.sid?`<button class="chip" data-act="talkhome">← 시나리오 목록</button>`:''}
@@ -3576,6 +3994,7 @@ document.addEventListener('click',e=>{
   const act=t.dataset.act;
   /* 공통 */
   if(act==='mode'){ if(t.dataset.mode!=='hw') hwReturn=null; setMode(t.dataset.mode); return; }
+  if(act==='profileopen'){ openProfileModal(); return; }
   /* 학습 */
   if(act==='subj'){S.subj=t.dataset.subj;S.semTab='all';const _keepM=(lv.tab==='mastery');lv={tab:_keepM?'mastery':'learn',unit:null,step:0,review:null};saveS();document.body.dataset.subj=S.subj;if(_keepM&&window.StudyMastery&&StudyMastery.setSubject)StudyMastery.setSubject(S.subj);renderAll();window.scrollTo({top:0});}
   else if(act==='tab'){lv.tab=t.dataset.tab;lv.review=null;if(lv.tab==='learn')lv.unit=null;if(lv.tab==='mastery'&&window.StudyMastery&&StudyMastery.setSubject)StudyMastery.setSubject(S.subj);renderAll();window.scrollTo({top:0});}
@@ -3838,6 +4257,13 @@ $('#setSave').addEventListener('click',()=>{
   toast(TS.ai&&!TS.key?'키가 없어 내장 튜터로 대화해요':(TS.ai?'OpenAI 대화를 켰어요':'내장 튜터로 대화해요'));
 });
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');}));
+$('#profileClose').addEventListener('click',()=>$('#profileModal').classList.remove('show'));
+$('#profileSave').addEventListener('click',()=>{
+  saveProfile($('#profileInput').value);
+  $('#profileModal').classList.remove('show');
+  toast('학습자 이름을 "'+PROFILE_NAME+'"로 바꿨어요');
+});
+$('#profileInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#profileSave').click(); } });
 $('#exportBtn').addEventListener('click',()=>{
   $('#exportCode').value=buildExport();
   $('#exportModal').classList.add('show');
@@ -4421,7 +4847,7 @@ function homeworkSummary(){
   const m=hw.math.map(it=>it.step+'번').join(', ');
   const e=hw.eng.map(it=>it.step+'번').join(', ');
   const lines=[
-    '[지용이 오늘의 숙제] '+dateStr(),
+    '['+PROFILE_NAME+' 오늘의 숙제] '+dateStr(),
     '진행: '+p.done+' / '+p.total+(p.done>=p.total?' (완료 🎉'+(rec.at?' '+timeStr(rec.at)+'':'')+')':''),
     '수학: '+hw.math[0].unit.title+' '+m,
     '영어: '+hw.eng[0].unit.title+' '+e,
@@ -4659,7 +5085,7 @@ async function sendToDad(reqOnly){
   const txt=homeworkSummary();
   let shared=false;
   try{
-    if(navigator.share){ await navigator.share({title:'지용이 오늘의 숙제', text:txt}); shared=true; }
+    if(navigator.share){ await navigator.share({title:PROFILE_NAME+' 오늘의 숙제', text:txt}); shared=true; }
   }catch(e){}
   let copied=false;
   try{ await navigator.clipboard.writeText(txt); copied=true; }
@@ -4719,6 +5145,7 @@ document.body.dataset.mode='learn';
 $('#ttsBtn').textContent=TS.tts?'🔈':'🔇';
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=()=>{}; }
 syncRewards();
+applyProfileUI();
 renderAll();
 syncHomework();
 maybeShowHomework();
