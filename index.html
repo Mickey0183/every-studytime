@@ -564,6 +564,17 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .hcta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .hcta .btn{flex:1;min-width:130px;min-height:48px}
 .hcta .btn.ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+/* 이전 학습 완료 정보 (이어서 학습 아래) */
+.laststudy{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:16px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#dfe6ff;font-size:12.5px;line-height:1.45}
+.laststudy .lsb{flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.02em;padding:3px 8px;border-radius:99px;
+  background:rgba(126,224,211,.18);border:1px solid rgba(126,224,211,.32);color:#9ff0e4;white-space:nowrap}
+.laststudy .lst{min-width:0;flex:1 1 180px;font-weight:800;color:#fff;overflow-wrap:anywhere}
+.laststudy .lst b{color:#ffe08a}
+.laststudy .lsm{font-size:11.5px;color:#c3cee9;font-weight:800;white-space:nowrap}
+.laststudy .lsm b{color:#fff}
+.laststudy .lsbar{flex:1 1 100%;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.laststudy .lsbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7ee0d3,#a78bfa)}
 .hero2 .ringwrap{display:flex;align-items:center;gap:14px;justify-content:flex-start}
 .ring{width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;
   background:conic-gradient(#7ee0d3 var(--p),rgba(255,255,255,.14) 0)}
@@ -864,6 +875,10 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .hwlevel{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);
   border:1px solid rgba(255,255,255,.24);font-size:11.5px;font-weight:900;color:#eaf6ff;letter-spacing:-.1px}
 .hwlevelnote{margin-top:6px;font-size:11px;color:#9fb2cc;line-height:1.5}
+.hwrevnote{margin-top:7px;padding:7px 10px;border-radius:11px;background:rgba(255,224,138,.14);border:1px solid rgba(255,224,138,.3);
+  font-size:11.5px;font-weight:800;color:#ffe6a8;line-height:1.45}
+.hrev{display:inline-block;margin-right:3px;padding:1px 6px;border-radius:99px;background:#fff4e5;color:#b45309;font-size:10px;font-weight:900;vertical-align:middle}
+.hrow.done .hrev{background:#e6f8f1;color:#0b7c63}
 .hwclose{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.12);
   color:#fff;font-size:16px;font-weight:900;display:grid;place-items:center}
 .hwbody{padding:14px 16px 16px}
@@ -1271,6 +1286,9 @@ body[data-mode="learn"] .subjseg button.on{color:#fff}
   .gchip{min-height:36px;padding:0 11px;font-size:12.5px}
   .hchip{min-height:38px;padding:0 13px;font-size:12.5px}
   .hcta .btn{min-width:100%}
+  .laststudy{padding:9px 11px;gap:6px;font-size:12px}
+  .laststudy .lst{flex-basis:100%;font-size:12.5px}
+  .laststudy .lsm{white-space:normal}
 }
 
 /* 7) 개념 카드 리소스 박스 --------------------------------------- */
@@ -2031,14 +2049,63 @@ function renderLearn(){
   else if(lv.unit) html=unitView();
   else html=homeView();
   v.innerHTML=html;
-  if(lv.unit&&lv.step>=1){const uu=unitById(lv.unit); if(uu) S.last={id:lv.unit,step:Math.min(lv.step,uu.problems.length)};}
+  if(lv.unit&&lv.step>=1){const uu=unitById(lv.unit); if(uu){const st=Math.min(lv.step,uu.problems.length); if(!S.last||S.last.id!==lv.unit||S.last.step!==st||S.last.subj!==S.subj){S.last={id:lv.unit,step:st,subj:S.subj}; saveS();}}}
   if(lv.tab==='engplus'&&window.EP&&EP.afterRender) EP.afterRender();
   const pc=v.querySelector('.card.prob'); if(pc) restoreCard(pc);
   updateHwBadges();
 }
-function todaySolved(){const L=S.log[todayKey()]||{};return (L.solved||[]).length;}
-function streakDays(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const L=S.log[k];if(L&&(L.solved||[]).length){n++;d.setDate(d.getDate()-1);}else break;}return n;}
+function logSolvedCount(L){ if(!L) return 0; const set=new Set(); (L.solved||[]).forEach(id=>set.add(id)); (L.passed||[]).forEach(id=>set.add(id)); return set.size; }
+function todaySolved(){return logSolvedCount(S.log[todayKey()]);}
+function streakDays(){let n=0;const d=new Date();for(let i=0;i<400;i++){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(logSolvedCount(S.log[k])>0){n++;d.setDate(d.getDate()-1);}else break;}return n;}
 function firstUndone(subj){const us=DATA[subj].units;for(const u of us){const i=u.problems.findIndex(p=>!S.done[p.id]);if(i>=0)return {u,step:i+1};}return {u:us[0],step:1};}
+/* ── 이전 학습 완료 정보 (이어서 학습) ──
+   S.last = 마지막으로 공부하던 단원·문제 번호·과목 (localStorage jiyong.study.v1, 동기화 state.json study.last)
+   S.log  = 날짜별 풀이 기록. 최근에 문제를 푼 날짜는 S.log에서 찾는다. */
+function unitGlobalById(id){
+  if(!id) return null;
+  for(const k of Object.keys(DATA)){
+    const u=((DATA[k]&&DATA[k].units)||[]).find(x=>x.id===id);
+    if(u) return {u:u,k:k};
+  }
+  return null;
+}
+function gradeTotalDone(){
+  let done=0,total=0;
+  Object.keys(DATA).forEach(k=>{((DATA[k]&&DATA[k].units)||[]).forEach(u=>{(u.problems||[]).forEach(p=>{total++; if(S.done[p.id]) done++;});});});
+  return {done:done,total:total};
+}
+function latestStudyDay(){
+  const keys=Object.keys(S.log||{}).filter(k=>{const L=S.log[k]||{}; return ((L.solved||[]).length+(L.passed||[]).length)>0;}).sort();
+  return keys.length?keys[keys.length-1]:'';
+}
+function dayKeyLabel(k){
+  if(!k) return '';
+  const pr=k.split('-'); if(pr.length!==3) return k;
+  const y=+pr[0], m=+pr[1], d=+pr[2];
+  const now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()), t1=new Date(y,m-1,d);
+  const diff=Math.round((t0-t1)/86400000);
+  const base=m+'월 '+d+'일';
+  return diff===0?base+' (오늘)':diff===1?base+' (어제)':(diff>1?base+' ('+diff+'일 전)':base);
+}
+function lastStudyInfo(){
+  const g=(S.last&&S.last.id)?unitGlobalById(S.last.id):null;
+  if(!g) return null;
+  const u=g.u, step=Math.min(Math.max(1,+S.last.step||1),u.problems.length);
+  const sk=(S.last.subj&&DATA[S.last.subj])?S.last.subj:g.k;
+  const dk=latestStudyDay(), done=gradeTotalDone();
+  return {subj:sk, subjName:DATA[sk].name, icon:DATA[sk].icon, unit:u, step:step, prob:u.problems[step-1]||null,
+    dateKey:dk, dateText:dayKeyLabel(dk), done:done.done, total:done.total, subjDone:doneP(sk), subjTotal:totalP(sk)};
+}
+function lastStudyHtml(li){
+  if(!li) return '';
+  const pct=li.total?Math.round(li.done/li.total*100):0;
+  return `<div class="laststudy" id="lastStudyInfo">
+    <span class="lsb">🕘 이전 학습 완료</span>
+    <span class="lst">${li.icon} ${esc(li.subjName)} · ${li.unit.emoji||''} ${esc(li.unit.title)} <b>${li.step}번</b></span>
+    <span class="lsm">${li.dateText?esc(li.dateText)+' · ':''}누적 완료 <b>${li.done}</b>/${li.total}문항</span>
+    <span class="lsbar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+  </div>`;
+}
 /* ── v7 도우미: 학년·심화·리소스 ── */
 function gradeName(g){const m={g3:'3학년',g4:'4학년',g5:'5학년',g6:'6학년'};return m[g]||'전체';}
 const unitGrade=u=>u.grade||'g5';
@@ -2063,7 +2130,7 @@ function homeView(){
   const hwLv=hwTodayInfo();
   const ts=todaySolved();
   const next=firstUndone(S.subj);
-  const last=(S.last&&unitById(S.last.id))?{u:unitById(S.last.id),step:Math.min(Math.max(1,S.last.step||1),unitById(S.last.id).problems.length)}:null;
+  const lastInfo=lastStudyInfo();
   const hwDone=hwd>=goal;
   const isMath=S.subj==='math';
   const grade=S.grade||'all';
@@ -2120,10 +2187,11 @@ function homeView(){
           </div>
         </div>
         <div class="hcta">
-          <button class="btn primary" data-act="continue">${last?'이어서 학습 →':(next.u?'이어서 학습 →':'학습 시작 →')}</button>
+          <button class="btn primary" data-act="continue">${(lastInfo||next.u)?'이어서 학습 →':'학습 시작 →'}</button>
           ${hwDone?'<button class="btn ghost" data-act="hwresult">🎉 오늘 숙제 완료</button><a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>'
             :`<button class="btn ghost" data-act="hwopen">📅 오늘의 숙제 ${hwVP.rowsDone}/${hwVP.rows}</button><button class="btn ghost" data-act="aimode">✨ AI 문제</button>`}
         </div>
+        ${lastStudyHtml(lastInfo)}
         ${(typeof SV!=='undefined'&&SV.homeCard)?SV.homeCard():''}
         ${hwDone?`<button class="busstrip" data-act="bus">
           <span class="bi">${busOfDay(0).e}</span>
@@ -2138,7 +2206,7 @@ function homeView(){
       <div class="ringwrap glass">
         <div class="ring" style="--p:${pct}%"><div class="in"><div><b>${hwd}/${goal}</b><span>오늘의 숙제</span></div></div></div>
         <div class="rside"><b>${sj.icon} ${sj.name} ${us.length}단원 · ${t}문항</b>
-          ${last?'이어서: '+last.u.emoji+' '+last.u.title+' '+last.step+'번':'다음: '+(next.u?next.u.emoji+' '+next.u.title:'처음부터')}<br>${d>=t?'모든 문제를 해결했어요! 🏆':'남은 문제 '+(t-d)+'개'}<br><span class="hardside">🔥 심화 도전 ${hard}문항</span></div>
+          ${lastInfo?('이어서: '+lastInfo.icon+' '+lastInfo.unit.emoji+' '+esc(lastInfo.unit.title)+' '+lastInfo.step+'번'):('다음: '+(next.u?next.u.emoji+' '+next.u.title:'처음부터'))}<br>${d>=t?'모든 문제를 해결했어요! 🏆':'남은 문제 '+(t-d)+'개'}<br><span class="hardside">🔥 심화 도전 ${hard}문항</span></div>
       </div>
     </div></section>
     ${roadmapHomeBanner()}
@@ -2482,6 +2550,7 @@ function checkProblem(card){
     S.done[pid]=true; delete S.wrong[pid];
     if(firstTime) S.first[pid]=!wasFail;
     const firstTry=!!S.first[pid];
+    { const Lp=todayLog(); if(!Lp.passed.includes(pid))Lp.passed.push(pid); }   /* 오늘 푼 문제(처음 풀기·다시 풀기 모두) — 오늘 숙제 완료 판정 */
     if(firstTime){
       S.combo=(S.combo||0)+1;
       const L=todayLog(); if(!L.solved.includes(pid))L.solved.push(pid);
@@ -2589,7 +2658,7 @@ function loadTR(){try{const d=JSON.parse(localStorage.getItem(TRKEY)||'{}');
 let TR=loadTR();
 function saveTR(){try{localStorage.setItem(TRKEY,JSON.stringify(TR));return true;}catch(e){toast('저장 공간이 부족해요. 사진 수를 줄이거나 지운 뒤 다시 저장해 주세요.');return false;}}
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-function todayLog(){const k=todayKey(); const L=S.log[k]||(S.log[k]={solved:[],units:{},tickets:0}); L.solved=L.solved||[];L.units=L.units||{};L.tickets=L.tickets||0; return L;}
+function todayLog(){const k=todayKey(); const L=S.log[k]||(S.log[k]={solved:[],passed:[],units:{},tickets:0}); L.solved=L.solved||[];L.passed=L.passed||[];L.units=L.units||{};L.tickets=L.tickets||0; return L;}
 function addTickets(n,why){
   if(n<=0)return;
   TR.tickets+=n; todayLog().tickets+=n; saveS();
@@ -3634,8 +3703,10 @@ document.addEventListener('click',e=>{
   else if(act==='next'){ if(lv.review){lv.review=null;renderAll();} else if(lv.tab==='ai'){generateAI();} else {lv.step++;renderLearn();} }
   else if(act==='continue'){
     let target=null;
-    if(S.last&&S.last.id){const u=unitById(S.last.id);if(u)target={u,step:Math.min(Math.max(1,S.last.step||1),u.problems.length)};}
+    const li=lastStudyInfo();
+    if(li){ if(S.subj!==li.subj){S.subj=li.subj; document.body.dataset.subj=S.subj;} target={u:li.unit,step:li.step}; }
     const n=target||firstUndone(S.subj);
+    saveS();
     lv.tab='learn';lv.unit=n.u.id;lv.step=n.step;lv.review=null;renderAll();window.scrollTo({top:0});
   }
   else if(act==='aimode'){lv.tab='ai';lv.review=null;renderAll();window.scrollTo({top:0});}
@@ -3904,28 +3975,62 @@ function hwTodayInfo(){
   return {lv:lv, title:def.title, desc:def.desc, label:'Lv.'+lv+' · '+def.title, solved:cur.solved, days:cur.days, nextText:nextText};
 }
 function hwGradeOfLevel(lv){return lv<=2?'g5':'g6';}
+/* ── 오늘 숙제 '오늘 완료' 판정과 '새 문제' 우선 선택 ──
+   · 예전에 이미 끝낸 문제(S.done)는 아침에 배정돼도 '오늘 푼 것'이 아니다 →
+     오늘 날짜(todayKey())의 풀이 기록 S.log[오늘].solved(처음 풀기) · passed(다시 풀기 포함)에 있어야 오늘 숙제 완료로 인정.
+   · 오늘 숙제는 아직 안 푼 문제(!S.done)가 남은 단원·문제에서 우선 고른다.
+     오늘 처음 푼 문제는 S.log[오늘].solved에 남아 '새 문제' 집합이 하루 동안 그대로 유지되므로,
+     문제를 풀어도 오늘 배정이 바뀌지 않는다. */
+function hwTodayLog(){ return (S.log&&S.log[todayKey()])||{}; }
+function hwPoolFreshP(p){
+  if(!S.done[p.id]) return true;
+  return (hwTodayLog().solved||[]).includes(p.id);
+}
+function hwFreshCount(u){ return (u.problems||[]).filter(hwPoolFreshP).length; }
+function hwUnitHasFresh(u){ return hwFreshCount(u)>0; }
+function hwPassedToday(pid){
+  if(!S.done[pid]) return false;
+  const L=hwTodayLog();
+  return (L.solved||[]).includes(pid)||(L.passed||[]).includes(pid);
+}
+function hwItemDone(it){ return !!(it&&it.prob&&hwPassedToday(it.prob.id)); }
+function hwPickUnit(subj, lv, seed, salt, count){
+  const all=DATA[subj].units||[];
+  const g=hwGradeOfLevel(lv), need=Math.max(1,+count||1);
+  let units=all.filter(u=>unitGrade(u)===g);
+  if(!units.length) units=all;
+  /* ① 오늘 배정할 만큼 새 문제가 남은 단원 → ② 그래도 새 문제가 남은 단원
+     ③ 이 학년을 다 끝냈으면 다른 학년의 미완료 단원 → ④ 모든 문제를 끝냈으면 그 학년 단원을 복습으로 */
+  let pool=units.filter(u=>hwFreshCount(u)>=need);
+  if(!pool.length) pool=units.filter(hwUnitHasFresh);
+  if(!pool.length){
+    const other=all.filter(u=>unitGrade(u)!==g&&hwUnitHasFresh(u));
+    if(other.length){ pool=other.filter(u=>hwFreshCount(u)>=need); if(!pool.length) pool=other; }
+    else pool=units;
+  }
+  return pool[(seed*salt+1)%pool.length];
+}
 function hwPickFromUnit(u, lv, count, seed, salt){
   const ps=u.problems||[];
+  const fresh=ps.filter(hwPoolFreshP);                         /* 아직 안 푼(오늘 처음 푼 포함) 문제 */
   const isBase=p=>!p.hard && (p.tag||'')==='기본 확인';
   let main=[], filler=[];
-  if(lv===1){ main=ps.filter(isBase); filler=ps.filter(p=>!isBase(p)); }                 /* 5학년 기본 확인 위주 */
-  else if(lv===2){ main=ps.filter(p=>p.hard||!isBase(p)); filler=ps.filter(isBase); }   /* 5학년 생각 넓히기·심화 위주 */
-  else { main=ps.filter(p=>!p.hard); filler=ps.filter(p=>p.hard); }                      /* 6학년 선행 입문: 심화 제외 */
+  if(lv===1){ main=fresh.filter(isBase); filler=fresh.filter(p=>!isBase(p)); }                 /* 5학년 기본 확인 위주 */
+  else if(lv===2){ main=fresh.filter(p=>p.hard||!isBase(p)); filler=fresh.filter(isBase); }   /* 5학년 생각 넓히기·심화 위주 */
+  else { main=fresh.filter(p=>!p.hard); filler=fresh.filter(p=>p.hard); }                      /* 6학년 선행 입문: 심화 제외 */
   const picked=[]; const seen=new Set();
   const add=(arr,need,off)=>{ for(let i=0;i<arr.length&&need>0;i++){ const p=arr[(off+i)%arr.length]; if(!seen.has(p.id)){ seen.add(p.id); picked.push(p); need--; } } return need; };
   let need=add(main,count,(seed*(salt+2)+salt)%Math.max(1,main.length));
   if(need>0) need=add(filler,need,(seed*(salt+3)+salt)%Math.max(1,filler.length));
-  if(need>0) need=add(ps,need,(seed*(salt+4)+salt)%Math.max(1,ps.length));
-  return picked.map(p=>{const idx=u.problems.indexOf(p); return {unit:u,prob:p,step:idx+1};}).sort((a,b)=>a.step-b.step);
+  if(need>0) need=add(fresh,need,(seed*(salt+4)+salt)%Math.max(1,fresh.length));
+  if(need>0) need=add(ps,need,(seed*(salt+5)+salt)%Math.max(1,ps.length));                    /* 새 문제가 모자랄 때만 복습 */
+  return picked.map(p=>{const idx=u.problems.indexOf(p); return {unit:u,prob:p,step:idx+1,review:!hwPoolFreshP(p)};}).sort((a,b)=>a.step-b.step);
 }
 function todayHomework(){
   const seed=daySeed();
   const lv=(typeof hwTodayInfo==='function')?hwTodayInfo().lv:1;
   function pickN(subj,count,salt,level){
-    const g=hwGradeOfLevel(level);
-    let units=DATA[subj].units.filter(u=>unitGrade(u)===g);
-    if(!units.length) units=DATA[subj].units;
-    const u=units[(seed*salt+1)%units.length];
+    const u=hwPickUnit(subj,level,seed,salt,count);
     return hwPickFromUnit(u,level,count,seed,salt);
   }
   return {math:pickN('math',3,1,lv),eng:pickN('eng',2,5,lv),level:lv};
@@ -3933,8 +4038,9 @@ function todayHomework(){
 function hwItems(){const h=todayHomework();return h.math.concat(h.eng);}
 function hwProgress(){
   const items=hwItems();
-  const done=items.filter(it=>S.done[it.prob.id]).length;
-  return {done,total:items.length,items};
+  const done=items.filter(hwItemDone).length;
+  const review=items.filter(it=>it.review&&!hwItemDone(it)).length;
+  return {done,total:items.length,items,review:review};
 }
 function syncHomework(){
   const p=hwProgress(), h=loadHW(), key='d'+daySeed();
@@ -3961,17 +4067,17 @@ function busOfDay(off){
   return BUS[(i+BUS.length)%BUS.length];
 }
 function hwRowHtml(it,key){
-  const done=!!S.done[it.prob.id];
+  const done=hwItemDone(it);
   const q=noCircle(plainQ(it.prob.parts[0].q));
   return `<button class="hrow ${done?'done':''}" data-act="hwgo" data-subj="${key}" data-id="${it.unit.id}" data-step="${it.step}">
     <span class="hchk">${done?'✓':''}</span>
-    <span class="hnm"><b>${it.step}번 문제</b> ${esc(q).slice(0,34)}${q.length>34?'…':''}</span>
+    <span class="hnm"><b>${it.step}번 문제</b>${it.review?` <span class="hrev">${done?'복습 완료':'복습'}</span>`:''} ${esc(q).slice(0,34)}${q.length>34?'…':''}</span>
     <span class="hgo">${done?'보기':'풀기'}</span>
   </button>`;
 }
 function hwGroupHtml(label,key,list){
   const unit=list[0].unit;
-  const on=list.filter(it=>S.done[it.prob.id]).length;
+  const on=list.filter(hwItemDone).length;
   return `<div class="hwgroup">
     <div class="hgt"><span>${label}</span><b>${unit.emoji} ${unit.title}</b><em>${on}/${list.length}</em></div>
     ${currOf(unit)?`<div class="hcurr">🏫 ${currInline(unit)}</div>`:''}
@@ -4016,6 +4122,7 @@ function hwModalHtml(){
         :'<h2 id="hwTitle">📅 오늘의 핵심 숙제</h2>\n      <p>핵심 숙제는 수학 3문제 + 영어 2문제! 5문제를 마치면 버스가 열려요. 전과목·영단어 체크리스트는 📅 오늘의 숙제 메뉴에서!</p>'}
       <div class="hwlevel" id="hwLevel">🎚️ ${hl.label} <span>· ${hl.desc}</span></div>
       <div class="hwlevelnote">${hl.nextText}${hl.next?' · 지금 누적 '+hl.solved+'문제 · 숙제 완료 '+hl.days+'일':''}</div>
+      ${(!doneAll&&p.review>0)?`<div class="hwrevnote">📎 오늘 배정된 문제 중 ${p.review}개는 이미 배운 복습 문제예요. 오늘 다시 풀면 숙제 완료로 인정돼요!</div>`:''}
       <div class="hwprog"><div class="hwbar"><i style="width:${pct}%"></i></div><b>${p.done} / ${p.total}</b></div>
       ${(typeof SV!=='undefined'&&SV.hwCard)?SV.hwCard():''}
       <button class="hwvlinkto" type="button" data-act="hwopenlist">📋 전과목 5과목 + 영단어 체크리스트 보기 →</button>
@@ -4123,12 +4230,10 @@ let RM={subj:'all',grade:'all'};               /* 로드맵 필터 */
 
 /* ── 오늘의 전과목 숙제 (날짜 시드로 매일 같은 단원·문제가 배정된다) ── */
 function todayExtraHomework(){
-  const seed=daySeed(), lv=hwTodayInfo().lv, g=hwGradeOfLevel(lv), out={};
+  const seed=daySeed(), lv=hwTodayInfo().lv, out={};
   Object.keys(HW_EXTRA_PICK).forEach((subj,i)=>{
     const count=HW_EXTRA_PICK[subj], salt=7+i*2;
-    let units=DATA[subj].units.filter(u=>unitGrade(u)===g);
-    if(!units.length) units=DATA[subj].units;
-    const u=units[(seed*salt+1)%units.length];
+    const u=hwPickUnit(subj,lv,seed,salt,count);
     out[subj]=hwPickFromUnit(u,lv,count,seed,salt);
   });
   return out;
@@ -4150,10 +4255,10 @@ function hwVocabInfo(){ try{ if(window.SV&&SV.todaysInfo) return SV.todaysInfo()
 function hwAllProgress(){
   const subj=hwAllSubjects();
   const items=[].concat.apply([],subj.map(s=>s.items));
-  const done=items.filter(it=>S.done[it.prob.id]).length;
+  const done=items.filter(hwItemDone).length;
   const vocab=hwVocabInfo(), vocabOk=!!(vocab&&vocab.passed);
   const rows=subj.length+1;
-  const rowsDone=subj.filter(s=>s.items.length&&s.items.every(it=>S.done[it.prob.id])).length+(vocabOk?1:0);
+  const rowsDone=subj.filter(s=>s.items.length&&s.items.every(hwItemDone)).length+(vocabOk?1:0);
   const pct=items.length?Math.round(done/items.length*100):0;
   return {subj:subj,items:items,done:done,total:items.length,pct:pct,vocab:vocab,vocabOk:vocabOk,rows:rows,rowsDone:rowsDone,allDone:rowsDone>=rows};
 }
@@ -4168,20 +4273,20 @@ function hwProbLabel(it){
   try{ const p=it.prob, q=(p.parts&&p.parts[0]&&p.parts[0].q)||p.q||''; return String(noCircle(plainQ(q))).replace(/\s+/g,' ').trim(); }catch(e){ return ''; }
 }
 function hwvRowHtml(it,key){
-  const done=!!S.done[it.prob.id], q=hwProbLabel(it);
+  const done=hwItemDone(it), q=hwProbLabel(it);
   return `<button type="button" class="hrow ${done?'done':''}" data-act="hwpick" data-subj="${key}" data-id="${it.unit.id}" data-step="${it.step}">
     <span class="hchk">${done?'✓':''}</span>
-    <span class="hnm"><b>${it.step}번 문제</b> ${esc(q).slice(0,40)}${q.length>40?'…':''}</span>
+    <span class="hnm"><b>${it.step}번 문제</b>${it.review?` <span class="hrev">${done?'복습 완료':'복습'}</span>`:''} ${esc(q).slice(0,40)}${q.length>40?'…':''}</span>
     <span class="hgo">${done?'다시':'풀기'}</span>
   </button>`;
 }
 function hwvSubjCard(s){
   const its=s.items; if(!its.length) return '';
-  const unit=its[0].unit, total=its.length, done=its.filter(it=>S.done[it.prob.id]).length;
+  const unit=its[0].unit, total=its.length, done=its.filter(hwItemDone).length;
   const pct=total?Math.round(done/total*100):0;
   const cls=done>=total?'done':(done>0?'mid':'');
   const st=done>=total?'<span class="hwst ok">✅ 완료</span>':(done>0?`<span class="hwst mid">🟡 ${done}/${total}</span>`:'<span class="hwst todo">⬜ 진행 전</span>');
-  const first=its.find(it=>!S.done[it.prob.id])||its[0];
+  const first=its.find(it=>!hwItemDone(it))||its[0];
   const label=(s.k==='math'||s.k==='eng')?'오늘 핵심 숙제':'전과목 숙제';
   return `<article class="hwvcard ${cls}" data-hwrow="${s.k}">
     <div class="hwvc-head">
@@ -4501,7 +4606,7 @@ function ansToday(){
 function syncPayload(type){
   return {v:1, app:'every-studytime', name:'Kevin', type:type, sentAt:new Date().toISOString(),
     record:{
-      study:{done:S.done,wrong:S.wrong,combo:S.combo,log:S.log,rew:S.rew,first:S.first||{},att:S.att||{},ans:ansToday()},
+      study:{done:S.done,wrong:S.wrong,combo:S.combo,log:S.log,rew:S.rew,first:S.first||{},att:S.att||{},last:S.last||null,ans:ansToday()},
       reward:{tickets:TR.tickets,credits:TR.credits,
         passes:TR.passes.map(p=>({id:p.id,place:p.place,status:p.status,createdAt:p.createdAt})),
         posts:TR.posts.map(p=>({id:p.id,title:p.title,place:p.place,date:p.date,createdAt:p.createdAt}))},
@@ -4572,6 +4677,7 @@ async function hydrateFromServerIfEmpty(){
     S.rew=(r.study.rew&&typeof r.study.rew==='object')?r.study.rew:{sets:{},units:{}};
     S.first=Object.assign({},r.study.first||{});
     S.att=Object.assign({},r.study.att||{});
+    if(r.study.last&&r.study.last.id&&unitGlobalById(r.study.last.id)) S.last={id:r.study.last.id,step:r.study.last.step||1,subj:r.study.last.subj||unitGlobalById(r.study.last.id).k};
     saveS();
     const rw=r.reward||{};
     TR.tickets=Number(rw.tickets)||0; TR.credits=Number(rw.credits)||0;
