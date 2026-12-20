@@ -1,6 +1,16 @@
 # Every Studytime
 
-지용이 5·6학년 선행 학습 + AI 영어 대화 + AI 외국인 영어 선생님 + 스파르타 영단어 + 필수암기 15단계 + OPIc AL + TOEFL Junior 기초. 검색 노출 차단(noindex), 가족 전용.
+지용이 5·6학년 선행 학습 + AI 영어 대화 + AI 외국인 영어 선생님 + 스파르타 영단어 + 필수암기 15단계 + OPIc AL + TOEFL Junior 기초 + 전 과목 교육동영상. 검색 노출 차단(noindex), 가족 전용.
+
+## v4.6 (2026-12-20) — 🎬 전 과목 교육동영상 · 토플 주니어 추천 영상
+- **🎬 전 과목 교육동영상 (`edu-videos-data.js` · `edu-videos.js` · `edu-videos.css`)** — 메인 탭은 늘리지 않고(6개 유지) `지용이 학습` 홈의 **🎬 전 과목 교육동영상** 카드와 학습 서브바의 **🎬 전 과목 영상** 칩으로 바로 들어갑니다(`videos` 서브 화면, `← 지용이 학습`으로 복귀).
+  - **5과목 필터** — 전체 · 🧮 수학(9) · 🔤 영어(7) · 📖 국어(5) · 🏛️ 사회(8) · 🔬 과학(6) = **35개 영상**. 4~6학년 핵심 개념 위주로 골랐습니다 — 수학: 약수·배수, 최대공약수·최소공배수, 약분·통분, 대분수의 덧셈, 원뿔·원기둥, 공간과 입체, 규칙과 대응 / 국어: 글을 요약해요, 속담, 중심 생각 찾기, 한글 맞춤법, 토론 / 사회: 단군 신화와 고조선, 근초고왕, 광개토대왕, 세종대왕, 우리나라의 지형, 팔만대장경, 구석기·신석기 / 과학: 용해와 용액, 밤하늘 관찰, 태양계, 다양한 생물과 우리 생활 / 영어: 문장 기초, 축약형, be동사, 전치사, 기초 회화, 영어로 배우는 분수.
+  - **영상 카드** — 과목·단원 칩, 길이, 제목·채널, `💡 왜 보면 좋은지`, 핵심 개념 3개, `▶ 여기서 보기`(누를 때만 `youtube-nocookie.com/embed` 재생) + `유튜브에서 보기 ↗` 폴백. 보면 `✅ 봤어요` 배지가 붙고 `localStorage 'jiyong.eduvideos.v1'`에 기기별로 저장합니다.
+  - **영상 검증** — 새로 넣은 35개(토플 주니어 13개 포함) 모든 YouTube ID를 `https://www.youtube.com/oembed?url=...&format=json`으로 조회해 실존 여부 · 정확한 제목 · 채널명 · 임베드 가능 여부를 확인했습니다. oEmbed가 401을 돌려준(임베드 불가) 후보는 데이터에서 제외했습니다.
+- **🎬 토플 주니어 추천 영상 (`toefl-junior-data.js` · `toefl-junior.js` · `toefl-junior.css`)** — TOEFL Junior 홈의 `📚 영역별 기초 연습` 아래에 **🎬 토플 주니어 추천 영상** 섹션을 더했습니다.
+  - **영역 필터** — 전체 · 🎧 듣기(5) · ✏️ 어법·어휘(5) · 📖 독해(3) = **13개 영상**. 듣기: Master TOEFL Junior Basic A2 Unit 1(Main Idea)·Unit 2(Detail)·Diagnostic Test 13문항·Full Listening Practice Test 1·초등 영어 필수 회화 252개 듣기 / 어법·어휘: TOEFL Junior Basic Language Form & Meaning 1강·Agreement·Tenses, Sentence Song·Contractions / 독해: TOEFL Junior Basic Reading Main ideas·Detail questions·Vocabulary questions.
+  - 같은 카드 형식(제목·채널, `💡` 한 줄 설명, 핵심 포인트, `▶ 여기서 보기` 임베드 + `유튜브에서 보기 ↗`). 보면 `✅ 봤어요`가 붙고 `localStorage 'jiyong.toefl.videos.v1'`에 저장합니다. 영역 필터·영상 열기는 `TJ.state.videoCat` · `TJ.state.openVideo`.
+- 기존 5과목·숙제·필수암기 15단계·스파르타 영단어·AI 영어선생님·영어 기초(English Plus)·OPIc·버스 지도 기능은 그대로입니다. `gh-pages` 배포는 하지 않았습니다(승인 후).
 
 ## v4.5 (2026-12-19) — 과목별 필수암기 15단계 · 정답 오류 전수 수정 · 영어 선생님/Leo 목소리
 - **🧠 필수암기 15단계 → 과목별 15단계 (5과목 × 15 = 75단계)** — 상단 과목 탭을 고르고 `🧠 필수암기 15단계`를 누르면 그 과목의 15단계 로드맵이 바로 열립니다. 로드맵 안의 과목 전환 칩(`수학·영어·국어·사회·과학`)으로 다른 과목 15단계로 바로 옮길 수 있어요.

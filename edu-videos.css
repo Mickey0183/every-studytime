@@ -1,0 +1,83 @@
+/* ═══════════════════════════════════════════════════════════════
+   Every Studytime · 🎬 전 과목 교육동영상 스타일 (ev- 접두사)
+   ═══════════════════════════════════════════════════════════════ */
+body[data-mode="videos"]{--indigo:#4f46e5;--violet:#7c3aed;--soft:#ecebff;--soft2:#f7f6ff}
+
+.ev-wrap{max-width:900px;margin:0 auto}
+
+/* ───────── 히어로 ───────── */
+.ev-hero{position:relative;overflow:hidden;border-radius:26px;padding:clamp(18px,3vw,30px);
+  background:linear-gradient(135deg,#1e1b4b,#4338ca 58%,#6d5ef2);color:#fff;
+  box-shadow:0 24px 46px -30px rgba(30,27,75,.9)}
+.ev-hero::after{content:"";position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,224,138,.42),rgba(255,224,138,0) 70%)}
+.ev-hero>*{position:relative;z-index:1}
+.ev-eyebrow{font-size:11.5px;font-weight:900;letter-spacing:.16em;color:#ffe08a}
+.ev-hero h1{font-size:clamp(21px,3vw,29px);letter-spacing:-.7px;line-height:1.3;margin-top:7px}
+.ev-hero p{color:#d9dcff;font-size:13.5px;margin-top:8px;max-width:640px;line-height:1.62}
+.ev-hstats{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;font-size:12px;color:#d3d6ff}
+.ev-hstats span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 11px}
+.ev-hstats b{color:#fff}
+
+/* ───────── 과목 필터 ───────── */
+.ev-filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 12px}
+.ev-filter{min-height:42px;padding:0 13px;border-radius:999px;background:#fff;border:1.5px solid #dfe3f5;
+  font-weight:800;font-size:13px;color:#4c5576}
+.ev-filter em{font-style:normal;font-size:11.5px;color:#8b93ad}
+.ev-filter.on{background:#312e81;border-color:#312e81;color:#fff}
+.ev-filter.on em{color:#c7d2fe}
+
+/* ───────── 영상 카드 ───────── */
+.ev-list{display:grid;gap:11px}
+.ev-card{background:#fff;border:1px solid #e9ecf7;border-radius:22px;padding:14px;
+  box-shadow:0 1px 2px rgba(14,23,38,.04),0 10px 24px -18px rgba(14,23,38,.28)}
+.ev-card.open{border-color:#c7d2fe;box-shadow:0 12px 30px -18px rgba(79,70,229,.55)}
+.ev-ctop{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.ev-subj{font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;background:#eef1ff;color:#3730a3}
+.ev-subj.sj-math{background:#e8f0ff;color:#1d4ed8}
+.ev-subj.sj-eng{background:#e2f6f1;color:#0b7c72}
+.ev-subj.sj-kor{background:#fff1e4;color:#c2410c}
+.ev-subj.sj-soc{background:#f3e8ff;color:#6b21a8}
+.ev-subj.sj-sci{background:#e6f8f1;color:#0b7c5f}
+.ev-topic{font-size:10.5px;font-weight:800;color:#5b6784;background:#f1f4f9;border-radius:999px;padding:2px 8px}
+.ev-dur{font-size:10.5px;font-weight:800;color:#6b7b94;background:#f1f4f9;border-radius:999px;padding:2px 8px}
+.ev-seen{font-size:10.5px;font-weight:900;color:#0b7c5f;background:#dcf5ea;border-radius:999px;padding:2px 8px}
+.ev-ctitle{display:flex;align-items:flex-start;gap:9px}
+.ev-emoji{font-size:25px;line-height:1.2}
+.ev-ctitle b{display:block;font-size:15.5px;letter-spacing:-.3px;line-height:1.35;color:#0e1726;overflow-wrap:anywhere}
+.ev-ctitle span{display:block;font-size:12px;font-weight:800;color:#7c8aa0;margin-top:2px;overflow-wrap:anywhere}
+.ev-why{font-size:13px;color:#4d5f79;line-height:1.55;margin-top:8px;overflow-wrap:anywhere}
+.ev-keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ev-klb{font-size:10.5px;font-weight:900;color:#4338ca;background:#ecebff;border-radius:999px;padding:3px 8px}
+.ev-key{font-size:12px;font-weight:800;color:#1d3b6e;background:#f1f6ff;border:1px solid #dbe7fb;border-radius:999px;padding:3px 9px;overflow-wrap:anywhere}
+.ev-frame{margin-top:11px;border-radius:16px;overflow:hidden;background:#0e1726;aspect-ratio:16/9;width:100%}
+.ev-frame iframe{display:block;width:100%;height:100%;border:0}
+.ev-cacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.ev-cacts .ev-btn{flex:1 1 140px}
+.ev-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 17px;border-radius:14px;
+  font-weight:900;font-size:13.5px;white-space:nowrap;text-decoration:none;transition:.16s}
+.ev-btn:active{transform:scale(.98)}
+.ev-btn.primary{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 10px 20px -12px rgba(79,70,229,.95)}
+.ev-btn.ghost{background:#fff;border:1.5px solid #dfe8f0;color:#46536b}
+.ev-note{font-size:11.5px;color:#8b97ad;margin:14px 2px 0;line-height:1.6}
+.ev-note b{color:#51617c}
+
+/* ───────── 학습 홈 진입 카드 ───────── */
+.ev-entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;text-align:left;margin:14px 0 4px;padding:14px 16px;
+  border-radius:20px;background:linear-gradient(135deg,#eef0ff,#fff 70%);border:1.5px solid #cfd2ff;
+  box-shadow:0 8px 20px -16px rgba(79,70,229,.55);transition:.16s}
+.ev-entry:active{transform:scale(.99)}
+.ev-entry-ic{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;font-size:23px;
+  background:#fff;border:1px solid #d9dcff}
+.ev-entry-tx{flex:1 1 200px;min-width:0;display:block}
+.ev-entry-tx b{display:block;font-size:15px;letter-spacing:-.2px;color:#231f5e}
+.ev-entry-tx>small{display:block;font-size:12.5px;color:#5b6185;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.ev-entry-meta{text-align:right;font-size:11.5px;font-weight:800;color:#4f46e5;white-space:nowrap;margin-left:auto}
+.ev-entry-meta em{display:block;font-style:normal;font-weight:900;font-size:12.5px;color:#4338ca;margin-top:3px}
+
+@media (max-width:600px){
+  .ev-hero{padding:18px 16px;border-radius:22px}
+  .ev-card{padding:13px;border-radius:20px}
+  .ev-cacts .ev-btn{flex:1 1 100%}
+  .ev-entry{padding:13px 14px}
+}
