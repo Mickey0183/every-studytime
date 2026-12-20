@@ -28,6 +28,18 @@ body[data-mode="toefl"]{--indigo:#2563eb;--violet:#3b82f6;--soft:#eaf1ff;--soft2
 .tj-mini-tx b small{font-weight:800;color:#b37700;font-size:11.5px;margin-left:4px}
 .tj-mini-tx>span{display:block;font-size:12.5px;color:#7c6a4a;margin-top:2px;line-height:1.5}
 .tj-mini-go{font-size:12.5px;font-weight:900;color:#b37700;white-space:nowrap}
+.tj-minis{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+.tj-minis .tj-mini{margin-top:0}
+.tj-mini.set2{background:linear-gradient(135deg,#e9fbf2,#fff 65%);border-color:#a9e8c9;box-shadow:0 8px 20px -16px rgba(0,150,90,.55)}
+.tj-mini.set2 .tj-mini-ic{background:#fff;border-color:#b9ecd2}
+.tj-mini.set2 .tj-mini-tx b{color:#0b5e3c}
+.tj-mini.set2 .tj-mini-tx b small,.tj-mini.set2 .tj-mini-go{color:#0f8a5a}
+.tj-mini.set2 .tj-mini-tx>span{color:#4b6e5e}
+.tj-mini.random{background:linear-gradient(135deg,#f1efff,#fff 65%);border-color:#cfc7fb;box-shadow:0 8px 20px -16px rgba(90,80,210,.55)}
+.tj-mini.random .tj-mini-ic{background:#fff;border-color:#dcd6fc}
+.tj-mini.random .tj-mini-tx b{color:#3a2b8c}
+.tj-mini.random .tj-mini-tx b small,.tj-mini.random .tj-mini-go{color:#5f4fd0}
+.tj-mini.random .tj-mini-tx>span{color:#5d5a82}
 
 /* ───────── 영역 카드 ───────── */
 .tj-pgrid{display:grid;grid-template-columns:1fr;gap:10px}
@@ -195,6 +207,8 @@ body[data-mode="toefl"]{--indigo:#2563eb;--violet:#3b82f6;--soft:#eaf1ff;--soft2
   .tj-pgrid{grid-template-columns:repeat(3,1fr)}
   .tj-pcard{flex-direction:column;align-items:flex-start}
   .tj-pgo{align-self:flex-end}
+  .tj-minis{grid-template-columns:1fr 1fr}
+  .tj-minis .tj-mini.random{grid-column:1 / -1}
 }
 @media (max-width:600px){
   .tj-hero h1{font-size:20px}

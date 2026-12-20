@@ -2,13 +2,16 @@
    Every Studytime · 🎓 TOEFL Junior 기초 입문 — 문항 데이터
    초4~5 지용이가 TOEFL Junior(토플 주니어) 유형에 처음 익숙해지는 기본 세트.
 
-   · Part 1 Listening Comprehension (듣기)  — 6문항
-       교실 안내문 2 · 친구 대화 2 · 짧은 미니 강의 2
-   · Part 2 Language Form & Meaning (어법·어휘) — 12문항
-       이메일 · 안내문 · 짧은 이야기, 글마다 빈칸 (1)~(4)
-   · Part 3 Reading Comprehension (독해) — 6문항
-       학교 공지문 · 안내 전단지 · 초등 과학 지문, 지문마다 2문항
-   · 기초 미니 테스트 — 듣기 3 + 어법 4 + 독해 3 = 10문항 (mini 배열의 문제 id 순서)
+   · Part 1 Listening Comprehension (듣기)  — 12문항
+       교실 안내문 4 · 친구 대화 4 · 짧은 미니 강의 4 (l1~l12)
+   · Part 2 Language Form & Meaning (어법·어휘) — 24문항
+       이메일 · 안내문 · 짧은 이야기 6편, 글마다 빈칸 (1)~(4) (g1~g6)
+   · Part 3 Reading Comprehension (독해) — 12문항
+       공지문 · 전단지 · 기사 · 초등 과학 지문 6편, 지문마다 2문항 (r1~r6)
+   · 기초 미니 테스트 — Set 1: 듣기 3 + 어법 4 + 독해 3 = 10문항 (mini)
+                        Set 2: 새 문제 중심 10문항 (mini2)
+                        랜덤: 48문항 중 듣기 3 + 어법 4 + 독해 3을 새로 뽑기 (toefl-junior.js)
+   · 총 48문항 (24문항 × 2배 확장, 2026-12-20)
 
    문항 형식
    - listening group: { id, kind, icon, badge, audio, items:[{ id, q, qKo, choices, ans, ex }] }
@@ -20,8 +23,10 @@ window.TJ_DATA = {
   version: 1,
   title: 'TOEFL Junior 기초 입문',
 
-  /* 기초 미니 테스트: 듣기 3(안내문·대화·강의) + 어법 4(이메일 빈칸) + 독해 3(지문마다 1문항) */
+  /* 기초 미니 테스트 Set 1(기존): 듣기 3(안내문·대화·강의) + 어법 4(이메일 빈칸) + 독해 3(지문마다 1문항) */
   mini: ['l1-1', 'l3-1', 'l5-1', 'g1-1', 'g1-2', 'g1-3', 'g1-4', 'r1-2', 'r2-2', 'r3-2'],
+  /* 기초 미니 테스트 Set 2(새 문제 중심): 듣기 3 + 어법 4 + 독해 3 = 10문항 */
+  mini2: ['l7-1', 'l9-1', 'l11-1', 'g4-1', 'g4-3', 'g5-2', 'g6-1', 'r4-2', 'r5-1', 'r6-2'],
 
   parts: [
     /* ───────────────────────── PART 1 · Listening ───────────────────────── */
@@ -112,6 +117,90 @@ window.TJ_DATA = {
               choices: ['Wood from tall trees', 'A plant called papyrus', 'Animal skin', 'Soft gray stone'],
               ans: 1,
               ex: '고대 이집트 사람들은 papyrus(파피루스)라는 식물의 줄기를 얇게 잘라 눌러 햇볕에 말려 종이처럼 썼어요. 가볍고 옮기기 쉬워서 편지·이야기·중요한 기록을 적었답니다.'
+            }
+          ]
+        },
+        {
+          id: 'l7', kind: '교실 안내문', icon: '🏃', badge: '안내문 ③',
+          audio: "Good morning, everyone. This Friday is our school Sports Day. It will start at 9 o'clock on the school playground. Please wear your blue class T-shirt and running shoes. The games will finish at 12 o'clock, and we will eat lunch in our classrooms.",
+          items: [
+            {
+              id: 'l7-1',
+              q: 'What should students wear on Sports Day?',
+              qKo: '운동회 날 학생들은 무엇을 입어야 할까요?',
+              choices: ['Blue class T-shirts and running shoes', 'White school uniforms and boots', 'Warm coats and hats', 'Costumes for a school play'],
+              ans: 0,
+              ex: '금요일 운동회(Sports Day)는 오전 9시에 학교 운동장에서 시작해서 12시에 끝나요. 파란색 반 티셔츠와 운동화를 신으라고 했어요(wear your blue class T-shirt and running shoes).'
+            }
+          ]
+        },
+        {
+          id: 'l8', kind: '교실 안내문', icon: '🦕', badge: '안내문 ④',
+          audio: "Good afternoon, class. Our bus will leave for the dinosaur museum at 9:00 tomorrow morning. Please arrive at school by 8:40. Inside the museum, you can take pictures, but please do not touch the dinosaur bones. Don't forget to bring a small notebook to write about your favorite dinosaur.",
+          items: [
+            {
+              id: 'l8-1',
+              q: 'What must students NOT do inside the museum?',
+              qKo: '학생들이 박물관 안에서 하면 안 되는 일은 무엇일까요?',
+              choices: ['Take pictures of the dinosaurs', 'Touch the dinosaur bones', 'Write about their favorite dinosaur', 'Bring a small notebook'],
+              ans: 1,
+              ex: '박물관 안에서 사진을 찍는 건 괜찮지만, 공룡 뼈는 만지면 안 돼요(please do not touch the dinosaur bones). 버스는 내일 아침 9시에 출발하고, 8시 40분까지 학교에 와야 해요.'
+            }
+          ]
+        },
+        {
+          id: 'l9', kind: '친구 대화', icon: '☔', badge: '대화 ③',
+          audio: "Boy: Hi, Jina. Are you ready for the picnic tomorrow?\nGirl: I was, but the weather report says it will rain tomorrow afternoon.\nBoy: Oh no. Then let's have the picnic on Sunday instead. It will be sunny and warm.\nGirl: Sounds good. I'll call the others and tell them.",
+          items: [
+            {
+              id: 'l9-1',
+              q: 'Why will the friends change the day of the picnic?',
+              qKo: '친구들은 왜 피크닉 날짜를 바꿀까요?',
+              choices: ['The boy has a piano lesson tomorrow', 'It will rain tomorrow afternoon', 'The park is closed on Sunday', 'Jina cannot find the picnic basket'],
+              ans: 1,
+              ex: '일기 예보에서 내일 오후에 비가 온다고 해서(rain tomorrow afternoon) 피크닉을 일요일로 옮겨요. 일요일은 맑고 따뜻할 거라고 했어요.'
+            }
+          ]
+        },
+        {
+          id: 'l10', kind: '친구 대화', icon: '🪐', badge: '대화 ④',
+          audio: "Girl: Mark, did you finish your science project on the solar system?\nBoy: Almost. I made a model of the planets, but I still need to paint Saturn.\nGirl: Saturn is my favorite planet. It has beautiful rings, right?\nBoy: Yes! I'll paint it yellow and brown after dinner.",
+          items: [
+            {
+              id: 'l10-1',
+              q: 'What does Mark still need to do for his science project?',
+              qKo: 'Mark는 과학 숙제로 아직 무엇을 해야 할까요?',
+              choices: ['Buy a book about the solar system', 'Paint the model of Saturn', 'Make a model of the sun', 'Bring his project to school tomorrow'],
+              ans: 1,
+              ex: 'Mark는 행성 모형을 거의 다 만들었지만 아직 토성(Saturn)에 색을 칠해야 해요(I still need to paint Saturn). 저녁 식사 뒤에 노란색과 갈색으로 칠할 거예요.'
+            }
+          ]
+        },
+        {
+          id: 'l11', kind: '짧은 미니 강의', icon: '⭐', badge: '강의 ③',
+          audio: "Today let's talk about stars. Stars look small because they are very far away from Earth. In fact, most stars are much bigger than our sun. Why do stars seem to twinkle at night? It is because the light from a star passes through the moving air around Earth. So the light bends a little, and we see the star shining again and again.",
+          items: [
+            {
+              id: 'l11-1',
+              q: 'Why do stars seem to twinkle at night?',
+              qKo: '밤에 별이 반짝여 보이는 까닭은 무엇일까요?',
+              choices: ['They move around Earth every night', 'Their light passes through moving air', 'They become bigger on cold nights', 'They are turned on and off in the sky'],
+              ans: 1,
+              ex: '별이 반짝이는(seem to twinkle) 까닭은 별빛이 지구 주변의 움직이는 공기(moving air)를 지나가면서 조금씩 꺾이기 때문이에요. 별은 아주 멀리 있어서 작아 보일 뿐, 실제로는 태양보다 큰 별이 많아요.'
+            }
+          ]
+        },
+        {
+          id: 'l12', kind: '짧은 미니 강의', icon: '🐬', badge: '강의 ④',
+          audio: "Let's talk about dolphins. Dolphins are mammals, not fish. They swim in the ocean, but they come to the top of the water to breathe air. Dolphins are very smart. They live in groups and help each other when they are in danger. They also talk to each other with clicks and whistles. A baby dolphin stays close to its mother and drinks her milk.",
+          items: [
+            {
+              id: 'l12-1',
+              q: 'What is this talk mainly about?',
+              qKo: '이 강의는 주로 무엇에 관한 것일까요?',
+              choices: ['Why dolphins are fish that live under water', 'How dolphins live and help each other', 'Why the ocean water is salty', 'How to teach a dolphin to jump high'],
+              ans: 1,
+              ex: '강의는 돌고래가 물고기가 아니라 포유동물(mammals)이라 숨을 쉬러 수면 위로 올라온다는 것, 무리 지어 살며 위험할 때 서로 돕는다는 것, 소리(clicks and whistles)로 이야기한다는 것을 설명해요. 그래서 중심 내용은 「돌고래가 사는 모습과 서로 돕는 일」이에요.'
             }
           ]
         }
@@ -220,6 +309,102 @@ window.TJ_DATA = {
               ex: '「반에서 가장 좋은 보고서」처럼 여럿을 비교할 때는 the + 최상급 best 를 써요. good(원급) – better(비교급) – best(최상급).'
             }
           ]
+        },
+        {
+          id: 'g4', kind: '안내문', icon: '🎨',
+          title: '방과후 동아리 안내',
+          instruction: '안내문의 빈칸 (1)~(4)에 들어갈 알맞은 말을 고르세요.',
+          passage: "After-School Club Notice\n\nDear students,\n\nOur school will start new after-school clubs {{1}} Monday. You can choose one club from art, robot, and cooking. The robot club will meet {{2}} the science room every Tuesday. If you want to join the cooking club, please bring your own apron. All clubs finish at 5 o'clock, {{3}} please go home right away after your club. We hope you will {{4}} new friends and have a great time!\n\nSunny Hill Elementary School",
+          blanks: [
+            {
+              no: 1,
+              choices: ['in', 'on', 'at', 'to'],
+              ans: 1,
+              ex: '요일(Monday) 앞에는 전치사 on을 써요. 「월요일에 시작해요」 = will start … on Monday. in은 달·계절, at은 시각 앞에 씁니다.'
+            },
+            {
+              no: 2,
+              choices: ['in', 'on', 'of', 'to'],
+              ans: 0,
+              ex: '「과학실 안에서」처럼 공간 안을 뜻할 때는 in을 써요. meet in the science room = 과학실에서 모여요. on은 표면 위, of는 「~의」, to는 「~로」예요.'
+            },
+            {
+              no: 3,
+              choices: ['but', 'so', 'or', 'because'],
+              ans: 1,
+              ex: '「모든 동아리가 5시에 끝난다」는 이유 때문에 「바로 집에 가세요」라는 결과가 이어져요. 그래서 so(그래서)가 알맞아요. but(그러나) · or(또는) · because(왜냐하면)는 순서가 맞지 않아요.'
+            },
+            {
+              no: 4,
+              choices: ['make', 'do', 'get', 'take'],
+              ans: 0,
+              ex: 'make friends = 「친구를 사귀다」라는 굳어진 표현이에요. do · get · take는 friends와 함께 쓰지 않아요.'
+            }
+          ]
+        },
+        {
+          id: 'g5', kind: '이메일', icon: '⛺',
+          title: '사촌 Minho의 주말 캠핑 초대',
+          instruction: '이메일의 빈칸 (1)~(4)에 들어갈 알맞은 말을 고르세요.',
+          passage: "Hi Jiyong,\n\nHow are you? My family is going camping this weekend. We will sleep in a tent {{1}} the river. My dad bought a new tent, and it is much {{2}} than our old one. On Saturday night, we will make a campfire and roast marshmallows. I hope you can come with us! Please text me {{3}} Friday. Don't forget to bring a warm jacket, {{4}} it will be cold at night.\n\nSee you soon,\nMinho",
+          blanks: [
+            {
+              no: 1,
+              choices: ['by', 'on', 'with', 'of'],
+              ans: 0,
+              ex: 'by the river = 「강가에, 강 옆에」. 장소 가까이에 있다는 뜻으로 by를 써요. on은 표면 위, with는 「~와 함께」, of는 「~의」예요.'
+            },
+            {
+              no: 2,
+              choices: ['big', 'bigger', 'biggest', 'more big'],
+              ans: 1,
+              ex: 'than과 함께 새 텐트와 옛날 텐트를 비교하니 비교급 bigger가 필요해요. much bigger = 훨씬 더 큰. big – bigger – biggest.'
+            },
+            {
+              no: 3,
+              choices: ['after', 'before', 'from', 'since'],
+              ans: 1,
+              ex: '「금요일 전에」는 before Friday예요. after는 ~후, from은 ~부터, since는 ~이래로라서 뜻이 맞지 않아요.'
+            },
+            {
+              no: 4,
+              choices: ['so', 'but', 'because', 'or'],
+              ans: 2,
+              ex: '「밤에 추울 거예요」는 따뜻한 재킷을 가져와야 하는 이유예요. 그래서 because(왜냐하면)가 알맞아요. so를 쓰면 이유와 결과가 거꾸로 되어 뜻이 어색해요.'
+            }
+          ]
+        },
+        {
+          id: 'g6', kind: '짧은 이야기', icon: '🐙',
+          title: '신기한 바다 동물, 문어',
+          instruction: '이야기의 빈칸 (1)~(4)에 들어갈 알맞은 말을 고르세요.',
+          passage: "Amazing Animals: The Octopus\n\nThe octopus is a very special sea animal. It has eight arms, and each arm has many small suckers. The octopus can change its color to {{1}} from bigger animals. When it is afraid, it also shoots black ink into the water. The ink makes it {{2}} for the enemy to see the octopus. Octopuses are {{3}} at hiding in rocks and coral. They can even open a jar to get food inside! The next time you see an octopus, look {{4}} at its amazing arms.",
+          blanks: [
+            {
+              no: 1,
+              choices: ['hide', 'hides', 'hidden', 'hiding'],
+              ans: 0,
+              ex: '「~하기 위해」라는 목적을 나타내는 to 뒤에는 동사원형이 와요. to hide from = ~로부터 숨기 위해.'
+            },
+            {
+              no: 2,
+              choices: ['hard', 'easy', 'fun', 'weak'],
+              ans: 0,
+              ex: '검은 먹물이 적이 문어를 보기 어렵게 만들어요. make it hard for A to see = A가 보기 어렵게 만들다. easy를 넣으면 「보기 쉽게 만든다」가 되어 먹물을 쏘는 이유와 반대가 돼요.'
+            },
+            {
+              no: 3,
+              choices: ['good', 'well', 'carefully', 'quickly'],
+              ans: 0,
+              ex: 'be good at + 동사-ing = 「~을 잘하다」. good은 be동사 뒤에 오는 형용사예요. well · carefully · quickly는 동사를 꾸미는 부사라 이 자리에 오지 않아요.'
+            },
+            {
+              no: 4,
+              choices: ['careful', 'carefully', 'care', 'caring'],
+              ans: 1,
+              ex: '동사 look(보다)을 어떻게 보는지 꾸며 주려면 부사 carefully가 필요해요. look carefully at = ~을 자세히 보다.'
+            }
+          ]
         }
       ]
     },
@@ -313,6 +498,95 @@ window.TJ_DATA = {
               choices: ['not seen', 'very bright', 'completely new', 'cold and wet'],
               ans: 0,
               ex: 'hidden 은 hide(숨기다)의 과거분사로 「숨겨진, 보이지 않는」이라는 뜻이에요. 그래서 not seen(보이지 않는)과 뜻이 가장 가까워요.'
+            }
+          ]
+        },
+        {
+          id: 'r4', kind: '체험 안내문', icon: '🐠',
+          title: 'School Trip to the Blue Ocean Aquarium',
+          text: "Dear Grade 4 Families,\n\nOn Thursday, June 11, Grade 4 students will visit the Blue Ocean Aquarium. The school bus will leave at 8:30 a.m. and come back to school by 3:00 p.m.\n\nStudents will see penguins, sea turtles, and a giant octopus. They will also watch a dolphin show at 11:00 a.m. and eat lunch near the shark tunnel. Each student should bring a lunch box and a water bottle. Please wear comfortable shoes because we will walk a lot.\n\nIf you have questions, please call Ms. Park at 555-0193.\n\nMs. Park (Grade 4 Teacher)",
+          glossary: [
+            { w: 'aquarium', m: '수족관' },
+            { w: 'penguin', m: '펭귄' },
+            { w: 'tunnel', m: '터널, 지하 통로' },
+            { w: 'comfortable', m: '편안한' }
+          ],
+          items: [
+            {
+              id: 'r4-1',
+              q: 'What will students watch at 11:00 a.m.?',
+              qKo: '학생들은 오전 11시에 무엇을 볼까요?',
+              choices: ['A dolphin show', 'A penguin show', 'A shark feeding', 'A sea turtle race'],
+              ans: 0,
+              ex: '지문에 They will also watch a dolphin show at 11:00 a.m.라고 했어요. 펭귄·바다거북·문어도 보지만, 11시에 하는 건 돌고래 쇼예요.'
+            },
+            {
+              id: 'r4-2',
+              q: 'Why should students wear comfortable shoes?',
+              qKo: '학생들은 왜 편안한 신발을 신어야 할까요?',
+              choices: ['Because the bus will leave very early', 'Because they will walk a lot', 'Because it will rain all day', 'Because they will swim in the water'],
+              ans: 1,
+              ex: '지문에 Please wear comfortable shoes because we will walk a lot(많이 걸을 거라서 편안한 신발을 신으세요)이라고 했어요.'
+            }
+          ]
+        },
+        {
+          id: 'r5', kind: '학교 신문 기사', icon: '📰',
+          title: 'Students Plant 100 Trees at Sunny Hill Park',
+          text: "Sunny Hill News — April 22\n\nLast Saturday, more than 50 students and their families came to Sunny Hill Park to plant trees. The group planted 100 young trees along the walking path. Mr. Kim, the science teacher, showed students how to put a tree in the ground and water it.\n\nMany students said they were tired but happy. \"One day these trees will be taller than our school building,\" said Jina, a fourth-grade student. The school plans to plant more trees at the park every spring.\n\nThe school newspaper is looking for new writers! Come to the library on Tuesday at lunchtime if you want to join.",
+          glossary: [
+            { w: 'plant', m: '심다' },
+            { w: 'path', m: '길, 산책로' },
+            { w: 'ground', m: '땅' },
+            { w: 'writer', m: '기자, 글쓴이' }
+          ],
+          items: [
+            {
+              id: 'r5-1',
+              q: 'How many trees did the group plant?',
+              qKo: '사람들은 나무를 모두 몇 그루 심었을까요?',
+              choices: ['50', '100', '150', '22'],
+              ans: 1,
+              ex: '지문에 The group planted 100 young trees(100그루의 어린 나무를 심었어요)라고 했어요. 50은 나무 수가 아니라 함께 온 학생과 가족의 수(50명 이상)예요.'
+            },
+            {
+              id: 'r5-2',
+              q: 'What is the last paragraph mainly about?',
+              qKo: '마지막 문단은 주로 무엇에 관한 것일까요?',
+              choices: ['How to water young trees', 'Inviting students to join the school newspaper', 'Where to buy new trees for the park', 'A new science teacher at Sunny Hill'],
+              ans: 1,
+              ex: '마지막 문단은 The school newspaper is looking for new writers!라고 하며 학교 신문 기자를 뽑는다고 알리고, 화요일 점심때 도서관으로 오라고 권해요.'
+            }
+          ]
+        },
+        {
+          id: 'r6', kind: '과학 지문', icon: '🐪',
+          title: 'Why Do Camels Have Humps?',
+          text: "Camels are famous for their humps, but a hump is not full of water. It is full of fat. The fat gives the camel energy when there is little food in the desert.\n\nCamels can survive for many days without drinking water. They save water in their bodies. When a camel breathes out, a special nose keeps much of the water from leaving its body. A camel can also drink about 100 liters of water in just ten minutes!\n\nMost people think a camel's hump holds water, but scientists say this is not true. The fat in the hump helps the camel live in a hot, dry place.",
+          glossary: [
+            { w: 'hump', m: '혹' },
+            { w: 'fat', m: '지방' },
+            { w: 'desert', m: '사막' },
+            { w: 'survive', m: '살아남다' },
+            { w: 'breathe', m: '숨을 쉬다' },
+            { w: 'liter', m: '리터' }
+          ],
+          items: [
+            {
+              id: 'r6-1',
+              q: 'What is inside a camel\'s hump?',
+              qKo: '낙타의 혹 안에 들어 있는 것은 무엇일까요?',
+              choices: ['Water', 'Fat', 'Sand', 'Air'],
+              ans: 1,
+              ex: '지문에 a hump is not full of water. It is full of fat.(혹은 물이 가득한 게 아니라 지방이 가득해요)라고 했어요. 혹 속의 지방은 먹이가 적을 때 낙타에게 힘(energy)을 줘요.'
+            },
+            {
+              id: 'r6-2',
+              q: 'In the passage, the word "survive" is closest in meaning to —',
+              qKo: '지문에서 survive와 뜻이 가장 가까운 것은?',
+              choices: ['stay alive', 'run fast', 'find water', 'sleep all day'],
+              ans: 0,
+              ex: 'survive는 「살아남다, 계속 살아 있다(stay alive)」라는 뜻이에요. 낙타가 물을 마시지 않고 여러 날을 살아남을 수 있다고 했어요.'
             }
           ]
         }
