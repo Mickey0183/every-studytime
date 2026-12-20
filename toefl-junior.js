@@ -4,9 +4,12 @@
    · 문항: toefl-junior-data.js (window.TJ_DATA) · 스타일: toefl-junior.css
    · 진입: 지용이 학습 홈 카드(toeflLearnCard) · OPIc AL 홈 카드(toeflOpicEntry)
            → setMode('toefl') → index.html의 renderToefl()/renderToeflSub() 훅
-   · 3가지 영역: Part 1 Listening · Part 2 Language Form & Meaning · Part 3 Reading
-               + 기초 미니 테스트(10문항)
+   · 3가지 영역: Part 1 Listening · Part 2 Language Form & Meaning · Part 3 Reading (총 48문항)
+               + 기초 미니 테스트 10문항 × 3가지
+                 Set 1(D.mini, 기존 10문항) · Set 2(D.mini2, 새 문제 중심 10문항)
+                 · 🎲 랜덤(48문항 중 듣기 3 + 어법 4 + 독해 3을 매번 새로 뽑기)
    · 기록: localStorage 'jiyong.toefl.v1' (최근 20회 · 영역별 최고 점수)
+           최고 점수 키: 미니 Set 1 'mini' · Set 2 'mini2' · 랜덤 'minirandom' (기존 'mini' 호환)
            동기화 요약: toeflRecordCompact() → record.toefl
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -118,7 +121,7 @@
     var best = {};
     (attempts || []).forEach(function (a) {
       if (!a || !a.total || a.correct == null) return;
-      var k = (a.mode === 'mini') ? 'mini' : (a.partId || 'mini');
+      var k = (a.mode === 'mini') ? miniBestKey(a) : (a.partId || 'mini');
       var cur = best[k];
       if (!cur || a.pct > cur.pct || (a.pct === cur.pct && a.total > cur.total)) {
         best[k] = { correct: a.correct, total: a.total, pct: a.pct, at: a.at };
@@ -127,6 +130,10 @@
     return best;
   }
   function bestOf(key) { var b = DB.best && DB.best[key]; return (b && b.total) ? b : null; }
+  /* 미니 테스트 세트: set1(기존 D.mini) · set2(D.mini2 새 문제) · random(48문항 중 새로 뽑기) */
+  function miniSetOf(a) { return (a && a.set === 'set2') ? 'set2' : (a && a.set === 'random') ? 'random' : 'set1'; }
+  function miniBestKey(a) { var s = miniSetOf(a); return s === 'set2' ? 'mini2' : s === 'random' ? 'minirandom' : 'mini'; }
+  function miniTitle(set) { return set === 'set2' ? '기초 미니 테스트 Set 2' : set === 'random' ? '랜덤 미니 테스트' : '기초 미니 테스트'; }
   function findAttempt(id) {
     if (!id) return null;
     for (var i = DB.attempts.length - 1; i >= 0; i--) { if (DB.attempts[i].id === id) return DB.attempts[i]; }
@@ -222,18 +229,38 @@
   }
 
   /* ═══════════ 세션 진행 ═══════════ */
-  function startQids(ids, mode, partId) {
+  function startQids(ids, mode, partId, set) {
     if (!ids || !ids.length) return;
     stopSpeak();
     TJ.openVideo = '';
-    TJ.session = { mode: mode, partId: partId || null, qids: ids.slice(), i: 0, answers: {}, plays: {}, script: {}, startedAt: Date.now() };
+    TJ.session = { mode: mode, partId: partId || null, set: set || null, qids: ids.slice(), i: 0, answers: {}, plays: {}, script: {}, startedAt: Date.now() };
     TJ.view = 'quiz'; TJ.showAll = false; TJ.detail = null;
     refresh(); window.scrollTo(0, 0);
   }
-  function startPart(partId) { startQids(PARTQ[partId] || [], 'part', partId); }
-  function startMini() {
-    var ids = (D.mini || []).filter(function (id) { return !!QMAP[id]; });
-    startQids(ids, 'mini', null);
+  function startPart(partId) { startQids(PARTQ[partId] || [], 'part', partId, null); }
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function pickRandomMini() {
+    var pools = { listening: [], language: [], reading: [] };
+    Object.keys(QMAP).forEach(function (id) { var q = QMAP[id]; if (pools[q.partId]) pools[q.partId].push(id); });
+    function take(list, n) { return shuffled(list).slice(0, n); }
+    return take(pools.listening, 3).concat(take(pools.language, 4), take(pools.reading, 3));
+  }
+  function miniIds(set) {
+    var list;
+    if (set === 'set2') list = D.mini2 || [];
+    else if (set === 'random') list = pickRandomMini();
+    else list = D.mini || [];
+    return list.filter(function (id) { return !!QMAP[id]; });
+  }
+  function startMini(set) {
+    set = (set === 'set2' || set === 'random') ? set : 'set1';
+    var ids = miniIds(set);
+    if (!ids.length) return;
+    startQids(ids, 'mini', null, set);
   }
   function pickAnswer(c) {
     var s = TJ.session; if (!s) return;
@@ -281,10 +308,12 @@
       bp.t++; if (ok) bp.c++;
     });
     var total = s.qids.length, pct = Math.round(correct / total * 100);
+    var isMini = s.mode === 'mini';
     var att = {
       id: 'tj-' + Date.now(), at: new Date().toISOString(),
-      mode: (s.mode === 'mini') ? 'mini' : 'part', partId: (s.mode === 'mini') ? null : s.partId,
-      title: (s.mode === 'mini') ? '기초 미니 테스트' : partLabel(s.partId),
+      mode: isMini ? 'mini' : 'part', partId: isMini ? null : s.partId,
+      set: isMini ? (s.set || 'set1') : null,
+      title: isMini ? miniTitle(s.set || 'set1') : partLabel(s.partId),
       qids: s.qids.slice(), answers: Object.assign({}, s.answers),
       correct: correct, total: total, pct: pct, byPart: byPart, wrong: wrong,
       secs: Math.max(1, Math.round((Date.now() - (s.startedAt || Date.now())) / 1000))
@@ -379,12 +408,38 @@
         '<span class="tj-pgo">시작 →</span>' +
       '</button>';
     }).join('');
+    function miniDescOf(ids) {
+      var mc = {}; (ids || []).forEach(function (id) { var q = QMAP[id]; if (q) mc[q.partId] = (mc[q.partId] || 0) + 1; });
+      return ['listening', 'language', 'reading'].filter(function (k) { return mc[k]; }).map(function (k) {
+        return PARTMAP[k].ko + ' ' + mc[k];
+      }).join(' · ');
+    }
+    function miniBestText(key) { var b = bestOf(key); return b ? (' · 최고 ' + b.correct + '/' + b.total) : ''; }
+    var mini1Ids = miniIds('set1'), mini2Ids = miniIds('set2');
+    var miniN = mini1Ids.length, mini2N = mini2Ids.length;
+    var miniDesc = miniDescOf(mini1Ids), mini2Desc = miniDescOf(mini2Ids);
     var miniBest = bestOf('mini');
-    var mc = {}; (D.mini || []).forEach(function (id) { var q = QMAP[id]; if (q) mc[q.partId] = (mc[q.partId] || 0) + 1; });
-    var miniN = (D.mini || []).filter(function (id) { return !!QMAP[id]; }).length;
-    var miniDesc = ['listening', 'language', 'reading'].filter(function (k) { return mc[k]; }).map(function (k) {
-      return PARTMAP[k].ko + ' ' + mc[k];
-    }).join(' · ');
+    var miniCards =
+      '<div class="tj-minis">' +
+        '<button class="tj-mini set1" data-tj="mini" data-set="set1">' +
+          '<span class="tj-mini-ic">🎯</span>' +
+          '<span class="tj-mini-tx"><b>기초 미니 테스트 <small>Set 1 · ' + miniN + '문항 · 약 10분</small></b>' +
+            '<span>' + esc(miniDesc) + '을 한 번에 맛보기' + miniBestText('mini') + '</span></span>' +
+          '<span class="tj-mini-go">시작 →</span>' +
+        '</button>' +
+        '<button class="tj-mini set2" data-tj="mini" data-set="set2">' +
+          '<span class="tj-mini-ic">🆕</span>' +
+          '<span class="tj-mini-tx"><b>새 문제 미니 테스트 <small>Set 2 · ' + mini2N + '문항 · 약 10분</small></b>' +
+            '<span>' + esc(mini2Desc) + ' — 새로 추가한 문제 중심' + miniBestText('mini2') + '</span></span>' +
+          '<span class="tj-mini-go">시작 →</span>' +
+        '</button>' +
+        '<button class="tj-mini random" data-tj="mini" data-set="random">' +
+          '<span class="tj-mini-ic">🎲</span>' +
+          '<span class="tj-mini-tx"><b>랜덤 미니 테스트 <small>10문항 · 매번 새로 뽑기</small></b>' +
+            '<span>총 ' + totalQ + '문항 중 듣기 3 · 어법·어휘 4 · 독해 3을 새로 뽑아 계속 풀어요' + miniBestText('minirandom') + '</span></span>' +
+          '<span class="tj-mini-go">뽑기 →</span>' +
+        '</button>' +
+      '</div>';
     var recentHtml = recents.length
       ? '<div class="tj-hlist">' + recents.map(attemptRow).join('') + '</div>' +
         (DB.attempts.length > 5 ? '<button class="tjbtn ghost wide" data-tj="history">전체 기록 보기 (' + DB.attempts.length + '회) →</button>' : '')
@@ -393,18 +448,13 @@
       '<section class="tj-hero">' +
         '<div class="tj-eyebrow">TOEFL JUNIOR · 기초 입문</div>' +
         '<h1>🎓 TOEFL Junior 기초 — 듣기 · 어법 · 독해 첫걸음</h1>' +
-        '<p>초4~5 눈높이로 토플 주니어의 3가지 영역을 하나씩 맛보는 기본 연습이에요. 풀면 바로 채점하고 한글 해설로 왜 그런지 알려 줘요.</p>' +
+        '<p>초4~5 눈높이로 토플 주니어의 3가지 영역을 하나씩 맛보는 기본 연습이에요. 문제는 총 ' + totalQ + '문항! 풀면 바로 채점하고 한글 해설로 왜 그런지 알려 줘요.</p>' +
         '<div class="tj-hstats"><span>총 <b>' + totalQ + '</b>문항</span><span>3가지 영역</span>' +
-          '<span>🎯 미니 테스트 <b>' + miniN + '</b>문항</span>' +
+          '<span>🎯 미니 테스트 <b>10</b>문항 × 3가지</span>' +
           (last ? ('<span>최근 <b>' + last.correct + '/' + last.total + ' · ' + last.pct + '%</b></span>') : '<span>첫 도전을 기다려요!</span>') +
         '</div>' +
       '</section>' +
-      '<button class="tj-mini" data-tj="mini">' +
-        '<span class="tj-mini-ic">🎯</span>' +
-        '<span class="tj-mini-tx"><b>기초 미니 테스트 <small>' + miniN + '문항 · 약 10분</small></b>' +
-          '<span>' + esc(miniDesc) + '을 한 번에 맛보기' + (miniBest ? (' · 최고 ' + miniBest.correct + '/' + miniBest.total) : '') + '</span></span>' +
-        '<span class="tj-mini-go">시작 →</span>' +
-      '</button>' +
+      miniCards +
       '<div class="sectitle"><h2>📚 영역별 기초 연습</h2><span>하고 싶은 영역부터 골라요</span></div>' +
       '<div class="tj-pgrid">' + parts + '</div>' +
       videosHtml() +
@@ -454,7 +504,7 @@
   function attemptRow(a) {
     var isMini = a.mode === 'mini';
     var p = PARTMAP[a.partId];
-    var label = isMini ? '🎯 기초 미니 테스트' : (p ? (p.emoji + ' ' + partLabel(a.partId)) : 'TOEFL Junior');
+    var label = isMini ? ('🎯 ' + esc(a.title || miniTitle(miniSetOf(a)))) : (p ? (p.emoji + ' ' + esc(partLabel(a.partId))) : 'TOEFL Junior');
     var id = a.id || ('at-' + a.at);
     return '<button class="tj-hrow" data-tj="attempt" data-id="' + esc(id) + '">' +
       '<span class="tj-hwhen">' + esc(fmtWhen(a.at)) + '</span>' +
@@ -552,7 +602,7 @@
         : pct >= 50 ? '좋아요! 틀린 문제 해설을 읽고 다시 도전해 봐요.'
           : '괜찮아요! 해설을 읽고 천천히 다시 풀어 보면 돼요.';
     var isMini = att.mode === 'mini';
-    var title = att.title || (isMini ? '기초 미니 테스트' : partLabel(att.partId));
+    var title = att.title || (isMini ? miniTitle(miniSetOf(att)) : partLabel(att.partId));
     var byPart = '';
     if (isMini && att.byPart) {
       byPart = '<div class="tj-by">' + ['listening', 'language', 'reading'].filter(function (k) { return att.byPart[k]; }).map(function (k) {
@@ -575,9 +625,16 @@
     }
     var allBtn = hasAnswers ? '<button class="tjbtn ghost wide tj-allbtn" data-tj="all">' + (TJ.showAll ? '▲ 전체 해설 접기' : '📖 전체 문제 해설 보기 (' + tot + '문항)') + '</button>' : '';
     var allHtml = (hasAnswers && TJ.showAll) ? '<div class="tj-revs tj-revs-all">' + (att.qids || []).map(function (qid) { return reviewCard(qid, att); }).join('') + '</div>' : '';
-    var retryBtn = isMini
-      ? '<button class="tjbtn primary" data-tj="mini">🔁 다시 풀기</button>'
-      : '<button class="tjbtn primary" data-tj="retry" data-part="' + esc(att.partId || '') + '">🔁 다시 풀기</button>';
+    var retryBtn;
+    if (isMini) {
+      var mset = miniSetOf(att);
+      retryBtn = '<button class="tjbtn primary" data-tj="mini" data-set="' + mset + '">' + (mset === 'random' ? '🎲 새 랜덤 10문항' : '🔁 다시 풀기') + '</button>' +
+        (mset === 'set1' ? '<button class="tjbtn ghost" data-tj="mini" data-set="set2">🆕 새 문제 Set 2 풀기</button>'
+          : mset === 'set2' ? '<button class="tjbtn ghost" data-tj="mini" data-set="random">🎲 랜덤 10문항 도전</button>'
+            : '<button class="tjbtn ghost" data-tj="mini" data-set="set2">🆕 새 문제 Set 2</button>');
+    } else {
+      retryBtn = '<button class="tjbtn primary" data-tj="retry" data-part="' + esc(att.partId || '') + '">🔁 다시 풀기</button>';
+    }
     return '<div class="tj-wrap">' +
       '<div class="tj-top"><button class="tj-back" data-tj="home">← TOEFL 홈</button>' +
         '<span class="tj-pill">' + esc(title) + ' · 결과</span>' +
@@ -609,7 +666,7 @@
     if (TJ.view === 'quiz' && TJ.session) {
       var s = TJ.session, q = QMAP[s.qids[s.i]];
       var part = q ? PARTMAP[q.partId] : null;
-      var title = (s.mode === 'mini') ? '🎯 기초 미니 테스트' : (part ? ('🎓 Part ' + part.no + ' · ' + part.ko) : '🎓 TOEFL Junior');
+      var title = (s.mode === 'mini') ? ('🎯 ' + miniTitle(s.set)) : (part ? ('🎓 Part ' + part.no + ' · ' + part.ko) : '🎓 TOEFL Junior');
       return '<button class="chip" data-tj="home">← TOEFL 홈</button>' +
         '<span class="chip on" style="pointer-events:none">' + title + '</span>' +
         '<span class="chip" style="pointer-events:none">' + (s.i + 1) + ' / ' + s.qids.length + '문제</span>';
@@ -636,6 +693,7 @@
     var atts = DB.attempts.slice(-8).map(function (a) {
       return {
         id: a.id || null, at: a.at, mode: a.mode, partId: a.partId || null,
+        set: a.set || null, title: a.title || null,
         correct: a.correct, total: a.total, pct: a.pct, byPart: a.byPart || null
       };
     });
@@ -652,7 +710,8 @@
       if (exists) return;
       DB.attempts.push({
         id: r.id || ('remote-' + r.at), at: r.at, mode: (r.mode === 'mini') ? 'mini' : 'part', partId: r.partId || null,
-        title: (r.mode === 'mini') ? '기초 미니 테스트' : partLabel(r.partId),
+        set: (r.mode === 'mini') ? (r.set || 'set1') : null,
+        title: (r.mode === 'mini') ? (r.title || miniTitle(miniSetOf(r))) : partLabel(r.partId),
         correct: Number(r.correct) || 0, total: Number(r.total) || 0, pct: Number(r.pct) || 0,
         byPart: r.byPart || null, remote: true
       });
@@ -714,7 +773,7 @@
   /* 지용이 학습 홈 카드 */
   window.toeflLearnCard = function () {
     var last = DB.attempts.length ? DB.attempts[DB.attempts.length - 1] : null;
-    var meta = last ? ('최근 ' + last.correct + '/' + last.total + ' · ' + last.pct + '%') : '첫 도전 24문항';
+    var meta = last ? ('최근 ' + last.correct + '/' + last.total + ' · ' + last.pct + '%') : ('첫 도전 ' + totalQuestions() + '문항');
     return '<button class="tj-entry" data-tj="open" aria-label="TOEFL Junior 기초 열기">' +
       '<span class="tj-entry-ic">🎓</span>' +
       '<span class="tj-entry-tx"><b>TOEFL Junior 기초</b>' +
@@ -726,11 +785,12 @@
   /* OPIc AL 홈 안의 진입 카드 */
   window.toeflOpicEntry = function () {
     var bestMini = bestOf('mini');
+    var cL = (PARTQ.listening || []).length, cG = (PARTQ.language || []).length, cR = (PARTQ.reading || []).length;
     return '<button class="tj-entry tj-entry-opic" data-tj="open" aria-label="TOEFL Junior 기초 열기">' +
       '<span class="tj-entry-ic">🎓</span>' +
       '<span class="tj-entry-tx"><b>TOEFL Junior 기초 <small>초4~5 토플 주니어 입문</small></b>' +
-        '<small>듣기 6 · 어법·어휘 12 · 독해 6 · 기초 미니 테스트 10문항 — 토플 주니어 유형을 가볍게 맛봐요</small></span>' +
-      '<span class="tj-entry-meta">' + (bestMini ? ('미니 최고 ' + bestMini.correct + '/' + bestMini.total) : '미니 테스트 10문항') + '<em>들어가기 →</em></span>' +
+        '<small>듣기 ' + cL + ' · 어법·어휘 ' + cG + ' · 독해 ' + cR + ' · 기초 미니 테스트 10문항 × 3 — 토플 주니어 유형을 가볍게 맛봐요</small></span>' +
+      '<span class="tj-entry-meta">' + (bestMini ? ('미니 최고 ' + bestMini.correct + '/' + bestMini.total) : '미니 테스트 10문항 × 3') + '<em>들어가기 →</em></span>' +
       '</button>';
   };
 
@@ -743,7 +803,7 @@
     else if (act === 'back') { leaveToefl(); }
     else if (act === 'home') { stopSpeak(); TJ.session = null; TJ.detail = null; TJ.view = 'home'; TJ.showAll = false; TJ.openVideo = ''; refresh(); window.scrollTo(0, 0); }
     else if (act === 'start') { startPart(t.getAttribute('data-part')); }
-    else if (act === 'mini') { startMini(); }
+    else if (act === 'mini') { startMini(t.getAttribute('data-set')); }
     else if (act === 'pick') { pickAnswer(+t.getAttribute('data-c')); }
     else if (act === 'next') { goNext(); }
     else if (act === 'prev') { goPrev(); }
@@ -773,7 +833,7 @@
   });
 
   /* 디버그 · 검증용 */
-  window.TJ = { open: openToefl, state: TJ, db: function () { return DB; }, startPart: startPart, startMini: startMini };
+  window.TJ = { open: openToefl, state: TJ, db: function () { return DB; }, startPart: startPart, startMini: startMini, miniIds: miniIds, pickRandomMini: pickRandomMini };
 
   /* 모듈 로드 직후: 이미 그려진 '지용이 학습' 홈에 TOEFL Junior 카드를 끼워 넣는다 */
   try {
