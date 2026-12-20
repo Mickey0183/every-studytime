@@ -1342,6 +1342,175 @@ body[data-mode="learn"] .seg button.on{color:var(--sig);box-shadow:0 1px 3px rgb
   .pfrom{font-size:11.5px}
   .ucard .code.ucurr{padding-right:50px}
 }
+
+/* ══════════════ v8: 👦 Leo 영상통화 UI ══════════════ */
+.callwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.callmain{min-width:0;display:flex;flex-direction:column;gap:10px;min-height:0}
+.callstage{position:relative;width:100%;aspect-ratio:1/1;border-radius:26px;overflow:hidden;background:#1b2a4a;border:3px solid #fff;
+  box-shadow:0 24px 50px -24px rgba(15,23,42,.55);isolation:isolate;transition:box-shadow .25s}
+.callstage[data-leo="speaking"]{box-shadow:0 0 0 3px rgba(86,103,242,.4),0 24px 50px -24px rgba(15,23,42,.55)}
+.callscene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.calltop{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px 12px;z-index:5;pointer-events:none}
+.callwho{display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.56);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:14px;padding:6px 11px;min-width:0;max-width:64%}
+.livedot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.25);animation:leoLive 1.6s infinite}
+.callwho b{font-size:14px;line-height:1.2;display:block}
+.callwho b em{font-style:normal;font-size:10px;font-weight:800;background:#ffd166;color:#5c3b00;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.callwho small{display:block;font-size:11px;color:#cfd9f0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.calltopr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;flex:0 0 auto}
+.callvoice{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 11px;border-radius:999px;
+  background:rgba(15,23,42,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,.24);white-space:nowrap}
+.callvoice:active{transform:scale(.97)}
+.calltime{background:rgba(15,23,42,.64);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-weight:900;
+  font-variant-numeric:tabular-nums;font-size:13.5px;border-radius:999px;padding:5px 12px;letter-spacing:.03em;border:1px solid rgba(255,255,255,.18)}
+.leostate{position:absolute;left:12px;top:62px;z-index:5;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 140px);
+  background:rgba(15,23,42,.56);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;border-radius:999px;
+  padding:5px 11px;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leowave{display:inline-flex;align-items:center;gap:2px;height:14px;flex:0 0 26px}
+.leowave i{flex:1;height:14px;border-radius:2px;background:#7dd3fc;transform:scaleY(.22);transform-origin:center;opacity:.55}
+.callstage[data-leo="speaking"] .leowave i{opacity:1;animation:leoBar .42s ease-in-out infinite alternate}
+.leowave i:nth-child(2){animation-delay:.07s!important;animation-duration:.34s!important}
+.leowave i:nth-child(3){animation-delay:.14s!important;animation-duration:.5s!important}
+.leowave i:nth-child(4){animation-delay:.04s!important;animation-duration:.38s!important}
+.leowave i:nth-child(5){animation-delay:.11s!important;animation-duration:.46s!important}
+.leowave i:nth-child(6){animation-delay:.18s!important;animation-duration:.3s!important}
+.pip{position:absolute;right:12px;top:92px;width:104px;z-index:5;border-radius:16px;overflow:hidden;background:#1e2d4d;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 10px 24px -10px rgba(0,0,0,.55);transition:transform .25s,border-color .25s}
+.pip[data-mic="on"]{border-color:#ffb020;transform:scale(1.04)}
+.kevisvg{display:block;width:100%;height:auto;background:#20304f}
+.pipmeta{padding:4px 6px 3px;background:rgba(15,23,42,.88);color:#fff}
+.pipmeta b{display:block;font-size:10.5px;line-height:1.25}
+.pipmeta b small{font-weight:700;color:#b8c6e4;font-size:9.5px}
+.pipmeta span{display:block;font-size:9.5px;color:#ffd166;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.piwave{display:flex;align-items:flex-end;gap:2px;height:16px;padding:2px 6px 5px;background:rgba(15,23,42,.88)}
+.piwave i{flex:1;height:3px;border-radius:2px;background:#7fe3c4}
+.pip[data-mic="on"] .piwave i{animation:pipBar .46s ease-in-out infinite alternate}
+.pip[data-mic="on"] .piwave i:nth-child(2){animation-delay:.08s}
+.pip[data-mic="on"] .piwave i:nth-child(3){animation-delay:.16s}
+.pip[data-mic="on"] .piwave i:nth-child(4){animation-delay:.05s}
+.pip[data-mic="on"] .piwave i:nth-child(5){animation-delay:.12s}
+.captions{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;background:rgba(10,18,35,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:#fff;border-radius:16px;padding:8px 11px 9px;border:1px solid rgba(255,255,255,.14);max-height:52%;overflow:hidden}
+.captions[hidden]{display:none}
+.caphead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:900;color:#a9b9da;margin-bottom:3px}
+.caplog{color:#cfe0ff;font-size:10.5px;font-weight:900;background:rgba(255,255,255,.12);border-radius:999px;min-height:26px;padding:0 9px}
+.caprow{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:2px 0}
+.caprow[hidden]{display:none}
+.capwho{flex:0 0 auto;font-size:10px;font-weight:900;border-radius:6px;padding:2px 5px;margin-top:2px;background:#5b6ef5;color:#fff}
+.caprow.me .capwho{background:#f0a500;color:#3b2500}
+.captext{min-width:0;word-break:break-word;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.caprow.me .captext{color:#ffe1a8}
+.captip{margin-top:4px;font-size:11.5px;line-height:1.45;color:#ffe9a8;font-weight:700;border-top:1px dashed rgba(255,255,255,.18);padding-top:5px;word-break:break-word}
+.captip[hidden]{display:none}
+.captip b{color:#fff}
+.callLog{position:absolute;left:10px;right:10px;top:56px;bottom:10px;z-index:8;background:rgba(255,255,255,.97);border-radius:18px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.callLog[hidden]{display:none}
+.callLogHead{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #e9edf7;font-size:13px}
+.callLogHead button{width:30px;height:30px;border-radius:9px;background:#f1f4fb;font-weight:900}
+.callLog .msgs{flex:1;min-height:0;max-height:none;border-radius:0;background:#fbfcff}
+.callbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;background:#fff;border:1px solid #edf0f7;border-radius:20px;padding:8px;box-shadow:var(--sh2)}
+.cb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:14px;background:#f4f6fc;color:#46536b;font-weight:800;padding:4px 2px;transition:.14s}
+.cb:active{transform:scale(.97)}
+.cb .cbi{font-size:19px;line-height:1}
+.cb .cbl{font-size:11px;white-space:nowrap;letter-spacing:-.2px}
+.cb.on{background:var(--soft);color:var(--indigo)}
+.cb.mic{background:linear-gradient(135deg,#5667f2,#8b78ff);color:#fff;box-shadow:0 8px 16px -10px rgba(86,103,242,.9)}
+.cb.mic.rec{background:linear-gradient(135deg,#e64980,#f76707);animation:blink 1.2s infinite}
+.cb.end{background:#ffecec;color:#c92a2a}
+.cb.end:active{background:#ffdcdc}
+.callpanel{background:#fff;border:1px solid #edf0f7;border-radius:20px;box-shadow:var(--sh2);overflow:hidden}
+.callpanel[hidden]{display:none}
+.callpanel .quickrow{padding:9px 10px 0}
+.callpanel .chatinput{border-top:0;border-radius:0 0 20px 20px;padding:8px 10px 10px;position:static}
+.callinput textarea{min-height:44px}
+.callmain .sttbar{margin:0}
+.callwrap .stthint{margin:0;display:none}
+.callwrap .stthint.rec{display:block}
+.callwrap.panel-open .stthint{display:block}
+.callscene .leo-eye{transform-box:fill-box;transform-origin:center;animation:leoBlink 4.6s infinite}
+.callscene .leo-eye.eye-r{animation-delay:.12s}
+.callscene .leo-head{transform-box:fill-box;transform-origin:50% 90%;animation:leoBreath 4.6s ease-in-out infinite}
+.callscene .leo-body{transform-box:fill-box;transform-origin:50% 100%;animation:leoBody 5.2s ease-in-out infinite}
+.callscene .mouth-open{opacity:0;transform-box:fill-box;transform-origin:center}
+.callscene .mouth-smile{opacity:1}
+.callscene .cloud{animation:leoCloud 9s ease-in-out infinite alternate}
+.callstage[data-leo="speaking"] .leo-head{animation:leoSpeak .55s ease-in-out infinite}
+.callstage[data-leo="speaking"] .leo-body{animation:leoBodySpeak .6s ease-in-out infinite alternate}
+.callstage[data-leo="speaking"] .mouth-open{opacity:1;animation:leoTalk .26s ease-in-out infinite alternate}
+.callstage[data-leo="speaking"] .mouth-smile{opacity:0}
+.callstage[data-leo="listening"] .leo-head{animation:leoNod 1.5s ease-in-out infinite}
+.callstage[data-leo="thinking"] .leo-head{animation:leoBreath 1.6s ease-in-out infinite}
+.vsheet{position:fixed;inset:0;z-index:210;background:rgba(10,18,35,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.vsheet[hidden]{display:none}
+.vcard{width:100%;max-width:520px;max-height:82vh;background:#fff;border-radius:22px;padding:15px 16px 14px;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vhead b{font-size:16.5px}
+.vx{width:34px;height:34px;border-radius:10px;background:#f1f4fb;font-weight:900}
+.vnote{font-size:12px;color:var(--mut);line-height:1.5;margin:5px 0 9px}
+.vlist{display:flex;flex-direction:column;gap:7px;overflow:auto;min-height:0;flex:1 1 auto}
+.vrow{display:flex;align-items:center;gap:8px;text-align:left;background:#f8faff;border:1.5px solid #e6ebf7;border-radius:14px;padding:9px 11px;width:100%}
+.vrow.on{border-color:var(--indigo);background:var(--soft)}
+.vrow .vn{font-size:13.5px;font-weight:900;color:var(--ink);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .vl{font-size:10.5px;color:var(--mut);font-weight:800;display:block}
+.vtag{flex:0 0 auto;font-size:10px;font-weight:900;border-radius:7px;padding:2px 6px;background:#e8f7f0;color:#0b7c57;white-space:nowrap}
+.vtag.male{background:#e8efff;color:#3346c9}
+.vtag.female{background:#fdecec;color:#c92a2a}
+.vrow .chk{margin-left:auto;color:var(--indigo);font-weight:900;flex:0 0 auto}
+.vnow{margin-top:9px;font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.5}
+.endsum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 10px}
+.endsum div{background:#f5f7fd;border-radius:12px;padding:8px 10px;text-align:center}
+.endsum small{display:block;font-size:10.5px;font-weight:800;color:var(--mut)}
+.endsum b{font-size:16px;font-weight:900;color:var(--indigo);font-variant-numeric:tabular-nums}
+.endkeys{background:#f8faff;border:1px solid #e9edf7;border-radius:12px;padding:9px 11px;max-height:150px;overflow:auto}
+.endkeys>b{display:block;font-size:11px;letter-spacing:.06em;color:var(--indigo);margin-bottom:4px}
+.endkeys .ek{padding:3px 0;border-top:1px dashed #e3e8f4}
+.endkeys .ek:first-of-type{border-top:0}
+.endkeys .ek span{display:block;font-size:13px;font-weight:800}
+.endkeys .ek small{font-size:11.5px;color:var(--mut);font-weight:700}
+.endnote{font-size:11.5px;font-weight:800;color:var(--ok);margin-top:8px}
+@keyframes leoBlink{0%,90%,100%{transform:scaleY(1)}93%,97%{transform:scaleY(.09)}}
+@keyframes leoBreath{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(3px) rotate(-1deg)}}
+@keyframes leoSpeak{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-5px) rotate(1.4deg)}}
+@keyframes leoBodySpeak{0%{transform:rotate(-1.1deg) translateY(0)}100%{transform:rotate(1.1deg) translateY(-2px)}}
+@keyframes leoNod{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(4deg) translateY(4px)}}
+@keyframes leoBody{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+@keyframes leoTalk{0%{transform:scaleY(.35) scaleX(.95)}100%{transform:scaleY(1.15) scaleX(1.06)}}
+@keyframes leoBar{0%{transform:scaleY(.22)}100%{transform:scaleY(1)}}
+@keyframes pipBar{0%{height:3px}100%{height:13px}}
+@keyframes leoLive{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes leoCloud{0%{transform:translateX(-10px)}100%{transform:translateX(14px)}}
+@media (min-width:521px){ .callstage{aspect-ratio:4/3} }
+@media (min-width:900px){
+  .callwrap{grid-template-columns:minmax(0,1fr) 290px;align-items:start}
+  .callstage{aspect-ratio:16/10}
+}
+@media (max-width:520px){
+  .callwho small{max-width:118px}
+  .callstage{border-width:2px;border-radius:22px}
+  .calltop{padding:9px 9px}
+  .callwho{padding:5px 9px;max-width:60%}
+  .callwho b{font-size:13px}
+  .callwho small{font-size:10px;max-width:105px}
+  .pip{width:88px;top:84px;right:9px;border-radius:13px}
+  .pipmeta b{font-size:9.5px}
+  .pipmeta span{font-size:8.5px}
+  .leostate{top:52px;left:9px;max-width:calc(100% - 112px);font-size:10.5px;padding:4px 9px}
+  .callvoice{min-height:30px;font-size:11px;padding:0 9px}
+  .calltime{font-size:12px;padding:4px 10px}
+  .callbar{gap:5px;padding:6px;border-radius:18px}
+  .cb{min-height:52px;border-radius:12px}
+  .cb .cbi{font-size:17px}
+  .cb .cbl{font-size:10px}
+  .captions{left:8px;right:8px;bottom:8px;padding:7px 9px 8px;border-radius:14px}
+  .caprow{font-size:12.5px}
+  .caphead{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .callscene .leo-eye,.callscene .leo-head,.callscene .leo-body,.callscene .cloud,
+  .callstage[data-leo="speaking"] .leo-head,.callstage[data-leo="speaking"] .leo-body,.callstage[data-leo="speaking"] .mouth-open,
+  .callstage[data-leo="listening"] .leo-head,.callstage[data-leo="speaking"] .leowave i,
+  .pip[data-mic="on"] .piwave i,.livedot{animation:none!important}
+}
 </style></head><body data-mode="learn" data-subj="math">
 <header class="appbar">
   <div class="brand">
@@ -1397,14 +1566,15 @@ body[data-mode="learn"] .seg button.on{color:var(--sig);box-shadow:0 1px 3px rgb
   <h3>🗣️ AI 대화 설정</h3>
   <p>기본은 API 키 없이 바로 대화할 수 있어요. 원하면 내 OpenAI 키를 이 기기에만 저장해 자유 대화를 켤 수 있어요.</p>
   <div class="field">
-    <label>목소리 톤 <b id="pitchVal">1.18</b> <span style="font-weight:700;color:#94a3b8;font-size:11.5px">(지용이=Leo 1.18 · 성인 1.0)</span></label>
-    <input type="range" id="pitchRange" min="0.7" max="1.6" step="0.02" value="1.18" style="padding:0">
+    <label>목소리 톤 <b id="pitchVal">1.36</b> <span style="font-weight:700;color:#94a3b8;font-size:11.5px">(지용이=Leo 1.36 · 성인 1.0)</span></label>
+    <input type="range" id="pitchRange" min="0.7" max="1.6" step="0.02" value="1.36" style="padding:0">
   </div>
   <div class="field">
-    <label>목소리 속도 <b id="rateVal">0.96</b></label>
-    <input type="range" id="rateRange" min="0.6" max="1.2" step="0.02" value="0.96" style="padding:0">
+    <label>목소리 속도 <b id="rateVal">0.98</b></label>
+    <input type="range" id="rateRange" min="0.6" max="1.2" step="0.02" value="0.98" style="padding:0">
   </div>
   <div class="row" style="margin-top:-4px"><button type="button" class="btn ghost" id="testVoice">🔊 목소리 테스트 (Leo)</button></div>
+  <div class="note" style="margin-top:6px;font-size:11.5px;color:#95a1b6;line-height:1.5">영상통화 화면의 <b>🎙️ 목소리</b> 버튼에서 기기에 있는 영어 음성을 하나씩 바꿔 들어볼 수 있어요. Leo는 남자아이·남성 음성을 먼저 고르고 여성 음성은 건너뛰어요.</div>
   <div class="field">
     <label>OpenAI API 키 (선택)</label>
     <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off">
@@ -2344,9 +2514,10 @@ function buildExport(){
 
 /* ═══════════════ 2. AI 영어 대화 ═══════════════ */
 const TKEY='jiyong.talk.v1';
-function loadTalkS(){try{const d=JSON.parse(localStorage.getItem(TKEY)||'{}');return Object.assign({modeId:'kids',sid:null,rate:0.96,ai:false,key:'',tts:true,pitch:null},d);}catch(e){return{modeId:'kids',sid:null,rate:0.96,ai:false,key:'',tts:true,pitch:null};}}
+const CALLKEY='jiyong.talk.calls.v1';
+function loadTalkS(){try{const d=JSON.parse(localStorage.getItem(TKEY)||'{}');return Object.assign({modeId:'kids',sid:null,rate:0.98,ai:false,key:'',tts:true,pitch:null,subs:true,voice:null},d);}catch(e){return{modeId:'kids',sid:null,rate:0.98,ai:false,key:'',tts:true,pitch:null,subs:true,voice:null};}}
 let TS=loadTalkS();
-function saveT(){try{localStorage.setItem(TKEY,JSON.stringify({modeId:TS.modeId,rate:TS.rate,ai:TS.ai,key:TS.key,tts:TS.tts,pitch:TS.pitch}));}catch(e){}}
+function saveT(){try{localStorage.setItem(TKEY,JSON.stringify({modeId:TS.modeId,rate:TS.rate,ai:TS.ai,key:TS.key,tts:TS.tts,pitch:TS.pitch,subs:TS.subs,voice:TS.voice}));}catch(e){}}
 let chat=[], turn=0, listening=false, rec=null, busyAI=false;
 const scById=id=>TALK.find(s=>s.id===id);
 function renderTalkSub(){
@@ -2358,29 +2529,209 @@ function renderTalkSub(){
     <button class="chip" data-act="voicetest">🔊 목소리 테스트</button>
     <button class="chip" data-act="voiceset">🎚️ 톤·속도</button>
     <div class="grow"></div>
-    <button class="chip" data-act="talknew">＋ 새 대화</button>`;
+    <button class="chip" data-act="talknew">${TS.modeId==='kids'&&TS.sid?'＋ 새 통화':'＋ 새 대화'}</button>`;
 }
 function renderTalk(){
+  const tb=$('#ttsBtn'); if(tb) tb.textContent=TS.tts?'🔈':'🔇';
   const v=$('#view');
-  if(!TS.sid){ v.innerHTML=talkHome(); return; }
-  const sc=scById(TS.sid); if(!sc){TS.sid=null;v.innerHTML=talkHome();return;}
-  v.innerHTML=talkChat(sc);
-  if(!chat.length){ pushAI(sc.opener, '', '', null, true); }
+  if(!TS.sid){ stopCallTimer(); v.innerHTML=talkHome(); return; }
+  const sc=scById(TS.sid); if(!sc){TS.sid=null;stopCallTimer();v.innerHTML=talkHome();return;}
+  const isCall=(TS.modeId==='kids');
+  v.innerHTML=isCall?talkVideoCall(sc):talkChat(sc);
+  let greet=false;
+  if(!chat.length){ pushAI(sc.opener, '', '', null, true); greet=isCall&&TS.tts; }
   paintMsgs();
+  if(isCall){
+    if(!callTimer && !callEnded) startCallTimer();
+    if(greet) speak(sc.opener);
+  }
 }
 function talkHome(){
   const list=TALK.filter(s=>s.id.startsWith(TS.modeId==='kids'?'kid-':'ad-'));
   const cards=list.map(s=>`<button class="sccard" data-act="scenario" data-id="${s.id}">
       <div class="se" style="background:${s.color}1a">${s.emoji}</div>
       <div style="flex:1;min-width:0"><h3>${s.title}</h3><div class="ko">${s.ko}</div><div class="lv">${s.level}</div></div>
-      <div class="go">›</div></button>`).join('');
+      <div class="go">${TS.modeId==='kids'?'📹':'›'}</div></button>`).join('');
   return `<section class="talkhero"><div class="t1">AI ENGLISH TUTOR</div>
-      <h2>${TS.modeId==='kids'?'10살 영어 친구 Leo와 수다 떨기 🗣️':'실전 영어 회화 · OPIc 스피킹 🎧'}</h2>
-      <p>${TS.modeId==='kids'?'👦 Leo(10살)가 또래 친구 말투로 대답해요. 영어 이름은 <b>Kevin</b>! 마이크에 대고 말하거나, 마이크가 안 되면 아래 문장 칩을 눌러도 돼요.':'직장·여행·롤플레이·돌발까지. 말한 뒤 교정 팁과 꼬리질문으로 실전 감각을 키워요.'}</p>
+      <h2>${TS.modeId==='kids'?'10살 영어 친구 Leo와 영상통화 📹':'실전 영어 회화 · OPIc 스피킹 🎧'}</h2>
+      <p>${TS.modeId==='kids'?'👦 Leo(10살)와 진짜 영상통화처럼 얼굴을 보고 영어로 수다 떨어요. 영어 이름은 <b>Kevin</b>! 시나리오를 고르면 바로 전화가 걸리고, 마이크로 말하거나 자막·입력으로 대화할 수 있어요.':'직장·여행·롤플레이·돌발까지. 말한 뒤 교정 팁과 꼬리질문으로 실전 감각을 키워요.'}</p>
     </section>
     <div class="sectitle"><h2>시나리오를 골라요</h2><span>${list.length}개 · 약 5분</span></div>
     <div class="scgrid">${cards}</div>
-    <div class="exbox" style="margin-top:16px">🎙️ <b>마이크</b>는 Chrome·Edge에서 가장 잘 동작해요. 안 되면 아래 입력창에 영어로 적어도 똑같이 대화할 수 있어요.</div>`;
+    <div class="exbox" style="margin-top:16px">🎙️ <b>마이크</b>는 Chrome·Edge에서 가장 잘 동작해요. 안 되면 통화 화면에서 <b>⌨️ 입력</b>을 켜서 영어로 적어도 똑같이 대화할 수 있어요.</div>`;
+}
+function talkVideoCall(sc){
+  const keys=sc.keys.map(k=>`<div class="kp"><b>${k.en}</b><span>${k.ko}</span></div>`).join('');
+  const hints=sc.hints.map(h=>`<div class="kp"><b>${h}</b></div>`).join('');
+  return `<div class="callwrap">
+    <div class="callmain">
+      <section class="callstage" id="callStage" data-leo="idle" data-mic="off" aria-label="Leo와 영상통화">
+        <svg class="callscene" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Leo의 방에서 영상통화하는 10살 소년 Leo">
+          <defs>
+            <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9c9"/><stop offset="1" stop-color="#ffd3ad"/></linearGradient>
+            <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient>
+            <linearGradient id="deskG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d3a8"/><stop offset="1" stop-color="#d9a56f"/></linearGradient>
+            <linearGradient id="hoodieG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7df3"/><stop offset="1" stop-color="#355fd1"/></linearGradient>
+            <radialGradient id="skinG" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#ffe3c8"/><stop offset="1" stop-color="#ffc9a0"/></radialGradient>
+          </defs>
+          <rect width="720" height="560" fill="url(#wallG)"/>
+          <g class="scene-window">
+            <rect x="46" y="46" width="216" height="176" rx="16" fill="#fff"/>
+            <rect x="58" y="58" width="192" height="152" rx="10" fill="url(#skyG)"/>
+            <circle cx="205" cy="96" r="20" fill="#ffe066"/>
+            <g fill="#fff" opacity=".9">
+              <ellipse class="cloud c1" cx="112" cy="112" rx="30" ry="12"/>
+              <ellipse class="cloud c2" cx="138" cy="92" rx="20" ry="11"/>
+            </g>
+            <rect x="150" y="58" width="8" height="152" fill="#fff"/>
+            <rect x="58" y="130" width="192" height="8" fill="#fff"/>
+            <path d="M46 46 L86 46 L46 106 Z" fill="#ff9d7a" opacity=".85"/>
+            <path d="M262 46 L222 46 L262 106 Z" fill="#ff9d7a" opacity=".85"/>
+          </g>
+          <g transform="translate(300 56)" class="scene-poster">
+            <rect width="118" height="92" rx="12" fill="#fff"/>
+            <rect x="8" y="8" width="102" height="76" rx="8" fill="#e8f1ff"/>
+            <text x="59" y="42" text-anchor="middle" font-size="24" font-weight="900" fill="#4f7df3" font-family="system-ui,sans-serif">ABC</text>
+            <text x="59" y="66" text-anchor="middle" font-size="13" font-weight="800" fill="#ff8a3d" font-family="system-ui,sans-serif">★ ENGLISH ★</text>
+          </g>
+          <g transform="translate(560 56)" class="scene-shelf">
+            <rect width="122" height="242" rx="12" fill="#fff7ec" stroke="#e9c9a2" stroke-width="4"/>
+            <line x1="0" y1="78" x2="122" y2="78" stroke="#e9c9a2" stroke-width="5"/>
+            <line x1="0" y1="158" x2="122" y2="158" stroke="#e9c9a2" stroke-width="5"/>
+            <rect x="14" y="28" width="16" height="48" rx="3" fill="#ff7b7b"/>
+            <rect x="32" y="36" width="14" height="40" rx="3" fill="#5b8def"/>
+            <rect x="48" y="22" width="18" height="54" rx="3" fill="#ffc247"/>
+            <rect x="68" y="34" width="14" height="42" rx="3" fill="#4fc7a1"/>
+            <rect x="84" y="26" width="16" height="50" rx="3" fill="#a77bff"/>
+            <circle cx="38" cy="118" r="21" fill="#fff" stroke="#2b3a55" stroke-width="3"/>
+            <path d="M38 106 l8 6 -3 9 h-10 l-3 -9z" fill="#2b3a55"/>
+            <path d="M82 136 h16 v14 a8 8 0 0 1 -16 0z" fill="#ffd166"/>
+            <rect x="86" y="150" width="8" height="10" fill="#e5a800"/>
+            <rect x="80" y="160" width="20" height="6" rx="3" fill="#e5a800"/>
+            <circle cx="60" cy="200" r="13" fill="#b07a4a"/>
+            <circle cx="47" cy="188" r="7" fill="#b07a4a"/>
+            <circle cx="73" cy="188" r="7" fill="#b07a4a"/>
+            <circle cx="60" cy="206" r="9" fill="#e8c49a"/>
+          </g>
+          <rect x="0" y="440" width="720" height="120" fill="url(#deskG)"/>
+          <rect x="0" y="440" width="720" height="12" fill="#ffe6c4"/>
+          <g transform="translate(80 360)" class="scene-lamp">
+            <rect x="26" y="74" width="56" height="12" rx="6" fill="#3b4f7d"/>
+            <path d="M54 74 L54 30" stroke="#3b4f7d" stroke-width="8" stroke-linecap="round"/>
+            <path d="M24 30 L84 30 L96 66 L12 66 Z" fill="#ffd166" stroke="#e5a800" stroke-width="3"/>
+            <ellipse cx="54" cy="70" rx="26" ry="6" fill="#fff3bf" opacity=".9"/>
+          </g>
+          <g transform="translate(560 386)">
+            <rect x="0" y="34" width="52" height="34" rx="7" fill="#8b78ff"/>
+            <rect x="10" y="6" width="7" height="32" rx="3" fill="#ffc247" transform="rotate(-8 10 6)"/>
+            <rect x="24" y="2" width="7" height="36" rx="3" fill="#ff7b7b"/>
+            <rect x="36" y="8" width="7" height="30" rx="3" fill="#4fc7a1" transform="rotate(7 36 8)"/>
+          </g>
+          <g class="leo-wrap">
+            <g class="leo-body">
+              <path d="M232 560 C236 474 286 438 360 438 C434 438 484 474 488 560 Z" fill="url(#hoodieG)"/>
+              <path d="M306 446 Q360 488 414 446 Q388 432 360 432 Q332 432 306 446 Z" fill="#6b93ff"/>
+              <rect x="338" y="400" width="44" height="52" rx="18" fill="#ffc9a0"/>
+              <path d="M340 468 L336 512" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+              <path d="M380 468 L384 512" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+            </g>
+            <g class="leo-head">
+              <circle cx="264" cy="300" r="22" fill="#ffc9a0"/>
+              <circle cx="456" cy="300" r="22" fill="#ffc9a0"/>
+              <circle cx="264" cy="300" r="11" fill="#f3a982"/>
+              <circle cx="456" cy="300" r="11" fill="#f3a982"/>
+              <ellipse cx="360" cy="306" rx="94" ry="100" fill="url(#skinG)"/>
+              <path d="M262 292 C250 196 316 170 360 170 C416 170 474 200 458 296 C446 250 414 226 360 228 C310 230 278 252 262 292 Z" fill="#7b4a2b"/>
+              <path d="M340 174 C352 146 388 140 404 160 C384 164 372 178 368 196 C360 180 350 174 340 174 Z" fill="#7b4a2b"/>
+              <path d="M302 268 Q324 256 346 266" stroke="#5d3720" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <path d="M374 266 Q396 256 418 268" stroke="#5d3720" stroke-width="8" stroke-linecap="round" fill="none"/>
+              <g class="leo-eye eye-l">
+                <ellipse cx="324" cy="300" rx="19" ry="22" fill="#fff"/>
+                <circle class="pupil" cx="327" cy="303" r="11" fill="#2b2033"/>
+                <circle cx="331" cy="298" r="4" fill="#fff"/>
+              </g>
+              <g class="leo-eye eye-r">
+                <ellipse cx="396" cy="300" rx="19" ry="22" fill="#fff"/>
+                <circle class="pupil" cx="399" cy="303" r="11" fill="#2b2033"/>
+                <circle cx="403" cy="298" r="4" fill="#fff"/>
+              </g>
+              <ellipse cx="296" cy="340" rx="15" ry="9" fill="#ff9e9e" opacity=".55"/>
+              <ellipse cx="424" cy="340" rx="15" ry="9" fill="#ff9e9e" opacity=".55"/>
+              <path d="M356 328 Q360 334 364 328" stroke="#e79a72" stroke-width="5" stroke-linecap="round" fill="none"/>
+              <g class="leo-mouth">
+                <path class="mouth-smile" d="M336 358 Q360 378 384 358" stroke="#8c3b3b" stroke-width="7" stroke-linecap="round" fill="none"/>
+                <g class="mouth-open">
+                  <ellipse cx="360" cy="364" rx="20" ry="16" fill="#7a2e2e"/>
+                  <ellipse cx="360" cy="371" rx="12" ry="7" fill="#ff7d8a"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <div class="calltop">
+          <div class="callwho"><span class="livedot"></span><div><b>Leo<em>10살</em></b><small id="callScTitle">${esc(sc.title)} · ${esc(sc.ko)}</small></div></div>
+          <div class="calltopr">
+            <button type="button" class="callvoice" data-act="voicesheet">🎙️ 목소리</button>
+            <div class="calltime" id="callTime" aria-label="통화 시간">00:00</div>
+          </div>
+        </div>
+        <div class="leostate" id="leoState"><span id="leoStateTx">😊 대답을 기다려요</span><span class="leowave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+        <div class="pip" id="pip" data-mic="off" aria-label="내 화면 Kevin">
+          <svg class="kevisvg" viewBox="0 0 120 150" role="img" aria-label="Kevin 아바타">
+            <rect width="120" height="150" fill="#20304f"/>
+            <circle cx="60" cy="56" r="30" fill="#ffd6b0"/>
+            <path d="M30 54 C30 24 48 14 62 14 C80 14 92 28 90 56 C84 40 72 34 60 34 C46 34 36 42 30 54Z" fill="#2b2033"/>
+            <circle cx="49" cy="58" r="4.5" fill="#2b2033"/><circle cx="71" cy="58" r="4.5" fill="#2b2033"/>
+            <path d="M50 72 Q60 80 70 72" stroke="#8c3b3b" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M18 150 C20 108 40 92 60 92 C80 92 100 108 102 150Z" fill="#ffb703"/>
+            <path d="M46 96 L60 112 L74 96" stroke="#fff" stroke-width="4" fill="none"/>
+          </svg>
+          <div class="pipmeta"><b>Kevin <small>(나)</small></b><span id="pipState">🎤 꺼짐</span></div>
+          <div class="piwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="captions" id="captions">
+          <div class="caphead"><span>💬 자막</span><button type="button" class="caplog" data-act="calllog" id="btnLog">≡ 대화 기록</button></div>
+          <div class="caprow ai" id="capRowAI"><span class="capwho">Leo</span><span class="captext" id="capAI"></span></div>
+          <div class="caprow me" id="capRowMe" hidden><span class="capwho">Kevin</span><span class="captext" id="capMe"></span></div>
+          <div class="captip" id="capTip" hidden></div>
+        </div>
+        <div class="callLog" id="callLog" hidden>
+          <div class="callLogHead"><b>💬 대화 기록</b><button type="button" data-act="calllog" aria-label="대화 기록 닫기">✕</button></div>
+          <div class="msgs" id="msgs"></div>
+        </div>
+      </section>
+      <div class="callbar" role="toolbar" aria-label="통화 컨트롤">
+        <button type="button" class="cb on" id="btnSubs" data-act="callsubs" aria-pressed="true"><span class="cbi">💬</span><span class="cbl">자막</span></button>
+        <button type="button" class="cb" id="btnChat" data-act="callchat" aria-pressed="false"><span class="cbi">⌨️</span><span class="cbl">입력</span></button>
+        <button type="button" class="cb mic" id="micBtn" data-act="mic" aria-label="마이크로 말하기"><span class="cbi" id="micIco">🎙️</span><span class="cbl" id="micLab">말하기</span></button>
+        <button type="button" class="cb" id="btnReplay" data-act="callreplay"><span class="cbi">🔊</span><span class="cbl">다시 듣기</span></button>
+        <button type="button" class="cb end" id="btnEnd" data-act="callend"><span class="cbi">📵</span><span class="cbl">종료</span></button>
+      </div>
+      <div class="sttbar" id="sttbar" hidden><span class="stt-ic">🎙️</span><div class="stt-tx"></div><button type="button" class="stt-x" data-act="sttclose" aria-label="안내 닫기">✕</button></div>
+      <div class="stthint" id="sttHint">🎤 <b>말하기</b>를 누르고 영어로 말해 보세요 · 생각하느라 잠깐 쉬어도 이어서 들어요 · <b>⏹️</b>를 누르면 바로 보내요</div>
+      <div class="callpanel" id="callPanel" hidden>
+        <div class="quickrow" id="quickrow"></div>
+        <form class="chatinput callinput" id="chatForm">
+          <textarea id="chatText" rows="1" placeholder="영어로 적어도 똑같이 대화할 수 있어요" autocomplete="off"></textarea>
+          <button type="submit" class="sendbtn" aria-label="보내기">➤</button>
+        </form>
+      </div>
+      <div class="vsheet" id="voiceSheet" hidden>
+        <div class="vcard" role="dialog" aria-modal="true" aria-label="Leo 목소리 고르기">
+          <div class="vhead"><b>🎙️ Leo 목소리 고르기</b><button type="button" class="vx" data-act="voicesheetclose" aria-label="닫기">✕</button></div>
+          <p class="vnote">기기에 있는 영어 음성으로 바로 바꿔 들어볼 수 있어요. 남자아이·남성 음성을 먼저 추천하고, 여성 음성은 자동 추천에서 빼요.</p>
+          <div class="vlist" id="voiceList"></div>
+          <div class="vnow" id="voiceNow"></div>
+        </div>
+      </div>
+      <div class="modal callendmodal" id="callEndModal"><div class="mbox" id="callEndBox"></div></div>
+    </div>
+    <aside class="sidepanel">
+      <div class="sp"><h3>🎯 오늘의 목표</h3><div style="font-size:13.5px;line-height:1.6;color:#46536b">${sc.goal}</div></div>
+      <div class="sp"><h3>💬 바로 써먹는 표현</h3>${keys}</div>
+      <div class="sp"><h3>🧭 막힐 때</h3>${hints}</div>
+    </aside>
+  </div>`;
 }
 function talkChat(sc){
   return `<div class="talkwrap">
@@ -2405,6 +2756,7 @@ function talkChat(sc){
     </aside></div>`;
 }
 function paintMsgs(){
+  paintCallUI();
   const box=$('#msgs'); if(!box) return;
   box.innerHTML=chat.map((m,i)=>{
     if(m.who==='ai'){
@@ -2431,44 +2783,223 @@ function pushAI(text,hint,tip,say,tipOnly){
   chat.push({who:'ai',text,hint,tip,say:say===false?null:(text||'')});
   if(!tipOnly) turn++;
   if(TS.tts&&text&&!tipOnly) speak(text);
+  else if(TS.modeId==='kids'&&$('#callStage')) leoSpeakEnd();
 }
-/* 👦 Leo(10살 친구) 목소리: 아동/소년 음성이 있으면 우선, 없으면 기본 음성에 높은 pitch(1.18)를 줘요 */
-const LEO_PITCH=1.18, LEO_RATE=0.97;
-const KID_VOICE=/kid|child|junior|boy|squeak|pixie/i;
-function pickEnVoice(kid){
-  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
-  const en=vs.filter(x=>/^en([-_]|$)/i.test(x.lang||''));
-  if(kid){
-    const kv=en.find(x=>KID_VOICE.test(x.name||'')&&!/female/i.test(x.name||''));
-    if(kv) return kv;
+/* 👦 Leo(10살 친구) 목소리 — 남자아이·남성 음성 우선, 여성 음성은 자동 추천에서 제외.
+   10살 남자아이 톤: pitch 1.32~1.40 · rate 0.96~1.0 (아동 음성이 잡히면 pitch는 1.12 이하로만 올림) */
+const LEO_PITCH=1.36, LEO_RATE=0.98;
+const KID_VOICE=/(kid|child|junior|boy|squeak|pixie|little|tiny)/i;
+const FEMALE_VOICE=/(female|woman|girl|lady|mom|mother|grandma|samantha|victoria|karen|zira|jenny|aria|michelle|monica|moira|tessa|fiona|allison|ava|susan|hazel|catherine|clara|emma|libby|sonia|natasha|kayla|mia|zoe|elsa|salli|joanna|amy|nicole|kendra|ivy|ruth|danielle|noelle|kathy|princess|linda|heather|sarah?|nancy|tina|martha|penny|shelley|sandy|lisa|kate|katie|serena|flo\b|ana\b|alexa|wavenet[-_ ]?[a-f]\b)/i;
+const MALE_VOICE=/(\bmale\b|\bman\b|\bguy\b|\bboy\b|david|mark|george|ryan|christopher|eric|roger|steffan|thomas|andrew|brian|daniel|alex|fred|paul|james|jacob|oliver|aaron|arthur|gordon|liam|gavin|bruce|russell|william|davis|tony|jason|sean|neil|duncan|reed|rocko|ralph|grandpa|rishi|eddy)/i;
+function voiceMeta(v){
+  const name=v.name||'', lang=v.lang||'';
+  const en=/^en([-_]|$)/i.test(lang);
+  const female=FEMALE_VOICE.test(name);
+  const kid=!female&&KID_VOICE.test(name);
+  const male=!female&&!kid&&MALE_VOICE.test(name);
+  const kind=female?'female':kid?'child':male?'male':'neutral';
+  let score=en?(kind==='child'?100:kind==='male'?70:kind==='neutral'?30:-100):-999;
+  if(en){
+    if(/^en[-_]US/i.test(lang)) score+=10;
+    else if(/^en[-_]GB/i.test(lang)) score+=8;
+    else if(/^en[-_](AU|CA|NZ|IE|ZA)/i.test(lang)) score+=5;
+    else score+=2;
+    if(/^google us english$/i.test(name.trim())) score-=4;
   }
-  const want=/Samantha|Google US English|Microsoft (Aria|Jenny|Zira|Michelle)|Karen|Moira|Tessa/i;
-  return vs.find(x=>/en-US/i.test(x.lang)&&want.test(x.name)) || vs.find(x=>/en-US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)) || vs[0] || null;
+  return {v,name,lang,uri:v.voiceURI||name,en,female,kid,male,kind,score};
+}
+function enVoiceMetas(){
+  const vs=(window.speechSynthesis?speechSynthesis.getVoices():[])||[];
+  const out=[];
+  for(const v of vs){ try{ const m=voiceMeta(v); if(m.en) out.push(m); }catch(e){} }
+  out.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name));
+  return out;
+}
+function bestKidVoice(list){
+  const l=list||enVoiceMetas();
+  return l.find(x=>x.score>=0) || l.find(x=>/^en[-_]US/i.test(x.lang)) || l[0] || null;
+}
+function pickEnVoice(kid){
+  const list=enVoiceMetas();
+  if(!list.length) return null;
+  if(kid){
+    if(TS.voice){ const hit=list.find(x=>x.uri===TS.voice||x.name===TS.voice); if(hit) return hit; }
+    return bestKidVoice(list);
+  }
+  return list.find(x=>/en-US/i.test(x.lang)&&/Samantha|Google US English|Aria|Jenny|Michelle|Zira|Karen|Moira|Tessa/i.test(x.name))
+    || list.find(x=>/^en[-_]US/i.test(x.lang)) || list[0] || null;
 }
 function voiceTone(){
   const kid=(TS.modeId==='kids');
   if(kid){
     const pr=(TS.pitch!=null?+TS.pitch:LEO_PITCH);
     const rt=+(TS.rate||LEO_RATE);
-    return {pitch:Math.max(1.12,pr), rate:Math.min(1.0,Math.max(0.95,rt))};
+    return {pitch:Math.min(1.4,Math.max(1.32,pr)), rate:Math.min(1.0,Math.max(0.96,rt))};
   }
   return {pitch:(TS.pitch!=null?+TS.pitch:1.0), rate:(TS.rate||0.95)};
 }
+let leoTok=0, leoTimer=null, callTimer=null, callSecs=0, callEnded=false;
+function fmtCall(s){ s=Math.max(0,Math.floor(s||0)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function startCallTimer(){
+  stopCallTimer();
+  const el=$('#callTime'); if(el) el.textContent=fmtCall(callSecs);
+  callTimer=setInterval(()=>{ if(callEnded) return; if(!$('#callTime')){ stopCallTimer(); return; } callSecs++; $('#callTime').textContent=fmtCall(callSecs); },1000);
+}
+function stopCallTimer(){ if(callTimer){ clearInterval(callTimer); callTimer=null; } }
+function setLeoState(st,tx){
+  const stage=$('#callStage'); if(!stage) return;
+  stage.dataset.leo=st;
+  const el=$('#leoStateTx'); if(el&&tx) el.textContent=tx;
+}
+function setPipMic(on,label){
+  const pip=$('#pip'); if(pip) pip.dataset.mic=on?'on':'off';
+  const ps=$('#pipState'); if(ps) ps.textContent=label||(on?'🎙️ 듣는 중…':'🎤 꺼짐');
+  const st=$('#callStage'); if(st) st.dataset.mic=on?'on':'off';
+}
+function leoSpeakStart(text){
+  if(!$('#callStage')){ leoTok++; return leoTok; }
+  clearTimeout(leoTimer);
+  const tok=++leoTok;
+  setLeoState('speaking','🔊 Leo가 말하는 중…');
+  const words=String(text||'').trim().split(/\s+/).filter(Boolean).length;
+  const est=Math.min(20000,Math.max(1800,words*440+1000));
+  leoTimer=setTimeout(()=>{ if(tok===leoTok && $('#callStage') && $('#callStage').dataset.leo==='speaking') leoSpeakEnd(); },est);
+  return tok;
+}
+function leoSpeakEnd(){
+  clearTimeout(leoTimer); leoTimer=null;
+  if(!$('#callStage')) return;
+  if(listening){ setLeoState('listening','🎙️ 듣는 중… 고개 끄덕끄덕'); return; }
+  if(busyAI){ setLeoState('thinking','💭 생각 중…'); return; }
+  setLeoState('idle','😊 Kevin의 대답을 기다려요');
+}
+function leoThinkStart(){
+  if(!$('#callStage')) return;
+  clearTimeout(leoTimer); leoTimer=null; leoTok++;
+  setLeoState('thinking','💭 생각 중…');
+}
+function updateLiveCaption(txt){
+  const cm=$('#capMe'), rm=$('#capRowMe'); if(!cm||!rm) return;
+  const s=String(txt||'').trim();
+  if(s){ rm.hidden=false; cm.textContent=s; const caps=$('#captions'); if(caps&&TS.subs) caps.hidden=false; }
+}
+function paintCallUI(){
+  const stage=$('#callStage'); if(!stage) return;
+  const caps=$('#captions'); if(caps) caps.hidden=!TS.subs;
+  const bs=$('#btnSubs'); if(bs){ bs.classList.toggle('on',!!TS.subs); bs.setAttribute('aria-pressed',TS.subs?'true':'false'); }
+  const lastAI=[...chat].reverse().find(m=>m.who==='ai');
+  const lastMe=[...chat].reverse().find(m=>m.who==='me');
+  const capAI=$('#capAI'); if(capAI) capAI.textContent=lastAI?lastAI.text:'';
+  const rowMe=$('#capRowMe'); if(rowMe) rowMe.hidden=!lastMe;
+  const capMe=$('#capMe'); if(capMe) capMe.textContent=lastMe?lastMe.text:'';
+  const tip=$('#capTip');
+  if(tip){
+    const tp=lastAI&&lastAI.tip;
+    if(tp&&(tp.better||tp.why)){ tip.hidden=false; tip.innerHTML='💡 '+(tp.better?'<b>'+esc(tp.better)+'</b> — ':'')+esc(tp.why||''); }
+    else tip.hidden=true;
+  }
+}
+function toggleCallPanel(force){
+  const p=$('#callPanel'); if(!p) return;
+  const open=force!=null?!!force:p.hidden;
+  p.hidden=!open;
+  const btn=$('#btnChat'); if(btn){ btn.classList.toggle('on',open); btn.setAttribute('aria-pressed',open?'true':'false'); }
+  const wrap=document.querySelector('.callwrap'); if(wrap) wrap.classList.toggle('panel-open',open);
+  if(open) setTimeout(()=>{ try{ const r=p.getBoundingClientRect(); const extra=(window.matchMedia('(max-width:899px)').matches?96:24); const dy=r.bottom+extra-window.innerHeight; if(dy>0) window.scrollBy(0,dy); }catch(e){} },30);
+}
+function voiceKindLabel(k){return k==='child'?'👦 남자아이 추천':k==='male'?'👨 남성':k==='female'?'여성':'🎙️ 중성/기본';}
+function renderVoiceSheet(){
+  const list=$('#voiceList'); if(!list) return;
+  const metas=enVoiceMetas();
+  const auto=bestKidVoice(metas);
+  const cur=TS.voice;
+  const autoRow=`<button type="button" class="vrow ${cur?'':'on'}" data-act="voicepick" data-uri="">
+      <span style="min-width:0;flex:1"><span class="vn">✨ 자동 추천${auto?' — '+esc(auto.name):''}</span><span class="vl">${auto?esc(auto.lang)+' · '+voiceKindLabel(auto.kind):'이 기기의 기본 영어 음성'}</span></span>
+      ${!cur?'<span class="chk">✓</span>':''}</button>`;
+  const rows=metas.map(m=>{
+    const on=!!cur&&(cur===m.uri||cur===m.name);
+    return `<button type="button" class="vrow ${on?'on':''}" data-act="voicepick" data-uri="${esc(m.uri)}">
+      <span style="min-width:0;flex:1"><span class="vn">${esc(m.name)}</span><span class="vl">${esc(m.lang)}</span></span>
+      <span class="vtag ${m.kind==='female'?'female':m.kind==='male'?'male':''}">${voiceKindLabel(m.kind)}</span>
+      ${on?'<span class="chk">✓</span>':''}</button>`;
+  }).join('');
+  list.innerHTML=autoRow+(rows||'<div class="vnow">이 기기에서 영어 음성 목록을 아직 불러오지 못했어요. Chrome에서 다시 열어 보세요.</div>');
+  const now=$('#voiceNow');
+  if(now){ const t=voiceTone(); now.innerHTML='지금 Leo 목소리: '+(cur?esc(cur):'자동 추천')+' · 톤 '+t.pitch.toFixed(2)+' · 속도 '+t.rate.toFixed(2)+'<br>목소리를 누르면 인사말을 그 목소리로 바로 들려줘요.'; }
+}
+function openVoiceSheet(){
+  const sh=$('#voiceSheet');
+  if(!sh){ openVoiceSet(); return; }
+  renderVoiceSheet(); sh.hidden=false;
+  try{
+    if(window.speechSynthesis && !window.__leoVcHook){
+      window.__leoVcHook=1;
+      speechSynthesis.addEventListener('voiceschanged',()=>{ if($('#voiceSheet')&&!$('#voiceSheet').hidden) renderVoiceSheet(); });
+    }
+  }catch(e){}
+}
+function closeVoiceSheet(){ const sh=$('#voiceSheet'); if(sh) sh.hidden=true; }
+function endCall(){
+  stopCallTimer();
+  sttStopTimer(); sttWanted=false; try{ if(rec) rec.stop(); }catch(e){}
+  micReset();
+  try{ speechSynthesis&&speechSynthesis.cancel(); }catch(e){}
+  if(!$('#callStage')) return;
+  callEnded=true;
+  const sc=scById(TS.sid);
+  const exchanges=chat.filter(m=>m.who==='me').length;
+  const lastTip=[...chat].reverse().find(m=>m.who==='ai'&&m.tip&&(m.tip.better||m.tip.why));
+  let saved=false;
+  try{
+    const arr=JSON.parse(localStorage.getItem(CALLKEY)||'[]');
+    if(!Array.isArray(arr)) throw new Error('bad');
+    arr.unshift({at:new Date().toISOString(),sid:TS.sid||null,title:sc?sc.title:'',ko:sc?sc.ko:'',secs:callSecs,exchanges,turns:turn});
+    localStorage.setItem(CALLKEY,JSON.stringify(arr.slice(0,30))); saved=true;
+  }catch(e){}
+  const box=$('#callEndBox');
+  if(box&&sc){
+    box.innerHTML=`<h3>📵 통화를 마쳤어요</h3>
+      <p><b>Leo</b>와의 영상통화 · ${esc(sc.title)} · ${esc(sc.ko)}</p>
+      <div class="endsum">
+        <div><small>통화 시간</small><b>${fmtCall(callSecs)}</b></div>
+        <div><small>주고받은 말</small><b>${exchanges}번</b></div>
+        <div><small>배운 표현</small><b>${sc.keys.length}개</b></div>
+      </div>
+      <div class="endkeys"><b>오늘의 표현</b>${sc.keys.map(k=>`<div class="ek"><span>${esc(k.en)}</span><small>${esc(k.ko)}</small></div>`).join('')}</div>
+      ${lastTip?`<div class="tipcard" style="margin-top:10px"><b>LEO'S TIP</b>${lastTip.tip.better?`<div class="fx">${esc(lastTip.tip.better)}</div>`:''}<div class="wy">${esc(lastTip.tip.why||'')}</div></div>`:''}
+      <div class="endnote">${saved?'✅ 통화 기록을 이 기기에 저장했어요.':'⚠️ 통화 기록을 저장하지 못했어요.'}</div>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" class="btn ghost" data-act="callcontinue">계속 통화</button>
+        <button type="button" class="btn ghost" data-act="callhome">📚 시나리오 목록</button>
+      </div>
+      <div class="row"><button type="button" class="btn primary" data-act="callagain" style="flex:1">📞 다시 통화하기</button></div>`;
+  }
+  const m=$('#callEndModal'); if(m) m.classList.add('show');
+  setLeoState('idle','😊 통화를 마쳤어요');
+  setPipMic(false,'🎤 꺼짐');
+}
 function speak(text){
   if(!('speechSynthesis' in window)||!text) return;
-  try{speechSynthesis.cancel();
+  try{
+    speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text.replace(/\n/g,' '));
     const kid=(TS.modeId==='kids');
     const t=voiceTone();
-    u.lang='en-US'; u.rate=t.rate; u.pitch=t.pitch;
-    const v=pickEnVoice(kid); if(v)u.voice=v;
+    const info=pickEnVoice(kid);
+    const v=info&&info.v;
+    u.lang=(v&&v.lang)||'en-US'; u.rate=t.rate; u.pitch=t.pitch;
+    if(v){ try{ u.voice=v; }catch(e){} }
     if(kid){
-      /* 성인 기본 음성(e.g. Google US English)이라도 Leo는 밝은 또래 목소리로: pitch 1.18 · 속도 0.95~1.0 */
-      const kv=!!(v&&KID_VOICE.test(v.name||''));
-      u.pitch=kv?Math.min(t.pitch,1.1):Math.max(t.pitch,LEO_PITCH);
-      u.rate=Math.min(1.0,Math.max(0.95,t.rate));
+      if(info&&info.kind==='child'){ u.pitch=Math.min(t.pitch,1.12); }
+      else { u.pitch=Math.min(1.4,Math.max(1.32,t.pitch)); }
+      u.rate=Math.min(1.0,Math.max(0.96,t.rate));
     }
-    try{window.__talkLastSpeak={mode:TS.modeId,kid:kid,voice:v?v.name:null,lang:v&&v.lang?v.lang:u.lang,pitch:u.pitch,rate:u.rate};}catch(e){}
+    try{ window.__talkLastSpeak={mode:TS.modeId,kid:kid,voice:v?v.name:null,voiceUri:info?info.uri:null,vkind:info?info.kind:'none',lang:u.lang,pitch:u.pitch,rate:u.rate,text:String(text).slice(0,120)}; }catch(e){}
+    if(kid){
+      const tok=leoSpeakStart(text);
+      u.onend=()=>{ if(tok===leoTok) leoSpeakEnd(); };
+      u.onerror=()=>{ if(tok===leoTok) leoSpeakEnd(); };
+    }
     speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -2480,10 +3011,11 @@ function openVoiceSet(){
   m.classList.add('show');
 }
 function voiceTest(){
-  const line=TS.modeId==='kids'?"Hi Jiyong! I'm Leo. Let's talk in English!":'Hello, this is your OPIc speaking coach. Let us begin.';
+  const line=TS.modeId==='kids'?"Hi Kevin! I'm Leo. Let's talk in English!":'Hello, this is your OPIc speaking coach. Let us begin.';
   const t=voiceTone();
   speak(line);
-  toast((TS.modeId==='kids'?'👦 Leo 목소리':'코치 목소리')+' · 톤 '+t.pitch.toFixed(2)+' / 속도 '+t.rate.toFixed(2));
+  const info=TS.modeId==='kids'?pickEnVoice(true):null;
+  toast((TS.modeId==='kids'?'👦 Leo 목소리'+(info?' · '+info.name:''):'코치 목소리')+' · 톤 '+t.pitch.toFixed(2)+' / 속도 '+t.rate.toFixed(2));
 }
 function findCorrection(text){
   const low=text.toLowerCase();
@@ -2554,16 +3086,19 @@ async function aiReply(text,sc){
 async function sendChat(text){
   text=String(text||'').trim(); if(!text||busyAI) return;
   const sc=scById(TS.sid); if(!sc) return;
-  chat.push({who:'me',text}); $('#chatText').value=''; paintMsgs();
-  busyAI=true;
+  chat.push({who:'me',text}); const _cb=$('#chatText'); if(_cb) _cb.value=''; paintMsgs();
+  busyAI=true; leoThinkStart();
   let reply=null;
   if(TS.ai&&TS.key){
     try{ reply=await aiReply(text,sc); }
     catch(e){ toast('OpenAI 연결 실패 — 내장 튜터로 이어갈게요'); reply=localReply(text,sc); }
   } else reply=localReply(text,sc);
-  reply.text+=''; 
+  /* 영상통화에서는 Leo가 잠깐 생각하는 틈을 줘요 */
+  if(TS.modeId==='kids'&&$('#callStage')) await new Promise(r=>setTimeout(r,650));
+  reply.text+='';
+  busyAI=false;
   pushAI(reply.text,reply.hint,reply.tip,true);
-  busyAI=false; paintMsgs();
+  paintMsgs();
 }
 const STT_MSG={
   unsupported:'지금 브라우저는 <b>음성 인식</b>을 지원하지 않아요. <b>Chrome 브라우저</b>에서 마이크 권한을 허용해 주세요. (현재 브라우저에서는 아래 <b>문장 칩</b> 또는 입력으로 대화할 수 있어요)',
@@ -2582,7 +3117,8 @@ function hideSttBar(){const el=$('#sttbar'); if(el){el.hidden=true;}}
 function micReset(){
   listening=false;
   const btn=$('#micBtn');
-  if(btn){btn.classList.remove('rec');btn.removeAttribute('disabled');btn.textContent='🎤';btn.setAttribute('aria-label','마이크로 말하기');}
+  if(btn){btn.classList.remove('rec');btn.removeAttribute('disabled');btn.setAttribute('aria-label','마이크로 말하기');
+    const _i=$('#micIco'),_l=$('#micLab'); if(_i){_i.textContent='🎙️'; if(_l)_l.textContent='말하기';} else btn.textContent='🎤';}
 }
 function sttReadySR(){return window.SpeechRecognition||window.webkitSpeechRecognition;}
 let sttTimer=null, sttWanted=false, sttCommitted='';
@@ -2595,7 +3131,9 @@ function sttArmTimer(){
 function sttBtn(on){
   const b=$('#micBtn'); if(!b) return;
   b.classList.toggle('rec',!!on);
-  b.textContent=on?'⏹️':'🎤';
+  const ico=$('#micIco'), lab=$('#micLab');
+  if(ico){ ico.textContent=on?'⏹️':'🎙️'; if(lab) lab.textContent=on?'끝내기':'말하기'; }
+  else { b.textContent=on?'⏹️':'🎤'; }
   b.setAttribute('aria-label',on?'말하기 끝 — 지금까지 한 말을 보냅니다':'마이크로 말하기');
   b.setAttribute('title',on?'말하기 끝':'마이크로 말하기');
   b.dataset.stt=on?'on':'off';
@@ -2628,6 +3166,11 @@ function startMic(){
       listening=true; sttWanted=true; hideSttBar(); sttBtn(true);
       /* 이미 입력창에 적어 둔 문장이 있으면 앞에 두고 이어 붙인다 */
       if(box){ sttCommitted=(box.value||'').trim(); box.placeholder='듣고 있어요… 다 말하면 5초 뒤 자동 전송'; }
+      if($('#callStage')){
+        try{ speechSynthesis&&speechSynthesis.cancel(); }catch(e){}
+        setLeoState('listening','🎙️ 듣는 중… 고개 끄덕끄덕');
+        setPipMic(true,'🎙️ 듣는 중…');
+      }
       toast('듣고 있어요… 5초 정도 쉬어도 이어서 들을게요');
       sttArmTimer();
     };
@@ -2635,6 +3178,7 @@ function startMic(){
       let cur='';
       for(let i=0;i<e.results.length;i++) cur+=e.results[i][0].transcript;
       if(box) box.value=(sttCommitted?sttCommitted+' ':'')+cur.replace(/^\s+/,'');
+      updateLiveCaption(box?box.value:'');
       sttArmTimer();
     };
     rec.onspeechend=()=>{ sttArmTimer(); };
@@ -2673,6 +3217,9 @@ function micReset(){
   sttBtn(false);
   const box=$('#chatText');
   if(box) box.placeholder='영어로 말해 보세요 (🎤 또는 입력)';
+  setPipMic(false,'🎤 꺼짐');
+  const st=$('#callStage');
+  if(st && st.dataset.leo==='listening') setLeoState(busyAI?'thinking':'idle', busyAI?'💭 생각 중…':'😊 Kevin의 대답을 기다려요');
 }
 
 /* ═══════════════ 3. OPIc AL ═══════════════ */
@@ -2863,10 +3410,10 @@ document.addEventListener('click',e=>{
   else if(act==='review'){lv.tab='wrong';lv.review=t.dataset.id;renderAll();}
   else if(act==='backwrong'){lv.review=null;renderAll();}
   /* 대화 */
-  else if(act==='talkmode'){TS.modeId=t.dataset.m;TS.sid=null;chat=[];turn=0;saveT();renderAll();}
-  else if(act==='scenario'){TS.sid=t.dataset.id;chat=[];turn=0;saveT();renderAll();window.scrollTo({top:0});}
-  else if(act==='talkhome'){TS.sid=null;chat=[];turn=0;saveT();renderAll();}
-  else if(act==='talknew'){chat=[];turn=0;renderAll();}
+  else if(act==='talkmode'){stopCallTimer();callEnded=false;callSecs=0;TS.modeId=t.dataset.m;TS.sid=null;chat=[];turn=0;saveT();renderAll();}
+  else if(act==='scenario'){stopCallTimer();callEnded=false;callSecs=0;TS.sid=t.dataset.id;chat=[];turn=0;saveT();renderAll();window.scrollTo({top:0});}
+  else if(act==='talkhome'){stopCallTimer();callEnded=false;TS.sid=null;chat=[];turn=0;saveT();renderAll();}
+  else if(act==='talknew'){stopCallTimer();callEnded=false;callSecs=0;chat=[];turn=0;renderAll();window.scrollTo({top:0});}
   else if(act==='quick'){const box=$('#chatText');if(box){box.value=t.dataset.t;box.focus();}}
   else if(act==='mic'){startMic();}
   else if(act==='sttclose'){hideSttBar();}
@@ -2874,6 +3421,17 @@ document.addEventListener('click',e=>{
   else if(act==='sayme'){const m=chat[+t.dataset.i]; if(m) speakEn(m.text,Math.max(0.8,(TS.rate||0.95)-0.05));}
   else if(act==='voicetest'){voiceTest();}
   else if(act==='voiceset'){openVoiceSet();}
+  else if(act==='voicesheet'){openVoiceSheet();}
+  else if(act==='voicesheetclose'){closeVoiceSheet();}
+  else if(act==='voicepick'){const uri=t.dataset.uri||'';TS.voice=uri||null;saveT();renderVoiceSheet();speak("Hi Kevin! I'm Leo. Let's talk in English!");const _vi=uri?pickEnVoice(true):null;toast('👦 '+(uri&&_vi?'목소리: '+_vi.name:'자동 추천 목소리로 바꿨어요'));}
+  else if(act==='callsubs'){TS.subs=!TS.subs;saveT();paintCallUI();}
+  else if(act==='callchat'){toggleCallPanel();}
+  else if(act==='callreplay'){const last=[...chat].reverse().find(m=>m.who==='ai'&&m.text);if(!last)return toast('아직 Leo가 한 말이 없어요');if(!TS.tts){TS.tts=true;saveT();const tb=$('#ttsBtn');if(tb)tb.textContent='🔈';}speak(last.text);}
+  else if(act==='calllog'){const lg=$('#callLog');if(lg){lg.hidden=!lg.hidden;if(!lg.hidden&&$('#msgs'))$('#msgs').scrollTop=$('#msgs').scrollHeight;}}
+  else if(act==='callend'){endCall();}
+  else if(act==='callcontinue'){const m=$('#callEndModal');if(m)m.classList.remove('show');callEnded=false;if(!callTimer)startCallTimer();}
+  else if(act==='callagain'){const m=$('#callEndModal');if(m)m.classList.remove('show');stopCallTimer();callSecs=0;callEnded=false;chat=[];turn=0;renderAll();}
+  else if(act==='callhome'){const m=$('#callEndModal');if(m)m.classList.remove('show');stopCallTimer();callEnded=false;TS.sid=null;chat=[];turn=0;saveT();renderAll();window.scrollTo({top:0});}
   else if(act==='say'){const m=chat[+t.dataset.i];if(m)speak(m.text);}
   /* OPIc */
   else if(act==='ohome'){stopTimer();OS.set=null;OS.qi=0;saveO();renderAll();window.scrollTo({top:0});}
@@ -2988,7 +3546,7 @@ function renderEdu(){
   if(typeof eduAfterRender==='function') eduAfterRender();
 }
 function setMode(m){
-  MODE=m; stopTimer(); document.body.dataset.mode=m;
+  MODE=m; stopTimer(); if(m!=='talk') stopCallTimer(); document.body.dataset.mode=m;
   $$('.mode,.bn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(m!=='learn') speechSynthesis&&speechSynthesis.cancel();
   if(typeof tutorModeChange==='function') tutorModeChange(m);
@@ -3015,7 +3573,7 @@ $('#soundBtn').addEventListener('click',()=>{S.sound=!S.sound;saveS();hudLearn()
 $('#resetBtn').addEventListener('click',()=>$('#modal').classList.add('show'));
 $('#mNo').addEventListener('click',()=>$('#modal').classList.remove('show'));
 $('#mYes').addEventListener('click',()=>{S.done={};S.wrong={};S.combo=0;S.fail={};S.first={};S.att={};saveS();$('#modal').classList.remove('show');lv={tab:'learn',unit:null,step:0,review:null};renderAll();});
-$('#ttsBtn').addEventListener('click',()=>{TS.tts=!TS.tts;saveT();$('#ttsBtn').textContent=TS.tts?'🔈':'🔇';toast(TS.tts?'AI 음성을 켰어요':'AI 음성을 껐어요');});
+$('#ttsBtn').addEventListener('click',()=>{TS.tts=!TS.tts;saveT();$('#ttsBtn').textContent=TS.tts?'🔈':'🔇';if(!TS.tts){try{speechSynthesis&&speechSynthesis.cancel();}catch(e){} leoSpeakEnd();}toast(TS.tts?'AI 음성을 켰어요':'AI 음성을 껐어요');});
 $('#talkSetBtn').addEventListener('click',()=>{
   $('#rateRange').value=TS.rate; $('#rateVal').textContent=(+TS.rate).toFixed(2);
   const pr=voiceTone().pitch;
