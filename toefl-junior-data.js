@@ -28,6 +28,184 @@ window.TJ_DATA = {
   /* 기초 미니 테스트 Set 2(새 문제 중심): 듣기 3 + 어법 4 + 독해 3 = 10문항 */
   mini2: ['l7-1', 'l9-1', 'l11-1', 'g4-1', 'g4-3', 'g5-2', 'g6-1', 'r4-2', 'r5-1', 'r6-2'],
 
+  /* 🎬 토플 주니어 추천 영상 — 듣기 · 어법 · 독해 기초 (YouTube oEmbed 로 제목·채널 확인) */
+  videoCats: [{"id": "all", "name": "전체", "emoji": "✨"}, {"id": "listening", "name": "듣기", "emoji": "🎧"}, {"id": "language", "name": "어법·어휘", "emoji": "✏️"}, {"id": "reading", "name": "독해", "emoji": "📖"}],
+  videos: [
+    {
+      "id": "0KpnxjgNkmM",
+      "cat": "listening",
+      "emoji": "🎧",
+      "level": "Basic A2",
+      "title": "TOEFL LISTENING | Master Toefl Junior | Basic - Level A2 | Unit 1 Main Idea Questions (chapter 1)",
+      "channel": "TOEFL JUNIOR",
+      "why": "토플 주니어 Basic 듣기 Unit 1 — 중심 내용(Main Idea) 문제를 푸는 방법을 알려 줘요.",
+      "keys": [
+        "Main Idea 문제",
+        "Basic A2",
+        "실전 연습"
+      ]
+    },
+    {
+      "id": "gDQLsz7EoTo",
+      "cat": "listening",
+      "emoji": "🎧",
+      "level": "Basic A2",
+      "title": "TOEFL LISTENING | Master Toefl Junior | Basic - Level A2 | Unit 2 Detail Questions (chapter 1)",
+      "channel": "TOEFL JUNIOR",
+      "why": "Unit 2 세부 내용(Detail) 문제 — 들은 내용에서 디테일을 찾아내는 연습이에요.",
+      "keys": [
+        "Detail 문제",
+        "세부 내용 찾기",
+        "기출 유형 연습"
+      ]
+    },
+    {
+      "id": "EvXBO5zUVqI",
+      "cat": "listening",
+      "emoji": "📝",
+      "level": "Basic A2",
+      "title": "TOEFL LISTENING | Master Toefl Junior | Basic - Level A2 | Diagnostic Test (13 questions)",
+      "channel": "TOEFL JUNIOR",
+      "why": "13문항 진단 테스트로 지금 내 듣기 실력을 가볍게 확인해 봐요.",
+      "keys": [
+        "진단 테스트 13문항",
+        "듣기 실력 점검"
+      ]
+    },
+    {
+      "id": "7JKA42vMvqA",
+      "cat": "listening",
+      "emoji": "🎧",
+      "level": "실전 풀세트",
+      "title": "TOEFL JUNIOR - FULL LISTENING - PRACTICE TEST 1 - QUESTIONS AND ANSWERS",
+      "channel": "Mai Online Academy",
+      "why": "TOEFL Junior 전체 듣기 Practice Test 1 — 문제와 답·스크립트가 함께 있어요.",
+      "keys": [
+        "실전 Listening 풀세트",
+        "Questions + Answers"
+      ]
+    },
+    {
+      "id": "TwuHMeXWJQI",
+      "cat": "listening",
+      "emoji": "👂",
+      "level": "초등 회화 듣기",
+      "title": "초등 영어 필수 회화 표현 252개 듣기 [바빠 초등 영어 교과서 필수 표현]",
+      "channel": "바빠TV: 이지스에듀",
+      "why": "초등 영어 교과서 필수 회화 표현 252개를 귀에 익혀요. 듣기 기본기를 쌓기 좋아요.",
+      "keys": [
+        "교과서 필수 표현 252개",
+        "듣고 따라 말하기"
+      ],
+      "dur": "1:32:18"
+    },
+    {
+      "id": "0IZLJ8CnS4w",
+      "cat": "language",
+      "emoji": "✏️",
+      "level": "Language A2",
+      "title": "Hướng dẫn học TOEFL Junior Basic - Language Form & Meaning_no 01:  Intro & Chapter 1 - Unit 1_part 1",
+      "channel": "Passion for English",
+      "why": "TOEFL Junior Basic Language Form & Meaning 1강 — 토플 주니어 어법 파트의 기본 구성부터 시작해요.",
+      "keys": [
+        "Language Form & Meaning",
+        "Chapter 1 · Unit 1"
+      ]
+    },
+    {
+      "id": "EuzSgbzUF9M",
+      "cat": "language",
+      "emoji": "🤝",
+      "level": "Language A2",
+      "title": "TOEFL Junior Basic (A2) - Language _ no 04: Chapter 1 - Unit 2: Agreement",
+      "channel": "Passion for English",
+      "why": "Chapter 1 Unit 2 Agreement — 주어와 동사의 수 일치를 연습해요.",
+      "keys": [
+        "주어-동사 수 일치 (Agreement)"
+      ]
+    },
+    {
+      "id": "8VP7czL5wpQ",
+      "cat": "language",
+      "emoji": "⏰",
+      "level": "Language A2",
+      "title": "TOEFL Junior Basic (A2) - Language _ no 05: Chapter 2 - Unit 1: Tenses",
+      "channel": "Passion for English",
+      "why": "Chapter 2 Unit 1 Tenses — 영어 시제의 기본을 정리해요.",
+      "keys": [
+        "Tenses 시제",
+        "현재 · 과거 · 미래"
+      ]
+    },
+    {
+      "id": "0Wrv_ZviMEc",
+      "cat": "language",
+      "emoji": "🔤",
+      "level": "문장 기초 워밍업",
+      "title": "The Sentence Song | English Songs | Scratch Garden",
+      "channel": "Scratch Garden",
+      "why": "영어 문장은 대문자로 시작하고 문장 부호로 끝난다는 어법의 출발점을 노래로 익혀요.",
+      "keys": [
+        "A sentence begins with a capital letter.",
+        "It ends with a period."
+      ],
+      "dur": "1:53"
+    },
+    {
+      "id": "gubPH3WEurg",
+      "cat": "language",
+      "emoji": "🔗",
+      "level": "어법 워밍업",
+      "title": "Contractions! | English Grammar Practice | Scratch Garden",
+      "channel": "Scratch Garden",
+      "why": "축약형(I am → I'm, do not → don't)은 토플 주니어 어법 빈칸에 자주 나와요.",
+      "keys": [
+        "I am → I'm",
+        "do not → don't"
+      ],
+      "dur": "2:52"
+    },
+    {
+      "id": "GctzP7Im5gA",
+      "cat": "reading",
+      "emoji": "📖",
+      "level": "Reading A2",
+      "title": "TOEFL Junior Basic (A2) - Reading _ no 01: Intro & Unit 1: Main ideas questions",
+      "channel": "Passion for English",
+      "why": "TOEFL Junior Basic Reading 1강 — Unit 1 Main ideas 문제로 독해를 시작해요.",
+      "keys": [
+        "Main ideas 문제",
+        "Reading A2"
+      ]
+    },
+    {
+      "id": "Cuf3dN1Fnvs",
+      "cat": "reading",
+      "emoji": "🔍",
+      "level": "Reading A2",
+      "title": "TOEFL Junior Basic (A2) - Reading _ no 02: Unit 2: Detail questions",
+      "channel": "Passion for English",
+      "why": "Unit 2 Detail questions — 지문의 세부 정보를 찾는 독해 연습이에요.",
+      "keys": [
+        "Detail questions",
+        "세부 정보 찾기"
+      ]
+    },
+    {
+      "id": "lJtLzyfrrts",
+      "cat": "reading",
+      "emoji": "🔤",
+      "level": "Reading A2",
+      "title": "TOEFL Junior Basic (A2) - Reading _ no 03: Unit 3: Vocabulary questions",
+      "channel": "Passion for English",
+      "why": "Unit 3 Vocabulary questions — 문맥 속에서 낱말 뜻을 짐작하는 문제를 풀어요.",
+      "keys": [
+        "Vocabulary questions",
+        "문맥으로 뜻 짐작하기"
+      ]
+    }
+  ],
+
   parts: [
     /* ───────────────────────── PART 1 · Listening ───────────────────────── */
     {

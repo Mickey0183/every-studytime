@@ -16,6 +16,17 @@
   'use strict';
 
   var D = window.TJ_DATA || { parts: [], mini: [] };
+  var VIDEOS = D.videos || [];
+  var VCATS = D.videoCats || [];
+  var VKEY = 'jiyong.toefl.videos.v1';
+  function loadVState() {
+    try {
+      var d = JSON.parse(localStorage.getItem(VKEY) || '{}') || {};
+      return (d.viewed && typeof d.viewed === 'object') ? d : { v: 1, viewed: {} };
+    } catch (e) { return { v: 1, viewed: {} }; }
+  }
+  var VSTATE = loadVState();
+  function saveVState() { try { localStorage.setItem(VKEY, JSON.stringify(VSTATE)); } catch (e) { } }
   var KEY = 'jiyong.toefl.v1';
   var MAXATT = 20;
   var NUM = ['①', '②', '③', '④'];
@@ -139,7 +150,9 @@
     prevMode: 'learn',
     speakQid: null,
     speakMode: null,
-    voiceWarned: false
+    voiceWarned: false,
+    videoCat: 'all',
+    openVideo: ''
   };
 
   function refresh() {
@@ -219,6 +232,7 @@
   function startQids(ids, mode, partId, set) {
     if (!ids || !ids.length) return;
     stopSpeak();
+    TJ.openVideo = '';
     TJ.session = { mode: mode, partId: partId || null, set: set || null, qids: ids.slice(), i: 0, answers: {}, plays: {}, script: {}, startedAt: Date.now() };
     TJ.view = 'quiz'; TJ.showAll = false; TJ.detail = null;
     refresh(); window.scrollTo(0, 0);
@@ -379,8 +393,7 @@
   }
 
   function homeHtml() {
-    var totalQ = totalQuestions();
-    var recents = DB.attempts.slice(-5).reverse();
+    var totalQ = totalQuestions();    var recents = DB.attempts.slice(-5).reverse();
     var last = recents[0] || null;
     var parts = PARTLIST.map(function (p) {
       var b = bestOf(p.id), cnt = (PARTQ[p.id] || []).length, groups = (p.groups || []).length;
@@ -444,10 +457,48 @@
       miniCards +
       '<div class="sectitle"><h2>📚 영역별 기초 연습</h2><span>하고 싶은 영역부터 골라요</span></div>' +
       '<div class="tj-pgrid">' + parts + '</div>' +
+      videosHtml() +
       '<div class="sectitle"><h2>📊 최근 기록</h2><span>' + (DB.attempts.length ? ('최근 ' + Math.min(5, DB.attempts.length) + '회') : '아직 없음') + '</span></div>' +
       recentHtml +
       '<div class="tj-note">기록은 이 기기(<b>jiyong.toefl.v1</b>)에 저장되고, 아빠한테 전송하면 <b>record.toefl</b> 요약도 함께 올라가요.</div>' +
       '</div>';
+  }
+
+  /* ═══════════ 🎬 토플 주니어 추천 영상 ═══════════ */
+  function videosHtml() {
+    if (!VIDEOS.length) return '';
+    var cat = TJ.videoCat || 'all';
+    var filters = VCATS.map(function (c) {
+      var n = c.id === 'all' ? VIDEOS.length : VIDEOS.filter(function (v) { return v.cat === c.id; }).length;
+      return '<button type="button" class="tj-vfilter' + (cat === c.id ? ' on' : '') + '" data-tj="vcat" data-c="' + esc(c.id) + '" aria-pressed="' + (cat === c.id) + '">' + c.emoji + ' ' + esc(c.name) + ' <em>' + n + '</em></button>';
+    }).join('');
+    var list = VIDEOS.filter(function (v) { return cat === 'all' || v.cat === cat; });
+    var catName = {}; VCATS.forEach(function (c) { catName[c.id] = c; });
+    var cards = list.map(function (v) {
+      var c = catName[v.cat] || { emoji: '🎬', name: v.cat };
+      var open = TJ.openVideo === v.id;
+      var seen = !!(VSTATE.viewed && VSTATE.viewed[v.id]);
+      return '<div class="tj-vcard' + (open ? ' open' : '') + '" id="tjV-' + esc(v.id) + '">' +
+          '<div class="tj-vtop"><span class="tj-vcat">' + c.emoji + ' ' + esc(c.name) + '</span>' +
+            '<span class="tj-vlv">' + esc(v.level || '') + '</span>' + (v.dur ? '<span class="tj-vdur">⏱ ' + esc(v.dur) + '</span>' : '') +
+            (seen ? '<span class="tj-vseen">✅ 봤어요</span>' : '') + '</div>' +
+          '<div class="tj-vtitle"><span class="tj-vemoji">' + v.emoji + '</span><div><b>' + esc(v.title) + '</b><span>' + esc(v.channel) + '</span></div></div>' +
+          '<p class="tj-vwhy">💡 ' + esc(v.why) + '</p>' +
+          '<div class="tj-vkeys"><span class="tj-vklb">핵심 포인트 ' + (v.keys || []).length + '</span>' +
+            (v.keys || []).map(function (k) { return '<span class="tj-vkey">' + esc(k) + '</span>'; }).join('') + '</div>' +
+          (open
+            ? '<div class="tj-vframe"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&amp;rel=0" title="' + esc(v.title) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+            : '') +
+          '<div class="tj-vacts">' +
+            '<button type="button" class="tjbtn primary" data-tj="vplay" data-id="' + esc(v.id) + '">' + (open ? '⏹ 접기' : '▶ 여기서 보기') + '</button>' +
+            '<a class="tjbtn ghost" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener noreferrer">유튜브에서 보기 ↗</a>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+    return '<div class="sectitle tj-vtitlebar"><h2>🎬 토플 주니어 추천 영상</h2><span>듣기 · 어법 · 독해 기초를 영상으로</span></div>' +
+      '<div class="tj-vfilters" role="group" aria-label="영상 영역 선택">' + filters + '</div>' +
+      '<div class="tj-vlist">' + cards + '</div>' +
+      '<p class="tj-vnote">모든 영상은 YouTube 제목·채널을 oEmbed로 확인한 실제 영상이에요. 영상이 보이지 않으면 <b>유튜브에서 보기</b>를 눌러 주세요.</p>';
   }
 
   function attemptRow(a) {
@@ -709,7 +760,14 @@
   /* ═══════════ index.html 훅 ═══════════ */
   window.toeflViewHtml = function () { return viewHtml(); };
   window.toeflSubHtml = function () { return subHtml(); };
-  window.toeflAfterRender = function () { };
+  window.toeflAfterRender = function () {
+    if (TJ.view === 'home' && TJ.openVideo) {
+      try {
+        var el = document.getElementById('tjV-' + TJ.openVideo);
+        if (el && el.scrollIntoView) setTimeout(function () { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }, 60);
+      } catch (e) { }
+    }
+  };
   window.toeflModeChange = function (m) { if (m !== 'toefl') stopSpeak(); };
 
   /* 지용이 학습 홈 카드 */
@@ -743,7 +801,7 @@
     var act = t.getAttribute('data-tj');
     if (act === 'open') { ev.preventDefault(); openToefl(); }
     else if (act === 'back') { leaveToefl(); }
-    else if (act === 'home') { stopSpeak(); TJ.session = null; TJ.detail = null; TJ.view = 'home'; TJ.showAll = false; refresh(); window.scrollTo(0, 0); }
+    else if (act === 'home') { stopSpeak(); TJ.session = null; TJ.detail = null; TJ.view = 'home'; TJ.showAll = false; TJ.openVideo = ''; refresh(); window.scrollTo(0, 0); }
     else if (act === 'start') { startPart(t.getAttribute('data-part')); }
     else if (act === 'mini') { startMini(t.getAttribute('data-set')); }
     else if (act === 'pick') { pickAnswer(+t.getAttribute('data-c')); }
@@ -761,6 +819,16 @@
       if (a) { stopSpeak(); TJ.detail = a; TJ.view = 'detail'; TJ.showAll = false; refresh(); window.scrollTo(0, 0); }
     }
     else if (act === 'history') { stopSpeak(); TJ.view = 'history'; refresh(); window.scrollTo(0, 0); }
+    else if (act === 'vcat') { TJ.videoCat = t.getAttribute('data-c') || 'all'; TJ.openVideo = ''; refresh(); }
+    else if (act === 'vplay') {
+      var vid = t.getAttribute('data-id');
+      if (!vid) return;
+      if (TJ.openVideo === vid) { TJ.openVideo = ''; refresh(); return; }
+      TJ.openVideo = vid;
+      if (!VSTATE.viewed || typeof VSTATE.viewed !== 'object') VSTATE.viewed = {};
+      VSTATE.viewed[vid] = true; saveVState();
+      refresh();
+    }
     else if (act === 'retry') { startPart(t.getAttribute('data-part')); }
   });
 
