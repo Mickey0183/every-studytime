@@ -248,12 +248,15 @@
     });
     return shuffleSeeded(qs, rnd);
   }
-  function buildDay(dayNo, dateKey) {
+  function buildDay(dayNo, dateKey, forceOpen) {
     var dw = wordsOfDay(dayNo);
     var newIds = dw.map(function (w) { return w.id; });
     var rv = pickReview(newIds, dayNo, dateKey);
     var wordIds = newIds.concat(rv.ids);
-    var passedAlready = !!(state.passed && state.passed[dateKey]);
+    /* forceOpen: Day 직접 전환 — 오늘 이미 통과했어도 잠그지 않고 새 Day를 암기 단계로 연다.
+       단, 오늘 첫 통과 티켓은 이미 지급됐으므로 ticketGiven=true로 중복 지급을 막는다. */
+    var dayPassedBefore = !!(state.passed && state.passed[dateKey]);
+    var passedAlready = !forceOpen && dayPassedBefore;
     var d = {
       day: dayNo, date: dateKey, newIds: newIds, reviewIds: rv.ids, reviewCold: rv.cold,
       stage: passedAlready ? 'done' : 'memorize',
@@ -264,7 +267,7 @@
       retries: 0, attempts: 0, retest: null,
       wrongIds: [], drillIndex: 0, drill: {}, drillDone: {}, drillHint: {},
       passed: passedAlready, passedAt: passedAlready ? new Date().toISOString() : null,
-      ticketGiven: passedAlready
+      ticketGiven: dayPassedBefore
     };
     return d;
   }
@@ -318,6 +321,28 @@
       try { if (typeof toast === 'function') toast(m === 'spell' ? '✍️ 영어로 단어 쓰기 집중 모드 — 20문제 모두 철자 쓰기!' : '🔀 혼합 모드 — 4지선다 + 철자 쓰기'); } catch (e) {}
     }
     return m;
+  }
+  /* Day 번호 순환(1..TOTAL_DAYS)과 Day 전환 — 오늘 세션을 고른 Day로 새로 연다 */
+  function wrapDay(n) {
+    var N = TOTAL_DAYS || 1;
+    return ((((n | 0) - 1) % N) + N) % N + 1;
+  }
+  function setDay(dayNo, opts) {
+    opts = opts || {};
+    var today = todayKey();
+    var n = wrapDay(dayNo);
+    state.cursor = n;                                  /* 이어서 배울 Day로 커서도 옮긴다 */
+    state.days[today] = buildDay(n, today, true);      /* 이미 통과한 날이어도 새 Day를 바로 암기·시험하게 연다 */
+    saveState();
+    try { if (typeof scheduleAutoSync === 'function') scheduleAutoSync(); } catch (e) {}
+    SV.tab = 'today';
+    if (!opts.silent) {
+      var passedToday = !!(state.passed && state.passed[today]);
+      try { if (typeof toast === 'function') toast('📅 Day ' + n + ' · ' + dayTitle(n) + (passedToday ? ' (오늘 티켓은 이미 받았어요)' : '')); } catch (e) {}
+    }
+    refreshAll();
+    topScroll();
+    return state.days[today];
   }
   function answeredCount(d) {
     if (!d) return 0;
@@ -416,6 +441,25 @@
   }
 
   /* ───────────── 1) 오늘의 20단어 — 암기 카드 ───────────── */
+  function dayNavHtml(curDay) {
+    var cells = '';
+    for (var i = 1; i <= TOTAL_DAYS; i++) {
+      var dd = DAYS[i - 1] || {};
+      cells += '<button type="button" class="svdaycell' + (i === curDay ? ' on' : '') + '" data-act="svsetday" data-d="' + i + '"' +
+        (dd.title ? ' title="Day ' + i + ' · ' + esc(dd.title) + '"' : '') + (i === curDay ? ' aria-current="true"' : '') + '>D' + i + '</button>';
+    }
+    return '<div class="svdaynav" role="group" aria-label="Day 전환">' +
+        '<button type="button" class="svdaybtn" data-act="svprevday" aria-label="이전 Day">◀ 이전 Day</button>' +
+        '<button type="button" class="svdaybtn" data-act="svnextday" aria-label="다음 Day">다음 Day ▶</button>' +
+      '</div>' +
+      '<details class="svdaypick">' +
+        '<summary>📅 Day 선택 · 지금 Day ' + curDay + ' / ' + TOTAL_DAYS + '</summary>' +
+        '<div class="svdaygrid">' + cells + '</div>' +
+      '</details>';
+  }
+  function svExitBtn() {
+    return '<button type="button" class="svqexit" data-act="svmemagain" aria-label="암기 카드·Day 변경으로 돌아가기">↺ 암기·Day 변경</button>';
+  }
   function memorizeDeck(d) {
     var out = [], seen = {};
     (d.newIds || []).forEach(function (id) { if (!seen[id]) { seen[id] = 1; out.push({ id: id, tag: 'new' }); } });
@@ -458,7 +502,8 @@
       '<div class="svtopcard">' +
         '<div class="svtop-l"><span class="svkicker">DAY ' + d.day + ' · ' + esc(dayTitle(d.day)) + '</span>' +
           '<h1>🔥 오늘의 스파르타 영단어 <span>20단어</span></h1>' +
-          '<p>새 단어 <b>15개</b> + 복습 <b>5개</b>' + (d.reviewCold ? ' <em class="svcold">첫날 보너스 — 오늘 단어 중 5개를 한 번 더 확인해요</em>' : '') + '</p></div>' +
+          '<p>새 단어 <b>15개</b> + 복습 <b>5개</b>' + (d.reviewCold ? ' <em class="svcold">첫날 보너스 — 오늘 단어 중 5개를 한 번 더 확인해요</em>' : '') + '</p>' +
+          dayNavHtml(d.day) + '</div>' +
         '<div class="svtop-r"><div class="svring"><b>' + (idx + 1) + '</b><span>/ ' + deck.length + '</span></div><small>암기 카드</small></div>' +
       '</div>' +
 
@@ -577,7 +622,7 @@
 
     return '<div class="svqhead">' +
         '<div class="svqhead-l"><span class="svbadge ' + (kind === 'retest' ? 'retest' : 'test') + '">' + kindLabel + '</span>' +
-          '<span class="svqnum"><b>' + (idx + 1) + '</b> / ' + qs.length + '</span></div>' +
+          '<span class="svqnum"><b>' + (idx + 1) + '</b> / ' + qs.length + '</span>' + svExitBtn() + '</div>' +
         '<div class="svbar"><i style="width:' + pct + '%"></i></div>' +
       '</div>' +
       '<div class="svqcard card">' +
@@ -625,7 +670,8 @@
       return '<div class="svwl-row"><span class="svwl-w">' + esc(w.word) + ' <em>[' + esc(w.pron) + ']</em></span>' +
         '<span class="svwl-m">' + esc(w.meaning) + '</span>' + sayBtn(w.word, false) + '</div>';
     }).join('');
-    return '<div class="svresult card bad enter">' +
+    return '<div class="svqhead"><div class="svqhead-l">' + svExitBtn() + '</div></div>' +
+      '<div class="svresult card bad enter">' +
         '<div class="svres-ic">💥</div>' +
         '<h2>아직 통과가 아니에요!</h2>' +
         '<p class="svres-lead"><b>' + d.wrongIds.length + '개</b>를 틀렸어요. 스파르타 규칙은 하나 — <b>100%</b>를 맞혀야 오늘의 영단어를 통과!</p>' +
@@ -652,7 +698,7 @@
     var writtenRows = doneList.map(function (s, k) { return '<span class="svwrote">' + (k + 1) + '. ' + esc(s) + ' ✓</span>'; }).join('');
 
     return '<div class="svqhead">' +
-        '<div class="svqhead-l"><span class="svbadge drill">🔥 오답 스파르타 드릴</span><span class="svqnum"><b>' + (idx + 1) + '</b> / ' + total + '</span></div>' +
+        '<div class="svqhead-l"><span class="svbadge drill">🔥 오답 스파르타 드릴</span><span class="svqnum"><b>' + (idx + 1) + '</b> / ' + total + '</span>' + svExitBtn() + '</div>' +
         '<div class="svbar"><i style="width:' + Math.round(((idx + (finished ? 1 : 0)) / total) * 100) + '%"></i></div>' +
       '</div>' +
       '<div class="svdrill card enter">' +
@@ -680,7 +726,8 @@
   }
 
   function retestIntroHtml(d) {
-    return '<div class="svresult card good enter">' +
+    return '<div class="svqhead"><div class="svqhead-l">' + svExitBtn() + '</div></div>' +
+      '<div class="svresult card good enter">' +
         '<div class="svres-ic">⚡</div>' +
         '<h2>오답 드릴 완료!</h2>' +
         '<p class="svres-lead">이제 <b>틀렸던 ' + d.wrongIds.length + '개</b>만 모아서 재시험을 봐요.<br>여기서 <b>100%</b>를 맞히면 오늘 통과! 🏆</p>' +
@@ -721,6 +768,9 @@
         '<div class="svsecttl">📚 오늘 외운 20단어</div>' +
         '<div class="svwordsgrid">' + wordCards + '</div>' +
         '<div class="svactions">' +
+          '<button type="button" class="svbtn primary big" data-act="svteststart">🔥 오늘 시험 다시 풀기</button>' +
+          '<button type="button" class="svbtn dark" data-act="svnextday">➡️ 다음 Day(Day ' + wrapDay(d.day + 1) + ') 풀기</button>' +
+          '<button type="button" class="svbtn ghost" data-act="svprevday">◀ 이전 Day(Day ' + wrapDay(d.day - 1) + ')</button>' +
           '<button type="button" class="svbtn primary" data-act="svweakgo">⚡ 약점 단어 집중 복습</button>' +
           '<button type="button" class="svbtn ghost" data-act="svtab" data-tab="all">📚 전체 단어장</button>' +
           '<button type="button" class="svbtn ghost" data-act="svmemagain">🃏 오늘 단어 다시 암기</button>' +
@@ -996,6 +1046,7 @@
       }
     } catch (e) {}
   }
+  var lastRenderedDate = '';
   function render() {
     var v = document.getElementById('view'); if (!v) return;
     var t = SV.tab || 'today';
@@ -1009,8 +1060,19 @@
       html = '<div class="sv-empty"><div class="e">⚠️</div><b>영단어 화면을 그리는 중 문제가 생겼어요</b><span>' + esc(e && e.message) + '</span></div>';
     }
     v.innerHTML = html;
+    lastRenderedDate = todayKey();
     updateHud();
     afterRender();
+  }
+  /* 자정을 넘겨 탭을 다시 켜거나 창에 포커스가 오면 날짜가 바뀐 걸 감지해 오늘 화면으로 새로 그린다 */
+  function checkDateRollover() {
+    try {
+      if (!document.body || document.body.dataset.mode !== 'vocab') return;
+      if (typeof document.visibilityState === 'string' && document.visibilityState === 'hidden') return;
+      if (lastRenderedDate === todayKey()) return;
+      lastRenderedDate = todayKey();
+      refreshAll();
+    } catch (e) {}
   }
 
   /* ───────────── 동작(액션) 처리 ───────────── */
@@ -1139,6 +1201,16 @@
       return;
     }
     if (act === 'svmemagain') { d = getDay(today); d.stage = 'memorize'; d.mem.i = 0; d.mem.back = false; saveState(); refreshAll(); topScroll(); return; }
+
+    /* Day 전환 — 이전/다음/직접 선택 */
+    if (act === 'svprevday') { d = getDay(today); setDay(d.day - 1); return; }
+    if (act === 'svnextday') { d = getDay(today); setDay(d.day + 1); return; }
+    if (act === 'svsetday') {
+      d = getDay(today); var wantDay = +t.dataset.d;
+      if (wantDay >= 1 && wantDay <= TOTAL_DAYS && wantDay !== d.day) setDay(wantDay);
+      else { try { if (typeof toast === 'function') toast('이미 Day ' + d.day + '이에요'); } catch (err) {} }
+      return;
+    }
     if (act === 'svmode') { applyTestMode(t.dataset.m || 'spell'); return; }
 
     /* 오늘의 20단어 — 시험/재시험 */
@@ -1295,4 +1367,6 @@
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
   document.addEventListener('keydown', onKeydown);
+  document.addEventListener('visibilitychange', checkDateRollover);
+  window.addEventListener('focus', checkDateRollover);
 })();
