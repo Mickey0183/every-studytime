@@ -39,8 +39,9 @@
     return new Date(p[0], p[1] - 1, p[2]);
   }
 
-  /* 티켓 적립 — index.html의 addTickets와 같은 규칙(20장마다 서울 여행권 1장) */
-  function addTickets(n, why) {
+  /* 티켓 적립 — index.html의 addTickets와 같은 규칙(20장마다 서울 여행권 1장)
+     silent=true 이면 축하 오버레이를 띄우지 않음 (첫 로드의 기존 기록 정리용) */
+  function addTickets(n, why, silent) {
     if (!(n > 0)) return { added: 0, passes: 0, tickets: 0 };
     var S = readS(), TR = readTR();
     TR.tickets += n;
@@ -53,6 +54,15 @@
       TR.passes.push({ id: 'pass' + Date.now() + Math.random().toString(36).slice(2, 6), place: '', status: 'unused', createdAt: new Date().toISOString() });
     }
     wr(SKEY, S); wr(TRKEY, TR);
+    if (!silent) {
+      /* 🎟️ 버스 지도에서 새 티켓이 발행된 순간 축하 (index.html 과 같은 ticket-celebration.js) */
+      try {
+        if (window.TicketCelebration) {
+          var reason = why === 'arrival' ? '오늘의 숙제 완료! 도착 보너스' : (why === 'unit' ? '단원 완료 보너스' : (why || '첫 시도 정답'));
+          window.TicketCelebration.award({ count: n, reasons: [reason], total: TR.tickets, gainedPasses: made });
+        }
+      } catch (e) {}
+    }
     return { added: n, passes: made, tickets: TR.tickets, why: why || '' };
   }
 
@@ -92,7 +102,7 @@
       }
       if (allFirst && !S.rew.units[u.id]) { S.rew.units[u.id] = true; gained++; }
     });
-    if (gained) { wr(SKEY, S); addTickets(gained, 'unit'); }
+    if (gained) { wr(SKEY, S); addTickets(gained, 'unit', true); }   /* 첫 로드 정리 지급 → 축하 없음 */
     return gained;
   }
 

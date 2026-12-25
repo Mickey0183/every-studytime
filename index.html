@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="english-plus.css?v=1">
 <link rel="stylesheet" href="edu-videos.css?v=1">
 <link rel="stylesheet" href="christmas-gift.css?v=1">
+<link rel="stylesheet" href="ticket-celebration.css?v=1">
+<link rel="stylesheet" href="day-end.css?v=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b6ef5'/%3E%3Cpath d='M20%2024h24M20%2032h24M20%2040h16' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
@@ -2173,6 +2175,7 @@ function homeView(){
         <div class="eyebrow">TODAY'S MISSION · ${new Date().getMonth()+1}월 ${new Date().getDate()}일</div>
         <h1>안녕, 지용아! 오늘도 한 걸음 👋</h1>
         <div class="sub">${hwDone?'오늘 숙제 완료! 🎉 오늘의 버스 회사가 열렸어요':'오늘의 숙제까지 '+(goal-hwd)+'문제 남았어요.'}</div>
+        <span class="dayend-badge" id="dayEndBadge">🌙 오늘 일과 완료 ✨</span>
         <div class="herostat">${stat(us.length,'단원')}${stat(t,'문항')}${stat(hard,'🔥 심화')}${stat(d+'/'+t,'내 별')}</div>
         <div class="mission">
           <div class="mrow"><span>${hwDone?'🎉 오늘 숙제 완료':'🔥 오늘 핵심 숙제'}</span><b>${hwd} / ${goal}</b></div>
@@ -2191,6 +2194,7 @@ function homeView(){
           <button class="btn primary" data-act="continue">${(lastInfo||next.u)?'이어서 학습 →':'학습 시작 →'}</button>
           ${hwDone?'<button class="btn ghost" data-act="hwresult">🎉 오늘 숙제 완료</button><a class="btn ghost" href="bus/company.html" style="text-decoration:none">🏭 오늘의 버스</a>'
             :`<button class="btn ghost" data-act="hwopen">📅 오늘의 숙제 ${hwVP.rowsDone}/${hwVP.rows}</button><button class="btn ghost" data-act="aimode">✨ AI 문제</button>`}
+          <button class="btn ghost dayend-btn" id="dayEndBtn" type="button" data-act="dayend">🌙 오늘 일과 마칠래요</button>
         </div>
         ${lastStudyHtml(lastInfo)}
         ${(typeof SV!=='undefined'&&SV.homeCard)?SV.homeCard():''}
@@ -2668,18 +2672,20 @@ function addTickets(n,why){
   saveTR();
   if(made){toast('🎉 버스 티켓 20장을 모았어요! 서울 여행권이 생겼어요');ding(true);}
   else toast((why?'🔥 '+why+' · ':'')+'🎟️ 버스 티켓 +'+n+'장! ('+TR.tickets+'/20)');
+  /* 🎟️ 티켓이 새로 발행된 그 순간에만 축하 영상·폭죽 (첫 로드/기록 동기화에서는 호출 안 됨) */
+  try{ if(window.TicketCelebration) TicketCelebration.award({count:n, reasons:[why||'첫 시도 정답'], total:TR.tickets, gainedPasses:made}); }catch(e){}
 }
-function syncRewards(){
-  let gained=0;
+function syncRewards(opts){
+  let gained=0; const reasons=[];
   for(const subj of Object.keys(DATA)){
     if(!DATA[subj]||!DATA[subj].units) continue;
     for(const u of DATA[subj].units){
       const ps=u.problems, n=ps.length;
       for(let s=0;s*3<n;s++){
         const key=u.id+'#'+s, chunk=ps.slice(s*3,s*3+3);
-        if(chunk.length===3&&chunk.every(p=>S.done[p.id]&&S.first&&S.first[p.id])&&!S.rew.sets[key]){S.rew.sets[key]=true;gained++;}
+        if(chunk.length===3&&chunk.every(p=>S.done[p.id]&&S.first&&S.first[p.id])&&!S.rew.sets[key]){S.rew.sets[key]=true;gained++;reasons.push('3문제 연속 첫 시도 정답');}
       }
-      if(n&&ps.every(p=>S.done[p.id]&&S.first&&S.first[p.id])&&!S.rew.units[u.id]){S.rew.units[u.id]=true;gained++;}
+      if(n&&ps.every(p=>S.done[p.id]&&S.first&&S.first[p.id])&&!S.rew.units[u.id]){S.rew.units[u.id]=true;gained++;reasons.push('단원 모두 첫 시도 통과');}
     }
   }
   if(gained){
@@ -2688,6 +2694,8 @@ function syncRewards(){
     saveTR();
     if(made)toast('🎉 서울 여행권이 생겼어요! 여행 일기 탭에서 확인해요');
     else toast('🎟️ 첫 시도 정답 보너스 +'+gained+'장! ('+TR.tickets+'/20)');
+    /* 🎟️ 새로 지급된 티켓 축하 — 페이지 첫 로드의 syncRewards({silent:true}) 에서는 띄우지 않음 */
+    if(!(opts&&opts.silent)){ try{ if(window.TicketCelebration) TicketCelebration.award({count:gained, reasons:reasons, total:TR.tickets, gainedPasses:made}); }catch(e){} }
   }
   return gained;
 }
@@ -4825,7 +4833,7 @@ document.body.dataset.subj=S.subj;
 document.body.dataset.mode='learn';
 $('#ttsBtn').textContent=TS.tts?'🔈':'🔇';
 if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=()=>{}; }
-syncRewards();
+syncRewards({silent:true});   /* 첫 로드에서는 기존 기록 정리만 — 축하는 학습 중 새 지급 때만 */
 renderAll();
 syncHomework();
 maybeShowHomework();
@@ -4845,4 +4853,6 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="edu-videos-data.js?v=1"></script>
 <script src="edu-videos.js?v=1"></script>
 <script src="christmas-gift.js?v=1"></script>
+<script src="ticket-celebration.js?v=1"></script>
+<script src="day-end.js?v=1"></script>
 </body></html>
