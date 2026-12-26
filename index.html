@@ -3989,6 +3989,13 @@ function hwTodayInfo(){
   return {lv:lv, title:def.title, desc:def.desc, label:'Lv.'+lv+' · '+def.title, solved:cur.solved, days:cur.days, nextText:nextText};
 }
 function hwGradeOfLevel(lv){return lv<=2?'g5':'g6';}
+/* ── 사회·과학 숙제는 학년 단계와 상관없이 항상 '5학년 선행학습' 단원에서만 뽑는다 ──
+   2026-12-26 요청: "사회, 과학 숙제는 5학년 선행학습으로 부탁할께"
+   · 5학년 안 푼 새 문제 우선 배정 규칙은 그대로 두고, 5학년을 모두 풀었거나 새 문제가
+     모자라면 4·6학년으로 넘어가지 않고 5학년 단원·문제 안에서 복습 순환한다. */
+const HW_GRADE5_ONLY={soc:true,sci:true};
+const HW_GRADE5_TAG='5학년 선행';
+function hwSubjName(subj){ return DATA[subj].name + (HW_GRADE5_ONLY[subj] ? ' (' + HW_GRADE5_TAG + ')' : ''); }
 /* ── 오늘 숙제 '오늘 완료' 판정과 '새 문제' 우선 선택 ──
    · 예전에 이미 끝낸 문제(S.done)는 아침에 배정돼도 '오늘 푼 것'이 아니다 →
      오늘 날짜(todayKey())의 풀이 기록 S.log[오늘].solved(처음 풀기) · passed(다시 풀기 포함)에 있어야 오늘 숙제 완료로 인정.
@@ -4010,17 +4017,22 @@ function hwPassedToday(pid){
 function hwItemDone(it){ return !!(it&&it.prob&&hwPassedToday(it.prob.id)); }
 function hwPickUnit(subj, lv, seed, salt, count){
   const all=DATA[subj].units||[];
-  const g=hwGradeOfLevel(lv), need=Math.max(1,+count||1);
+  const fixedG=HW_GRADE5_ONLY[subj]?'g5':null;      /* 사회·과학 → 항상 5학년 선행 단원 */
+  const g=fixedG||hwGradeOfLevel(lv), need=Math.max(1,+count||1);
   let units=all.filter(u=>unitGrade(u)===g);
   if(!units.length) units=all;
   /* ① 오늘 배정할 만큼 새 문제가 남은 단원 → ② 그래도 새 문제가 남은 단원
-     ③ 이 학년을 다 끝냈으면 다른 학년의 미완료 단원 → ④ 모든 문제를 끝냈으면 그 학년 단원을 복습으로 */
+     ③ 이 학년을 다 끝냈으면 다른 학년의 미완료 단원 → ④ 모든 문제를 끝냈으면 그 학년 단원을 복습으로
+     (사회·과학은 ③에서도 다른 학년으로 넘어가지 않고 5학년 단원 안에서 복습 순환) */
   let pool=units.filter(u=>hwFreshCount(u)>=need);
   if(!pool.length) pool=units.filter(hwUnitHasFresh);
   if(!pool.length){
-    const other=all.filter(u=>unitGrade(u)!==g&&hwUnitHasFresh(u));
-    if(other.length){ pool=other.filter(u=>hwFreshCount(u)>=need); if(!pool.length) pool=other; }
-    else pool=units;
+    if(fixedG){ pool=units; }
+    else{
+      const other=all.filter(u=>unitGrade(u)!==g&&hwUnitHasFresh(u));
+      if(other.length){ pool=other.filter(u=>hwFreshCount(u)>=need); if(!pool.length) pool=other; }
+      else pool=units;
+    }
   }
   return pool[(seed*salt+1)%pool.length];
 }
@@ -4263,7 +4275,7 @@ function todayAllHomework(){
 }
 function hwAllSubjects(){
   const h=todayAllHomework();
-  return HW_SUBJ_KEYS.map(k=>({k:k, name:DATA[k].name, icon:DATA[k].icon, items:h[k]||[]}));
+  return HW_SUBJ_KEYS.map(k=>({k:k, name:DATA[k].name, label:hwSubjName(k), icon:DATA[k].icon, items:h[k]||[]}));
 }
 function hwVocabInfo(){ try{ if(window.SV&&SV.todaysInfo) return SV.todaysInfo(); }catch(e){} return null; }
 function hwAllProgress(){
@@ -4302,11 +4314,12 @@ function hwvSubjCard(s){
   const st=done>=total?'<span class="hwst ok">✅ 완료</span>':(done>0?`<span class="hwst mid">🟡 ${done}/${total}</span>`:'<span class="hwst todo">⬜ 진행 전</span>');
   const first=its.find(it=>!hwItemDone(it))||its[0];
   const label=(s.k==='math'||s.k==='eng')?'오늘 핵심 숙제':'전과목 숙제';
+  const sName=s.label||s.name;
   return `<article class="hwvcard ${cls}" data-hwrow="${s.k}">
     <div class="hwvc-head">
       <span class="hwvc-ic">${s.icon}</span>
-      <div class="hwvc-tx"><div class="hwvc-kicker">${label} · ${s.name} ${total}문제</div>
-        <h3>${s.name} <small>${unit.emoji} ${esc(unit.title)}</small></h3></div>
+      <div class="hwvc-tx"><div class="hwvc-kicker">${label} · ${esc(sName)} ${total}문제</div>
+        <h3>${esc(sName)} <small>${unit.emoji} ${esc(unit.title)}</small></h3></div>
       ${st}
     </div>
     ${currOf(unit)?`<div class="hcurr" style="margin-top:7px">🏫 ${currInline(unit)}</div>`:''}
@@ -4354,9 +4367,9 @@ function hwHomeView(){
           <div class="hwvbar"><div class="t"><span>🔥 오늘 핵심 숙제 <em>수학 3 + 영어 2</em></span><b>${core.done} / ${core.total}</b></div>
             <div class="hb"><i style="width:${corePct}%"></i></div>
             <small>${coreDone?'핵심 5문제 완료! 버스 지도 · 오늘의 버스 회사가 열려요 🚌':'5문제를 마치면 버스가 출발해요 · 버스 잠금과 같은 기준이에요'}</small></div>
-          <div class="hwvbar"><div class="t"><span>📚 전과목 숙제 <em>수학·영어·국어·사회·과학</em></span><b>${P.done} / ${P.total}</b></div>
+          <div class="hwvbar"><div class="t"><span>📚 전과목 숙제 <em>수학·영어·국어·사회·과학 · 사회·과학 5학년 선행</em></span><b>${P.done} / ${P.total}</b></div>
             <div class="hb"><i style="width:${P.pct}%"></i></div>
-            <small>오늘 배정된 전과목 문제 ${P.total}개 중 ${P.done}개 완료 · 국어·사회·과학 ${P.total-5}문제 포함</small></div>
+            <small>오늘 배정된 전과목 문제 ${P.total}개 중 ${P.done}개 완료 · 국어·사회·과학 ${P.total-5}문제 포함(사회·과학은 5학년 선행)</small></div>
         </div>
       </div>
       <div class="hwvcta">
@@ -4367,7 +4380,7 @@ function hwHomeView(){
     </section>
     <div class="hwvsect"><h2>🔥 매일 필수 · 스파르타 영단어</h2><span>매일 20단어 암기 → 100% 시험 통과</span></div>
     ${hwvVocabCard(P.vocab)}
-    <div class="hwvsect"><h2>📚 오늘의 전과목 숙제</h2><span>수학 3 + 영어 2 + 국어 2 + 사회 2 + 과학 2 = ${P.total}문제 · 누르면 바로 그 문제로!</span></div>
+    <div class="hwvsect"><h2>📚 오늘의 전과목 숙제</h2><span>수학 3 + 영어 2 + 국어 2 + 사회(5학년 선행) 2 + 과학(5학년 선행) 2 = ${P.total}문제 · 누르면 바로 그 문제로!</span></div>
     <div class="hwvgrid">${P.subj.map(hwvSubjCard).join('')}</div>
     <div class="hwvsect"><h2>🗺️ 더 넓게 공부하기</h2><span>전체 단원 로드맵과 빠른 연결</span></div>
     <div class="hwvlinks">
@@ -4377,7 +4390,7 @@ function hwHomeView(){
       <button type="button" class="hwvlink" data-act="today"><span class="e">🚌</span><span><b>오늘의 버스 상식 · 버스 지도</b><small>핵심 숙제를 마치면 열려요</small></span></button>
       <button type="button" class="hwvlink" data-act="hwvideos"><span class="e">🎬</span><span><b>전 과목 교육동영상</b><small>35개 개념 영상</small></span></button>
     </div>
-    <div class="hwvnote">전과목 숙제는 날짜가 바뀌면 새 단원·새 문제로 바뀌어요. 오늘 푼 문제는 과목별 진도에 그대로 쌓여요.</div>`;
+    <div class="hwvnote">전과목 숙제는 날짜가 바뀌면 새 단원·새 문제로 바뀌어요. 사회·과학은 날짜와 상관없이 항상 5학년 선행 단원에서만 나와요. 오늘 푼 문제는 과목별 진도에 그대로 쌓여요.</div>`;
 }
 function hudHw(){ const n=$('#hwTkN'); if(n) n.textContent=TR.tickets; }
 function renderHw(){ hudHw(); $('#view').innerHTML=hwHomeView(); }
