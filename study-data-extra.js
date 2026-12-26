@@ -2,9 +2,9 @@
    Every Studytime · 과목·학년 확장 데이터 (v7)
    - 새 과목: 국어(kor) · 사회(soc) · 과학(sci)
    - 수학 4학년 단원 6개 추가 (기존 5·6학년 20단원 유지)
-   - 기존 단원에 학년 태그 · 📺 도움 영상 · 📖 위키백과 링크 · 🔥 심화 문제 보강
+   - 기존 단원에 학년 태그 · 📺 도움 영상 · 📖 나무위키 링크 · 🔥 심화 문제 보강
    - 링크는 모두 실제 존재를 확인한 URL입니다.
-     · 위키백과: ko.wikipedia.org HTTP 200 확인
+     · 나무위키: namu.wiki/w/… 문서 존재 확인
      · 도움 영상: youtube.com/watch?v=… oEmbed로 제목·채널 확인
    index.html에서 DATA 뒤에 applyStudyExtra(DATA)를 호출해 DATA에 합칩니다.
    ═══════════════════════════════════════════════════════════════ */
@@ -587,56 +587,56 @@ window.STUDY_EXTRA = {
  ]
 },
   res: {
-'m1':{v:['초등 수학 개념잡기 - 05강 혼합계산의 원리   _#001','https://www.youtube.com/watch?v=_vq-ZGfItWI'],w:['산술','https://ko.wikipedia.org/wiki/%EC%82%B0%EC%88%A0']},
-  'm2':{v:['초등 수학 개념잡기 - 25강 약수와 배수   _#001','https://www.youtube.com/watch?v=lRBEFZZhFxA'],w:['약수','https://ko.wikipedia.org/wiki/%EC%95%BD%EC%88%98']},
-  'm3':{v:['초등 수학 개념잡기 - 26강 약분과 통분   _#001','https://www.youtube.com/watch?v=JO7qzBPrIHk'],w:['분수 (수학)','https://ko.wikipedia.org/wiki/%EB%B6%84%EC%88%98_%28%EC%88%98%ED%95%99%29']},
-  'm4':{v:['초등 수학 개념잡기 - 27강 분수의 덧셈과 뺄셈   _#001','https://www.youtube.com/watch?v=giF_f0AEgb8'],w:['분수 (수학)','https://ko.wikipedia.org/wiki/%EB%B6%84%EC%88%98_%28%EC%88%98%ED%95%99%29']},
-  'm5':{v:['[5분정리] 5학년 1학기 수학 6단원. 다각형의 둘레와 넓이 - [진격의홍쌤] / 2020년','https://www.youtube.com/watch?v=5p3WbarAVcc'],w:['다각형','https://ko.wikipedia.org/wiki/%EB%8B%A4%EA%B0%81%ED%98%95']},
-  'm6':{v:['초등 수학 개념잡기 - 28강 분수의 곱셈   _#001','https://www.youtube.com/watch?v=8wajwSXEfaM'],w:['분수 (수학)','https://ko.wikipedia.org/wiki/%EB%B6%84%EC%88%98_%28%EC%88%98%ED%95%99%29']},
-  'm7':{v:['초등 수학 개념잡기 - 30강 소수의 곱셈   _#001','https://www.youtube.com/watch?v=9-RUUpUednM'],w:['소수 (기수법)','https://ko.wikipedia.org/wiki/%EC%86%8C%EC%88%98_%28%EA%B8%B0%EC%88%98%EB%B2%95%29']},
-  'm8':{v:['초등 수학 개념잡기 - 40강 비와 비율   _#001','https://www.youtube.com/watch?v=RMIiNIUEV3I'],w:['백분율','https://ko.wikipedia.org/wiki/%EB%B0%B1%EB%B6%84%EC%9C%A8']},
-  'm9':{v:['초등수학 6학년 2학기 4단원_비례식과 비례배분_① 비의 성질을 알아보기','https://www.youtube.com/watch?v=8ybL4TJE_kA'],w:['비례식','https://ko.wikipedia.org/wiki/%EB%B9%84%EB%A1%80%EC%8B%9D']},
-  'm10':{v:['초등 수학 개념잡기 - 35강 원주율과 원의 넓이   _#002','https://www.youtube.com/watch?v=YuKdXS65cLk'],w:['원주율','https://ko.wikipedia.org/wiki/%EC%9B%90%EC%A3%BC%EC%9C%A8']},
-  'm11':{v:['[5분정리] 5학년 2학기 수학 1단원. 수의 범위와 어림하기 - [진격의홍쌤] / 2020년','https://www.youtube.com/watch?v=9f__SHEN8jI'],w:['반올림','https://ko.wikipedia.org/wiki/%EB%B0%98%EC%98%AC%EB%A6%BC']},
-  'm12':{v:['5학년 2학기 수학 3단원 내용 정리 (핵심 요약) - 합동과 대칭','https://www.youtube.com/watch?v=4TentrcFTtU'],w:['대칭','https://ko.wikipedia.org/wiki/%EB%8C%80%EC%B9%AD']},
-  'm13':{v:['[비상교육] 초등 수학_5-2_직육면체의 성질','https://www.youtube.com/watch?v=xLqugiKyAwg'],w:['직육면체','https://ko.wikipedia.org/wiki/%EC%A7%81%EC%9C%A1%EB%A9%B4%EC%B2%B4']},
-  'm14':{v:['[5분정리] 6학년 1학기 수학 5단원. 여러가지 그래프 - [진격의홍쌤]','https://www.youtube.com/watch?v=yrSOzWBttlI'],w:['차트','https://ko.wikipedia.org/wiki/%EC%B0%A8%ED%8A%B8']},
-  'm15':{v:['[밀크T초등](수학) 6학년 1학기 1. 각기둥과 각뿔 (1) 각기둥','https://www.youtube.com/watch?v=UOuAAd4eo1E'],w:['각기둥','https://ko.wikipedia.org/wiki/%EA%B0%81%EA%B8%B0%EB%91%A5']},
-  'm16':{v:['초등 수학 개념잡기 - 29강 분수의 나눗셈   _#001','https://www.youtube.com/watch?v=8tAun8Bx8d4'],w:['분수 (수학)','https://ko.wikipedia.org/wiki/%EB%B6%84%EC%88%98_%28%EC%88%98%ED%95%99%29']},
-  'm17':{v:['초등 수학 개념잡기 - 31강 소수의 나눗셈1   _#001','https://www.youtube.com/watch?v=tkX9zcYM9XQ'],w:['소수 (기수법)','https://ko.wikipedia.org/wiki/%EC%86%8C%EC%88%98_%28%EA%B8%B0%EC%88%98%EB%B2%95%29']},
-  'm18':{v:['★오늘 공부한 내용 정리★ (6학년 2학기) 3단원 공간과 입체 요점만 쏙쏙!','https://www.youtube.com/watch?v=RC5EYBpEfRg'],w:['정육면체','https://ko.wikipedia.org/wiki/%EC%A0%95%EC%9C%A1%EB%A9%B4%EC%B2%B4']},
-  'm19':{v:['초등학교 6학년 수학_비례배분','https://www.youtube.com/watch?v=-1kcbS9htKI'],w:['비례','https://ko.wikipedia.org/wiki/%EB%B9%84%EB%A1%80']},
-  'm20':{v:['[5분정리] 6학년 2학기 수학 6단원. 원기둥, 원뿔, 구 - [진격의홍쌤]','https://www.youtube.com/watch?v=7nN6tFe4GtE'],w:['원기둥','https://ko.wikipedia.org/wiki/%EC%9B%90%EA%B8%B0%EB%91%A5']},
-  'm41':{v:['[깨봉수학] \'십\'과 \'10\'의 엄청난 차이 꼭 알아야해요! _큰 수 정복!!','https://www.youtube.com/watch?v=RFUMVgrhgVs'],w:['위치 기수법','https://ko.wikipedia.org/wiki/%EC%9C%84%EC%B9%98_%EA%B8%B0%EC%88%98%EB%B2%95']},
-  'm42':{v:['4학년 1학기 수학 2단원 내용 정리 (핵심 요약) - 각도','https://www.youtube.com/watch?v=JvrUNm4jLNI'],w:['각 (수학)','https://ko.wikipedia.org/wiki/%EA%B0%81_%28%EC%88%98%ED%95%99%29']},
-  'm43':{v:['[수다학] 수학 학습 도움닫기 : 초등 4학년 1학기 곱셈과 나눗셈 / YTN 사이언스','https://www.youtube.com/watch?v=sf8R-4tgt6E'],w:['곱셈','https://ko.wikipedia.org/wiki/%EA%B3%B1%EC%85%88']},
-  'm44':{v:['[초등4]어려운 도형의 뒤집기와 돌리기','https://www.youtube.com/watch?v=7D-rtx90EXc'],w:['평행 이동','https://ko.wikipedia.org/wiki/%ED%8F%89%ED%96%89_%EC%9D%B4%EB%8F%99']},
-  'm45':{v:['4학년 2학기 수학 5단원 내용 정리 (핵심 요약) - 꺾은선그래프','https://www.youtube.com/watch?v=CatYZk-Hg5g'],w:['차트','https://ko.wikipedia.org/wiki/%EC%B0%A8%ED%8A%B8']},
-  'm46':{v:['[초4-1 수학] 규칙적인 계산식 찾기 | 규칙 찾기 ⑦','https://www.youtube.com/watch?v=CPT63BkjXSA'],w:['수열','https://ko.wikipedia.org/wiki/%EC%88%98%EC%97%B4']},
-  'e1':{v:['일반동사랑 be동사 차이점! 우리 더 이상 헷갈리지 말아요😉 꿀팁 3가지','https://www.youtube.com/watch?v=vAa2J0F2k4o'],w:['동사 (품사)','https://ko.wikipedia.org/wiki/%EB%8F%99%EC%82%AC_%28%ED%92%88%EC%82%AC%29']},
-  'e2':{v:['“미래시제 완전 정복! | 영어 미래 표현 쉽게 배우기 (will / be going to / 현재진행형)”','https://www.youtube.com/watch?v=onisZSDqqmI'],w:['영문법','https://ko.wikipedia.org/wiki/%EC%98%81%EB%AC%B8%EB%B2%95']},
-  'e3':{v:['[32] 2권 Unit14 조동사란? 개념 정리 끝!','https://www.youtube.com/watch?v=2-B2ZlG0bEk'],w:['조동사','https://ko.wikipedia.org/wiki/%EC%A1%B0%EB%8F%99%EC%82%AC']},
-  'e4':{v:['[41] 2권 Unit18 영어 비교급 만들기, 짧은 단어는 이것만 붙이면 끝! 😉','https://www.youtube.com/watch?v=o-zcrrRSdKU'],w:['형용사','https://ko.wikipedia.org/wiki/%ED%98%95%EC%9A%A9%EC%82%AC']},
-  'e5':{v:['#2 비주얼씽킹 초등영문법2 -의문사 의문문 / 초등영어','https://www.youtube.com/watch?v=pNKsEWe461M'],w:['의문문','https://ko.wikipedia.org/wiki/%EC%9D%98%EB%AC%B8%EB%AC%B8']},
-  'e6':{v:['영어 스토리 줄거리 요약하기 | 그림 보고 핵심 내용 파악·영작·말하기 | 초등영어 | The Runaway Bale로 영작·말하기 연습 | 무료 PDF','https://www.youtube.com/watch?v=J3-qwdF4Rr0'],w:['독해','https://ko.wikipedia.org/wiki/%EB%8F%85%ED%95%B4']},
-  'k1':{v:['[초등 4학년 | 국어] 이야기를 읽어 본 경험 말하기 | 이야기의 구성 요소 | 사라, 버스를 타다 | 문학','https://www.youtube.com/watch?v=6oXLaiVEFqM'],w:['동화','https://ko.wikipedia.org/wiki/%EB%8F%99%ED%99%94']},
-  'k2':{v:['초등학교 4학년 국어_문장의 짜임','https://www.youtube.com/watch?v=KbhTGX5aTsU'],w:['문장 (언어학)','https://ko.wikipedia.org/wiki/%EB%AC%B8%EC%9E%A5_%28%EC%96%B8%EC%96%B4%ED%95%99%29']},
-  'k3':{v:['초등 국어 개념잡기 - 06강 글의 내용 간추리기요약하기   _#001','https://www.youtube.com/watch?v=Ctyxur7ZpsY'],w:['개요','https://ko.wikipedia.org/wiki/%EA%B0%9C%EC%9A%94']},
-  'k4':{v:['[티솔루션] 초등 국어 6-1 ⭐뜻이 같은 속담은 무엇이 있을까?','https://www.youtube.com/watch?v=hKxsdvRMhrA'],w:['속담','https://ko.wikipedia.org/wiki/%EC%86%8D%EB%8B%B4']},
-  'k5':{v:['15분 안에 끝내는 \'국어에서의 상징\'(ft. 비유와 VS 상징은 뭐가 다를까?)ㅣ국어 1등급ㅣ윤혜정의 나비효과ㅣ#이토록쉬운기초개념','https://www.youtube.com/watch?v=RXWRet1zXI0'],w:['비유','https://ko.wikipedia.org/wiki/%EB%B9%84%EC%9C%A0']},
-  'k6':{v:['초등학교 6학년 국어_타당한 근거를 들어 글 쓰기','https://www.youtube.com/watch?v=o-ELQB2jmcI'],w:['토론','https://ko.wikipedia.org/wiki/%ED%86%A0%EB%A1%A0']},
-  'c1':{v:['[미래엔] 초등사회 4학년1학기_1-(1)-④ 지도에서 축척의 쓰임새를 알아볼까요','https://www.youtube.com/watch?v=h4VNciHYswo'],w:['축척','https://ko.wikipedia.org/wiki/%EC%B6%95%EC%B2%99']},
-  'c2':{v:['[초등 4학년 2학기 사회] 3-1 단원 | 지역의 환경과 변화 핵심정리 | 자연환경과 인문환경, 지역별 생활 모습과 개발·보전의 조화 (단원평가·예습복습)','https://www.youtube.com/watch?v=Ym9Iexih5uo'],w:['기후','https://ko.wikipedia.org/wiki/%EA%B8%B0%ED%9B%84']},
-  'c3':{v:['[초등 5학년 | 사회] 우리 국토의 자연환경 | 지형 | 기후 | 자연재해','https://www.youtube.com/watch?v=7yI9geyqr9E'],w:['한반도','https://ko.wikipedia.org/wiki/%ED%95%9C%EB%B0%98%EB%8F%84']},
-  'c4':{v:['[비상교육] 초등 사회_5-1_헌법','https://www.youtube.com/watch?v=baIG5bjAcQ0'],w:['인권','https://ko.wikipedia.org/wiki/%EC%9D%B8%EA%B6%8C']},
-  'c5':{v:['초등 사회 개념잡기 - 15강 정치,민주주의,삼권분립   _#002','https://www.youtube.com/watch?v=sKN3aJeOuEQ'],w:['민주주의','https://ko.wikipedia.org/wiki/%EB%AF%BC%EC%A3%BC%EC%A3%BC%EC%9D%98']},
-  'c6':{v:['[초등 6학년 | 사회] 지구촌의 평화와 발전 | 갈등 | 국제 연합 | 비정부 기구','https://www.youtube.com/watch?v=wjXfDai9jiE'],w:['유엔','https://ko.wikipedia.org/wiki/%EC%9C%A0%EC%97%94']},
-  'n1':{v:['[초등과학교과서 완전학습] 초등과학 4학년 4단원 물체의무게, 4학년~중1까지 필수!!','https://www.youtube.com/watch?v=rKIIY-Wq0cg'],w:['무게','https://ko.wikipedia.org/wiki/%EB%AC%B4%EA%B2%8C']},
-  'n2':{v:['식물의 생활 | 초등 4학년 과학 | 우리 주변 식물부터 물·산·사막·바닷가 식물까지','https://www.youtube.com/watch?v=Sv0DJN59yJE'],w:['식물','https://ko.wikipedia.org/wiki/%EC%8B%9D%EB%AC%BC']},
-  'n3':{v:['[5분 교과서] 초등과학 5학년 1학기 2단원 – 태양계와 별 (2015 개정)','https://www.youtube.com/watch?v=m6wisejLVSc'],w:['태양계','https://ko.wikipedia.org/wiki/%ED%83%9C%EC%96%91%EA%B3%84']},
-  'n4':{v:['[용툰과 교육영상] 초등과학 - 용해와 용액 종합 정리용 애니메이션/5학년 4단원/코믹/재미/공부/학습툰','https://www.youtube.com/watch?v=i2NDItfBIMQ'],w:['용해도','https://ko.wikipedia.org/wiki/%EC%9A%A9%ED%95%B4%EB%8F%84']},
-  'n5':{v:['EBS 클립뱅크(Clipbank) - 렌즈의 원리(Principles of Lenses)','https://www.youtube.com/watch?v=Rd0qwdQtZzI'],w:['렌즈','https://ko.wikipedia.org/wiki/%EB%A0%8C%EC%A6%88']},
-  'n6':{v:['[5분 교과서] 초등과학 6학년 2학기 1단원 – 전기의 이용 (2015 개정)','https://www.youtube.com/watch?v=04OKKaFzyHM'],w:['전기 회로','https://ko.wikipedia.org/wiki/%EC%A0%84%EA%B8%B0_%ED%9A%8C%EB%A1%9C']},  }
+'m1':{v:['초등 수학 개념잡기 - 05강 혼합계산의 원리   _#001','https://www.youtube.com/watch?v=_vq-ZGfItWI'],w:['산술','https://namu.wiki/w/%EC%82%B0%EC%88%A0']},
+  'm2':{v:['초등 수학 개념잡기 - 25강 약수와 배수   _#001','https://www.youtube.com/watch?v=lRBEFZZhFxA'],w:['약수','https://namu.wiki/w/%EC%95%BD%EC%88%98']},
+  'm3':{v:['초등 수학 개념잡기 - 26강 약분과 통분   _#001','https://www.youtube.com/watch?v=JO7qzBPrIHk'],w:['분수 (수학)','https://namu.wiki/w/%EB%B6%84%EC%88%98(%EC%88%98%ED%95%99)']},
+  'm4':{v:['초등 수학 개념잡기 - 27강 분수의 덧셈과 뺄셈   _#001','https://www.youtube.com/watch?v=giF_f0AEgb8'],w:['분수 (수학)','https://namu.wiki/w/%EB%B6%84%EC%88%98(%EC%88%98%ED%95%99)']},
+  'm5':{v:['[5분정리] 5학년 1학기 수학 6단원. 다각형의 둘레와 넓이 - [진격의홍쌤] / 2020년','https://www.youtube.com/watch?v=5p3WbarAVcc'],w:['다각형','https://namu.wiki/w/%EB%8B%A4%EA%B0%81%ED%98%95']},
+  'm6':{v:['초등 수학 개념잡기 - 28강 분수의 곱셈   _#001','https://www.youtube.com/watch?v=8wajwSXEfaM'],w:['분수 (수학)','https://namu.wiki/w/%EB%B6%84%EC%88%98(%EC%88%98%ED%95%99)']},
+  'm7':{v:['초등 수학 개념잡기 - 30강 소수의 곱셈   _#001','https://www.youtube.com/watch?v=9-RUUpUednM'],w:['소수 (기수법)','https://namu.wiki/w/%EC%86%8C%EC%88%98(%EA%B8%B0%EC%88%98%EB%B2%95)']},
+  'm8':{v:['초등 수학 개념잡기 - 40강 비와 비율   _#001','https://www.youtube.com/watch?v=RMIiNIUEV3I'],w:['백분율','https://namu.wiki/w/%EB%B0%B1%EB%B6%84%EC%9C%A8']},
+  'm9':{v:['초등수학 6학년 2학기 4단원_비례식과 비례배분_① 비의 성질을 알아보기','https://www.youtube.com/watch?v=8ybL4TJE_kA'],w:['비례식','https://namu.wiki/w/%EB%B9%84%EB%A1%80%EC%8B%9D']},
+  'm10':{v:['초등 수학 개념잡기 - 35강 원주율과 원의 넓이   _#002','https://www.youtube.com/watch?v=YuKdXS65cLk'],w:['원주율','https://namu.wiki/w/%EC%9B%90%EC%A3%BC%EC%9C%A8']},
+  'm11':{v:['[5분정리] 5학년 2학기 수학 1단원. 수의 범위와 어림하기 - [진격의홍쌤] / 2020년','https://www.youtube.com/watch?v=9f__SHEN8jI'],w:['반올림','https://namu.wiki/w/%EB%B0%98%EC%98%AC%EB%A6%BC']},
+  'm12':{v:['5학년 2학기 수학 3단원 내용 정리 (핵심 요약) - 합동과 대칭','https://www.youtube.com/watch?v=4TentrcFTtU'],w:['대칭','https://namu.wiki/w/%EB%8C%80%EC%B9%AD']},
+  'm13':{v:['[비상교육] 초등 수학_5-2_직육면체의 성질','https://www.youtube.com/watch?v=xLqugiKyAwg'],w:['직육면체','https://namu.wiki/w/%EC%A7%81%EC%9C%A1%EB%A9%B4%EC%B2%B4']},
+  'm14':{v:['[5분정리] 6학년 1학기 수학 5단원. 여러가지 그래프 - [진격의홍쌤]','https://www.youtube.com/watch?v=yrSOzWBttlI'],w:['차트','https://namu.wiki/w/%EC%B0%A8%ED%8A%B8']},
+  'm15':{v:['[밀크T초등](수학) 6학년 1학기 1. 각기둥과 각뿔 (1) 각기둥','https://www.youtube.com/watch?v=UOuAAd4eo1E'],w:['각기둥','https://namu.wiki/w/%EA%B0%81%EA%B8%B0%EB%91%A5']},
+  'm16':{v:['초등 수학 개념잡기 - 29강 분수의 나눗셈   _#001','https://www.youtube.com/watch?v=8tAun8Bx8d4'],w:['분수 (수학)','https://namu.wiki/w/%EB%B6%84%EC%88%98(%EC%88%98%ED%95%99)']},
+  'm17':{v:['초등 수학 개념잡기 - 31강 소수의 나눗셈1   _#001','https://www.youtube.com/watch?v=tkX9zcYM9XQ'],w:['소수 (기수법)','https://namu.wiki/w/%EC%86%8C%EC%88%98(%EA%B8%B0%EC%88%98%EB%B2%95)']},
+  'm18':{v:['★오늘 공부한 내용 정리★ (6학년 2학기) 3단원 공간과 입체 요점만 쏙쏙!','https://www.youtube.com/watch?v=RC5EYBpEfRg'],w:['정육면체','https://namu.wiki/w/%EC%A0%95%EC%9C%A1%EB%A9%B4%EC%B2%B4']},
+  'm19':{v:['초등학교 6학년 수학_비례배분','https://www.youtube.com/watch?v=-1kcbS9htKI'],w:['비례','https://namu.wiki/w/%EB%B9%84%EB%A1%80']},
+  'm20':{v:['[5분정리] 6학년 2학기 수학 6단원. 원기둥, 원뿔, 구 - [진격의홍쌤]','https://www.youtube.com/watch?v=7nN6tFe4GtE'],w:['원기둥','https://namu.wiki/w/%EC%9B%90%EA%B8%B0%EB%91%A5']},
+  'm41':{v:['[깨봉수학] \'십\'과 \'10\'의 엄청난 차이 꼭 알아야해요! _큰 수 정복!!','https://www.youtube.com/watch?v=RFUMVgrhgVs'],w:['위치 기수법','https://namu.wiki/w/%EA%B8%B0%EC%88%98%EB%B2%95']},
+  'm42':{v:['4학년 1학기 수학 2단원 내용 정리 (핵심 요약) - 각도','https://www.youtube.com/watch?v=JvrUNm4jLNI'],w:['각 (수학)','https://namu.wiki/w/%EA%B0%81']},
+  'm43':{v:['[수다학] 수학 학습 도움닫기 : 초등 4학년 1학기 곱셈과 나눗셈 / YTN 사이언스','https://www.youtube.com/watch?v=sf8R-4tgt6E'],w:['곱셈','https://namu.wiki/w/%EA%B3%B1%EC%85%88']},
+  'm44':{v:['[초등4]어려운 도형의 뒤집기와 돌리기','https://www.youtube.com/watch?v=7D-rtx90EXc'],w:['평행 이동','https://namu.wiki/w/%ED%8F%89%ED%96%89%EC%9D%B4%EB%8F%99']},
+  'm45':{v:['4학년 2학기 수학 5단원 내용 정리 (핵심 요약) - 꺾은선그래프','https://www.youtube.com/watch?v=CatYZk-Hg5g'],w:['차트','https://namu.wiki/w/%EC%B0%A8%ED%8A%B8']},
+  'm46':{v:['[초4-1 수학] 규칙적인 계산식 찾기 | 규칙 찾기 ⑦','https://www.youtube.com/watch?v=CPT63BkjXSA'],w:['수열','https://namu.wiki/w/%EC%88%98%EC%97%B4']},
+  'e1':{v:['일반동사랑 be동사 차이점! 우리 더 이상 헷갈리지 말아요😉 꿀팁 3가지','https://www.youtube.com/watch?v=vAa2J0F2k4o'],w:['동사 (품사)','https://namu.wiki/w/%EB%8F%99%EC%82%AC(%ED%92%88%EC%82%AC)']},
+  'e2':{v:['“미래시제 완전 정복! | 영어 미래 표현 쉽게 배우기 (will / be going to / 현재진행형)”','https://www.youtube.com/watch?v=onisZSDqqmI'],w:['영문법','https://namu.wiki/w/%EC%98%81%EB%AC%B8%EB%B2%95']},
+  'e3':{v:['[32] 2권 Unit14 조동사란? 개념 정리 끝!','https://www.youtube.com/watch?v=2-B2ZlG0bEk'],w:['조동사','https://namu.wiki/w/%EC%A1%B0%EB%8F%99%EC%82%AC']},
+  'e4':{v:['[41] 2권 Unit18 영어 비교급 만들기, 짧은 단어는 이것만 붙이면 끝! 😉','https://www.youtube.com/watch?v=o-zcrrRSdKU'],w:['형용사','https://namu.wiki/w/%ED%98%95%EC%9A%A9%EC%82%AC']},
+  'e5':{v:['#2 비주얼씽킹 초등영문법2 -의문사 의문문 / 초등영어','https://www.youtube.com/watch?v=pNKsEWe461M'],w:['의문문','https://namu.wiki/w/%EC%9D%98%EB%AC%B8%EB%AC%B8']},
+  'e6':{v:['영어 스토리 줄거리 요약하기 | 그림 보고 핵심 내용 파악·영작·말하기 | 초등영어 | The Runaway Bale로 영작·말하기 연습 | 무료 PDF','https://www.youtube.com/watch?v=J3-qwdF4Rr0'],w:['독해','https://namu.wiki/w/%EB%8F%85%ED%95%B4']},
+  'k1':{v:['[초등 4학년 | 국어] 이야기를 읽어 본 경험 말하기 | 이야기의 구성 요소 | 사라, 버스를 타다 | 문학','https://www.youtube.com/watch?v=6oXLaiVEFqM'],w:['동화','https://namu.wiki/w/%EB%8F%99%ED%99%94']},
+  'k2':{v:['초등학교 4학년 국어_문장의 짜임','https://www.youtube.com/watch?v=KbhTGX5aTsU'],w:['문장 (언어학)','https://namu.wiki/w/%EB%AC%B8%EC%9E%A5']},
+  'k3':{v:['초등 국어 개념잡기 - 06강 글의 내용 간추리기요약하기   _#001','https://www.youtube.com/watch?v=Ctyxur7ZpsY'],w:['개요','https://namu.wiki/w/%EA%B0%9C%EC%9A%94']},
+  'k4':{v:['[티솔루션] 초등 국어 6-1 ⭐뜻이 같은 속담은 무엇이 있을까?','https://www.youtube.com/watch?v=hKxsdvRMhrA'],w:['속담','https://namu.wiki/w/%EC%86%8D%EB%8B%B4']},
+  'k5':{v:['15분 안에 끝내는 \'국어에서의 상징\'(ft. 비유와 VS 상징은 뭐가 다를까?)ㅣ국어 1등급ㅣ윤혜정의 나비효과ㅣ#이토록쉬운기초개념','https://www.youtube.com/watch?v=RXWRet1zXI0'],w:['비유','https://namu.wiki/w/%EB%B9%84%EC%9C%A0']},
+  'k6':{v:['초등학교 6학년 국어_타당한 근거를 들어 글 쓰기','https://www.youtube.com/watch?v=o-ELQB2jmcI'],w:['토론','https://namu.wiki/w/%ED%86%A0%EB%A1%A0']},
+  'c1':{v:['[미래엔] 초등사회 4학년1학기_1-(1)-④ 지도에서 축척의 쓰임새를 알아볼까요','https://www.youtube.com/watch?v=h4VNciHYswo'],w:['축척','https://namu.wiki/w/%EC%B6%95%EC%B2%99']},
+  'c2':{v:['[초등 4학년 2학기 사회] 3-1 단원 | 지역의 환경과 변화 핵심정리 | 자연환경과 인문환경, 지역별 생활 모습과 개발·보전의 조화 (단원평가·예습복습)','https://www.youtube.com/watch?v=Ym9Iexih5uo'],w:['기후','https://namu.wiki/w/%EA%B8%B0%ED%9B%84']},
+  'c3':{v:['[초등 5학년 | 사회] 우리 국토의 자연환경 | 지형 | 기후 | 자연재해','https://www.youtube.com/watch?v=7yI9geyqr9E'],w:['한반도','https://namu.wiki/w/%ED%95%9C%EB%B0%98%EB%8F%84']},
+  'c4':{v:['[비상교육] 초등 사회_5-1_헌법','https://www.youtube.com/watch?v=baIG5bjAcQ0'],w:['인권','https://namu.wiki/w/%EC%9D%B8%EA%B6%8C']},
+  'c5':{v:['초등 사회 개념잡기 - 15강 정치,민주주의,삼권분립   _#002','https://www.youtube.com/watch?v=sKN3aJeOuEQ'],w:['민주주의','https://namu.wiki/w/%EB%AF%BC%EC%A3%BC%EC%A3%BC%EC%9D%98']},
+  'c6':{v:['[초등 6학년 | 사회] 지구촌의 평화와 발전 | 갈등 | 국제 연합 | 비정부 기구','https://www.youtube.com/watch?v=wjXfDai9jiE'],w:['유엔','https://namu.wiki/w/%EC%9C%A0%EC%97%94']},
+  'n1':{v:['[초등과학교과서 완전학습] 초등과학 4학년 4단원 물체의무게, 4학년~중1까지 필수!!','https://www.youtube.com/watch?v=rKIIY-Wq0cg'],w:['무게','https://namu.wiki/w/%EB%AC%B4%EA%B2%8C']},
+  'n2':{v:['식물의 생활 | 초등 4학년 과학 | 우리 주변 식물부터 물·산·사막·바닷가 식물까지','https://www.youtube.com/watch?v=Sv0DJN59yJE'],w:['식물','https://namu.wiki/w/%EC%8B%9D%EB%AC%BC']},
+  'n3':{v:['[5분 교과서] 초등과학 5학년 1학기 2단원 – 태양계와 별 (2015 개정)','https://www.youtube.com/watch?v=m6wisejLVSc'],w:['태양계','https://namu.wiki/w/%ED%83%9C%EC%96%91%EA%B3%84']},
+  'n4':{v:['[용툰과 교육영상] 초등과학 - 용해와 용액 종합 정리용 애니메이션/5학년 4단원/코믹/재미/공부/학습툰','https://www.youtube.com/watch?v=i2NDItfBIMQ'],w:['용해도','https://namu.wiki/w/%EC%9A%A9%ED%95%B4%EB%8F%84']},
+  'n5':{v:['EBS 클립뱅크(Clipbank) - 렌즈의 원리(Principles of Lenses)','https://www.youtube.com/watch?v=Rd0qwdQtZzI'],w:['렌즈','https://namu.wiki/w/%EB%A0%8C%EC%A6%88']},
+  'n6':{v:['[5분 교과서] 초등과학 6학년 2학기 1단원 – 전기의 이용 (2015 개정)','https://www.youtube.com/watch?v=04OKKaFzyHM'],w:['전기 회로','https://namu.wiki/w/%EC%A0%84%EA%B8%B0%20%ED%9A%8C%EB%A1%9C']},  }
 };
 
 
@@ -735,7 +735,7 @@ function applyStudyExtra(DATA){
     });
   });
 
-  /* 4) 📺 도움 영상 · 📖 위키백과 링크 */
+  /* 4) 📺 도움 영상 · 📖 나무위키 링크 */
   var R = E.res || {};
   Object.keys(DATA).forEach(function(s){
     (DATA[s].units || []).forEach(function(u){
