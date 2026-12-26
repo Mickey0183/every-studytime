@@ -275,7 +275,7 @@
         var cls = d >= t ? 'ok' : (d > 0 ? 'mid' : '');
         var st = d >= t ? '✅ 완료' : (d > 0 ? '🟡 ' + d + '/' + t : '⬜ 진행 전');
         var unitTitle = (s.items && s.items[0] && s.items[0].unit && s.items[0].unit.title) || '';
-        rows += '<div class="wt-sum-hwrow ' + cls + '"><span>' + s.icon + ' ' + esc(s.name) + ' <small>' + esc(unitTitle) + '</small></span><span class="st">' + st + '</span></div>';
+        rows += '<div class="wt-sum-hwrow ' + cls + '"><span>' + s.icon + ' ' + esc(s.label || s.name) + ' <small>' + esc(unitTitle) + '</small></span><span class="st">' + st + '</span></div>';
       });
       var vok = !!P.vocabOk;
       var vDay = (P.vocab && P.vocab.day) ? ('Day ' + P.vocab.day) : '20단어';
