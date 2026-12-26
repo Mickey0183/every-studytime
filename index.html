@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="christmas-gift.css?v=1">
 <link rel="stylesheet" href="ticket-celebration.css?v=1">
 <link rel="stylesheet" href="day-end.css?v=1">
+<link rel="stylesheet" href="weekly-todo.css?v=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235b6ef5'/%3E%3Cpath d='M20%2024h24M20%2032h24M20%2040h16' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
@@ -57,7 +58,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
   background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 8px 18px -8px rgba(86,103,242,.8);color:#fff}
 .brand b{display:block;font-size:17px;letter-spacing:-.4px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{color:var(--mut);font-size:11.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.modes{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#eef1f8;padding:4px;border-radius:16px;
+.modes{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:#eef1f8;padding:4px;border-radius:16px;
   flex:1 1 100%;order:3;min-width:0}
 .mode{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 8px;border-radius:12px;
   font-weight:800;font-size:13.5px;color:#5b6a85;white-space:nowrap;transition:.16s}
@@ -469,7 +470,7 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
   .modes{display:none}
   body{padding-bottom:76px}
   main{padding-bottom:120px}
-  .bnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;
+  .bnav{display:grid;grid-template-columns:repeat(8,1fr);position:fixed;left:0;right:0;bottom:0;z-index:70;
     background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px}
   .bn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:14px;
@@ -683,7 +684,7 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
   .mode{padding:0 10px}
 }
 @media (min-width:680px){
-  .modes{grid-template-columns:repeat(7,auto)}
+  .modes{grid-template-columns:repeat(8,auto)}
   .mode{padding:0 14px;font-size:13.5px}
   .flashgrid{grid-template-columns:repeat(4,1fr)}
   .talkwrap{grid-template-columns:1fr}
@@ -1753,6 +1754,7 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
     <button class="mode" data-act="mode" data-mode="vocab" title="스파르타 영단어"><span>🔥</span><span class="ml">스파르타 영단어</span><span class="ms">영단어</span></button>
     <button class="mode" data-act="mode" data-mode="opic"><span>🎯</span><span class="ml">OPIc AL</span><span class="ms">OPIc</span></button>
     <button class="mode" data-act="mode" data-mode="trip"><span>🎟️</span><span class="ml">여행 일기</span><span class="ms">여행</span></button>
+    <button class="mode" data-act="mode" data-mode="todo" title="주간 할 일"><span>🗓️</span><span class="ml">주간 할 일</span><span class="ms">할일</span></button>
   </nav>
   <div class="hud" id="hudLearn">
     <div class="pill"><span style="color:#e8a100;font-size:16px">★</span><b class="n" id="starN">0</b><span id="starT">/0</span></div>
@@ -1835,6 +1837,7 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
   <button class="bn" data-act="mode" data-mode="vocab"><span>🔥</span><b>영단어</b></button>
   <button class="bn" data-act="mode" data-mode="opic"><span>🎯</span><b>OPIc</b></button>
   <button class="bn" data-act="mode" data-mode="trip"><span>🎟️</span><b>여행</b></button>
+  <button class="bn" data-act="mode" data-mode="todo"><span>🗓️</span><b>할일</b></button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="modal hwmodal" id="hwModal" role="dialog" aria-modal="true" aria-labelledby="hwTitle"><div class="mbox hwbox" id="hwBox"></div></div>
@@ -3871,6 +3874,7 @@ function setMode(m){
   if(typeof tutorModeChange==='function') tutorModeChange(m);
   if(typeof toeflModeChange==='function') toeflModeChange(m);
   if(typeof eduModeChange==='function') eduModeChange(m);
+  if(typeof weeklyTodoModeChange==='function') weeklyTodoModeChange(m);
   renderAll(); window.scrollTo({top:0});
 }
 function renderAll(){
@@ -3878,6 +3882,7 @@ function renderAll(){
   document.body.dataset.subj=(MODE==='learn'&&DATA[S.subj])?S.subj:MODE;
   const sb=$('#subbar');
   const ret=hwReturnHtml();
+  if(MODE==='todo'){ sb.innerHTML=ret+(window.WeeklyTodo?WeeklyTodo.subbar():''); if(window.WeeklyTodo) WeeklyTodo.render(); updateHwBadges(); return; }
   if(MODE==='vocab'){ sb.innerHTML=ret+(window.SV?SV.subbar():''); if(window.SV) SV.render(); updateHwBadges(); return; }
   const baseHtml=MODE==='hw'?renderHwSub():MODE==='learn'?renderLearnSub():MODE==='talk'?renderTalkSub():MODE==='trip'?renderTripSub():MODE==='tutor'?renderTutorSub():MODE==='toefl'?renderToeflSub():MODE==='videos'?renderEduSub():renderOpicSub();
   sb.innerHTML=ret+baseHtml;
@@ -4855,4 +4860,5 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="christmas-gift.js?v=1"></script>
 <script src="ticket-celebration.js?v=1"></script>
 <script src="day-end.js?v=1"></script>
+<script src="weekly-todo.js?v=1"></script>
 </body></html>
