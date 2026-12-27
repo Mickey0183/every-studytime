@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    🎟️🚌 버스 티켓 발행 축하 (ticket-celebration.css)
    - 티켓이 새로 발행될 때만 화면 전체 폭죽 + 골든 컨페티 + 버스 영상 + 축하 메시지
-   - z-index 9600: 기존 모달(최대 ~300) · 산타버스 선물(9000) 위
+   - z-index 9600: 기존 모달(최대 ~300) · 서울 여행권 축하(9000) 위
    - 기존 페이지 스타일과 충돌하지 않는 격리된 tc-* 클래스만 사용
    ═══════════════════════════════════════════════════════════════ */
 .tc-overlay,
@@ -220,6 +220,29 @@
   font-size: 12px;
   font-weight: 900;
 }
+
+/* 🎫 서울 여행권이 새로 발급된 순간 — 네이비×골드×스카이블루 강조 */
+.tc-overlay.tc-pass-mode .tc-card {
+  background: linear-gradient(180deg, #fffdf5 0%, #f3f8ff 100%);
+  box-shadow:
+    0 34px 90px -22px rgba(0, 0, 0, .68),
+    0 0 0 3px #ffd166,
+    0 0 0 9px rgba(122, 198, 255, .28);
+}
+.tc-overlay.tc-pass-mode .tc-kicker { color: #1d4ba8; }
+.tc-overlay.tc-pass-mode .tc-head h2 { color: #0b1f5c; }
+.tc-overlay.tc-pass-mode .tc-videowrap {
+  border-color: #ffd166;
+  box-shadow: 0 16px 34px -18px rgba(14, 23, 38, .65), 0 0 0 3px rgba(122, 198, 255, .35);
+}
+.tc-overlay.tc-pass-mode .tc-pass {
+  background: #fff4d6;
+  border-color: #f5d48a;
+  color: #7c4a03;
+  font-size: 13px;
+  padding: 6px 12px;
+}
+.tc-overlay.tc-pass-mode .tc-msg { color: #1d4ba8; }
 .tc-pass[hidden] { display: none !important; }
 .tc-msg {
   margin: 0;
