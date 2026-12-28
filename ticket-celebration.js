@@ -6,7 +6,7 @@
      축하 메시지 · 받은 이유 · +N장 · 현재 총 N장 · 케빈 응원 멘트
    - 빠르게 여러 장이 지급되면 하나로 합쳐서(코얼레싱) 한 번만 띄움
    - 페이지 첫 로드/기록 동기화 때는 호출되지 않도록 award 호출부에서 제어
-   - 기존 christmas-gift.js(산타버스 선물, z 9000)와 분리된 standalone 스크립트
+   - 기존 seoul-pass-gift.js(서울 여행권 축하 팝업, z 9000)와 분리된 standalone 스크립트
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -16,6 +16,7 @@
   var IS_BUS = /\/bus\/[^/]*$/.test(location.pathname);
   var BASE = IS_BUS ? '../' : '';
   var VIDEO_SRC = BASE + 'assets/bus-ticket-celebration.mp4';
+  var PASS_VIDEO_SRC = BASE + 'assets/seoul-travel-pass-celebration.mp4';   /* 🎫 서울 여행권 새로 발급된 순간 */
   var BUS_HREF = IS_BUS ? 'index.html' : 'bus/';
   var CHECK_DELAY = 160;       /* 같은 순간에 여러 지급이 겹치면 합쳐서 한 번에 */
   var FX_COLORS = ['#ffd166', '#ff4d6d', '#38bdf8', '#34d399', '#f472b6', '#fb923c', '#a78bfa', '#ffe066', '#ffffff'];
@@ -50,7 +51,7 @@
         '<div class="tc-card" role="document">' +
           '<button class="tc-close" id="tcClose" type="button" aria-label="축하 닫기">✕</button>' +
           '<div class="tc-head">' +
-            '<div class="tc-kicker">TICKET GET! · 버스 티켓 발행</div>' +
+            '<div class="tc-kicker" id="tcKicker">TICKET GET! · 버스 티켓 발행</div>' +
             '<h2 id="tcTitle">🎟️ 와! 버스 티켓 획득!</h2>' +
             '<div class="tc-reasons" id="tcReasons"></div>' +
           '</div>' +
@@ -82,6 +83,8 @@
     el.canvas = document.getElementById('tcFx');
     el.close = document.getElementById('tcClose');
     el.reasons = document.getElementById('tcReasons');
+    el.kicker = document.getElementById('tcKicker');
+    el.title = document.getElementById('tcTitle');
     el.count = document.getElementById('tcCount');
     el.total = document.getElementById('tcTotal');
     el.pass = document.getElementById('tcPass');
@@ -381,10 +384,22 @@
     el.reasons.innerHTML = rhtml;
     el.count.textContent = String(batch.count);
     el.total.textContent = String(batch.total);
-    el.pass.hidden = !(batch.passes > 0);
+    var isPass = batch.passes > 0;
+    el.pass.hidden = !isPass;
     state.msgIdx = (state.shownCount + batch.count) % MESSAGES.length;
     el.msg.textContent = MESSAGES[state.msgIdx];
     state.shownCount++;
+
+    /* 🎫 서울 여행권이 새로 발급된 순간: 기본 버스 영상 대신 서울 여행권 축하 영상 · 전용 문구 */
+    el.overlay.classList.toggle('tc-pass-mode', isPass);
+    var nextSrc = isPass ? PASS_VIDEO_SRC : VIDEO_SRC;
+    if (video.getAttribute('src') !== nextSrc) {
+      video.setAttribute('src', nextSrc);
+      try { video.load(); } catch (e) {}
+    }
+    if (el.kicker) el.kicker.textContent = isPass ? 'SEOUL TRAVEL PASS · 서울 여행권 획득' : 'TICKET GET! · 버스 티켓 발행';
+    if (el.title) el.title.textContent = isPass ? '🎫✨ 케빈, 서울 여행권 획득!' : '🎟️ 와! 버스 티켓 획득!';
+    if (isPass) el.msg.textContent = '케빈, 축하해요! 버스 티켓 20장을 모아 서울 여행권을 받았어요! 서울로 출발! 🚌💨';
 
     /* 영상 초기화 + 소리 켜진 자동 재생 시도 (막히면 탭 안내) */
     el.replayBtn.classList.remove('on');
