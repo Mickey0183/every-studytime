@@ -590,6 +590,7 @@
     if (act === 'ep-sparta') {
       e.preventDefault(); stopSpeak();
       try { if (window.SV && SV.setTestMode) SV.setTestMode('spell', true); } catch (err) { }
+      try { if (window.SV) { SV.tab = 'today'; if (SV.resetTodayToTest) SV.resetTodayToTest(); } } catch (err) { }
       try { if (typeof setMode === 'function') setMode('vocab'); } catch (err) { }
       goTop();
       return;
