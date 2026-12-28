@@ -391,3 +391,5 @@ body[data-mode="vocab"] #hudVocab{display:flex}
   font-size:12px;font-weight:900;color:#6b4f3a;white-space:nowrap;line-height:1.1}
 .svqexit:active{transform:scale(.98)}
 .svqhead-l > .svqexit:first-child{margin-left:auto}
+.svquizfoot{margin-top:10px;display:flex;justify-content:center}
+.svquizfoot .svbtn{white-space:normal;line-height:1.3;text-align:center}

@@ -1,8 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════════
  * Every Studytime · 🔥 스파르타 영단어 (Sparta Vocab)
  *  - 하루 목표: 새 단어 15개 + 누적 복습 5개 = 20단어
- *  - Step 1 암기 카드 → Step 2 스파르타 시험(4지선다 + 철자 쓰기)
- *    → Step 3 100% 통과까지 오답 드릴(2번 따라 쓰기) & 무한 재시험
+ *  - Step 1 스파르타 단어 시험 먼저(기본: 영어로 단어 쓰기 집중)
+ *    → Step 2 100% 통과까지 오답 드릴(2번 따라 쓰기) & 무한 재시험
+ *    · 시험 화면의 '📖 단어장 먼저 보기'로 암기 카드를 미리 볼 수도 있음
  *  - localStorage 'jiyong.vocab.v1' + record.vocab(autosync) 연동
  *  - index.html(학습 사이트) 안에서 window.SV 로 호출됩니다.
  * ═══════════════════════════════════════════════════════════════════ */
@@ -253,13 +254,14 @@
     var newIds = dw.map(function (w) { return w.id; });
     var rv = pickReview(newIds, dayNo, dateKey);
     var wordIds = newIds.concat(rv.ids);
-    /* forceOpen: Day 직접 전환 — 오늘 이미 통과했어도 잠그지 않고 새 Day를 암기 단계로 연다.
+    /* forceOpen: Day 직접 전환 — 오늘 이미 통과했어도 잠그지 않고 새 Day를 시험 단계로 바로 연다.
        단, 오늘 첫 통과 티켓은 이미 지급됐으므로 ticketGiven=true로 중복 지급을 막는다. */
     var dayPassedBefore = !!(state.passed && state.passed[dateKey]);
     var passedAlready = !forceOpen && dayPassedBefore;
     var d = {
       day: dayNo, date: dateKey, newIds: newIds, reviewIds: rv.ids, reviewCold: rv.cold,
-      stage: passedAlready ? 'done' : 'memorize',
+      dataVer: 2,                                     /* v2: 학습장(암기 카드) 대신 스파르타 단어 시험부터 시작 */
+      stage: passedAlready ? 'done' : 'test',
       mem: { i: 0, back: false, list: false },
       testMode: (state.testMode === 'mixed') ? 'mixed' : 'spell',
       questions: makeQuestions(wordIds, newIds.length, dateKey + ':' + dayNo, state.testMode),
@@ -277,6 +279,17 @@
     if (!d) { d = state.days[dateKey] = buildDay(dayNoFromCursor(), dateKey); saveState(); }
     /* 필수 필드 보정 (구버전/부분 복원 대비) */
     if (!d.mem || typeof d.mem !== 'object') d.mem = { i: 0, back: false, list: false };
+    /* v2(시험 먼저) 마이그레이션: 구버전 당일 세션(암기 카드/cards 단계·옛 단어 응답)은
+       같은 단어 ID(d01-01~d21-15)를 그대로 쓰므로 시험 단계로 깔끔하게 다시 연다. */
+    if (d.dataVer !== 2) {
+      d.dataVer = 2;
+      if (!d.passed) {
+        d.stage = 'test'; d.qIndex = 0; d.answers = {};
+        d.retest = null; d.retries = 0;
+        d.wrongIds = []; d.drillIndex = 0; d.drill = {}; d.drillDone = {}; d.drillHint = {};
+      }
+      saveState();
+    }
     if (!d.answers || typeof d.answers !== 'object') d.answers = {};
     if (!d.drill || typeof d.drill !== 'object') d.drill = {};
     if (!d.drillDone || typeof d.drillDone !== 'object') d.drillDone = {};
@@ -313,7 +326,7 @@
       d.testMode = m;
       d.questions = makeQuestions((d.newIds || []).concat(d.reviewIds || []), (d.newIds || []).length, (d.date || todayKey()) + ':' + d.day + ':' + m, m);
       d.qIndex = 0; d.answers = {}; d.retest = null;
-      if (d.stage !== 'done' && d.stage !== 'memorize') d.stage = 'memorize';
+      if (d.stage !== 'done' && d.stage !== 'memorize') d.stage = 'test';
     }
     saveState();
     if (document.body.dataset.mode === 'vocab' && typeof renderAll === 'function') renderAll();
@@ -359,8 +372,11 @@
     var st = '아직 시작 전';
     if (passed) st = '오늘 100% 통과 완료! 🎉';
     else if (d) {
-      if (d.stage === 'memorize') st = d.mem && d.mem.i > 0 ? ('암기 카드 ' + (d.mem.i + 1) + '/20') : '암기 카드부터 시작!';
-      else if (d.stage === 'test') st = '스파르타 시험 ' + Object.keys(d.answers || {}).length + '/' + TOTAL_Q;
+      if (d.stage === 'memorize') st = d.mem && d.mem.i > 0 ? ('단어장 먼저 보기 ' + (d.mem.i + 1) + '/20') : '단어장 먼저 보기 중';
+      else if (d.stage === 'test') {
+        var ansN = Object.keys(d.answers || {}).length;
+        st = ansN ? ('스파르타 시험 ' + ansN + '/' + TOTAL_Q) : '🔥 단어 시험 볼 차례!';
+      }
       else if (d.stage === 'retest') st = '오답 재시험 도전 중!';
       else st = '오답 스파르타 드릴 중!';
     }
@@ -457,8 +473,17 @@
         '<div class="svdaygrid">' + cells + '</div>' +
       '</details>';
   }
-  function svExitBtn() {
-    return '<button type="button" class="svqexit" data-act="svmemagain" aria-label="암기 카드·Day 변경으로 돌아가기">↺ 암기·Day 변경</button>';
+  function svExitBtn(label) {
+    return '<button type="button" class="svqexit" data-act="svmemagain" aria-label="단어장 먼저 보기">' + (label || '📖 단어장 먼저 보기') + '</button>';
+  }
+  /* 외부(홈·숙제·영어 허브)에서 영단어 화면으로 들어올 때, '단어장 먼저 보기' 중이던 세션은 시험부터 열는다 */
+  function resetTodayToTest() {
+    var d = state.days[todayKey()];
+    if (!d || d.passed) return;
+    if (d.stage === 'memorize') {
+      d.stage = 'test'; d.qIndex = 0; d.answers = {}; d.retest = null;
+      saveState();
+    }
   }
   function memorizeDeck(d) {
     var out = [], seen = {};
@@ -482,8 +507,8 @@
 
     var heroSteps =
       '<div class="svsteps">' +
-        '<span class="svstep on"><i>1</i>암기 카드</span><span class="svarrow">→</span>' +
-        '<span class="svstep"><i>2</i>스파르타 시험</span><span class="svarrow">→</span>' +
+        '<span class="svstep"><i>1</i>스파르타 단어 시험</span><span class="svarrow">→</span>' +
+        '<span class="svstep on"><i>2</i>📖 단어장 먼저 보기</span><span class="svarrow">→</span>' +
         '<span class="svstep"><i>3</i>100% 통과까지 재시험</span>' +
       '</div>';
 
@@ -502,9 +527,10 @@
       '<div class="svtopcard">' +
         '<div class="svtop-l"><span class="svkicker">DAY ' + d.day + ' · ' + esc(dayTitle(d.day)) + '</span>' +
           '<h1>🔥 오늘의 스파르타 영단어 <span>20단어</span></h1>' +
-          '<p>새 단어 <b>15개</b> + 복습 <b>5개</b>' + (d.reviewCold ? ' <em class="svcold">첫날 보너스 — 오늘 단어 중 5개를 한 번 더 확인해요</em>' : '') + '</p>' +
+          '<p>새 단어 <b>15개</b> + 복습 <b>5개</b>' + (d.reviewCold ? ' <em class="svcold">첫날 보너스 — 오늘 단어 중 5개를 한 번 더 확인해요</em>' : '') +
+            ' <em class="svcold">📖 단어장 먼저 보기 중 — 준비됐으면 아래에서 시험 시작!</em></p>' +
           dayNavHtml(d.day) + '</div>' +
-        '<div class="svtop-r"><div class="svring"><b>' + (idx + 1) + '</b><span>/ ' + deck.length + '</span></div><small>암기 카드</small></div>' +
+        '<div class="svtop-r"><div class="svring"><b>' + (idx + 1) + '</b><span>/ ' + deck.length + '</span></div><small>단어장 보기</small></div>' +
       '</div>' +
 
       '<div class="svflash' + (back ? ' back' : '') + '">' +
@@ -620,7 +646,14 @@
       fb += '<button type="button" class="svbtn primary big wide" data-act="svnext" data-kind="' + kind + '">' + (isLast ? (kind === 'retest' ? '재시험 결과 보기 →' : '시험 결과 보기 →') : '다음 문제 →') + '</button>';
     }
 
-    return '<div class="svqhead">' +
+    return (kind === 'test'
+        ? '<div class="svsteps">' +
+            '<span class="svstep on"><i>1</i>스파르타 단어 시험</span><span class="svarrow">→</span>' +
+            '<span class="svstep"><i>2</i>오답 드릴</span><span class="svarrow">→</span>' +
+            '<span class="svstep"><i>3</i>100% 통과까지 재시험</span>' +
+          '</div>'
+        : '') +
+      '<div class="svqhead">' +
         '<div class="svqhead-l"><span class="svbadge ' + (kind === 'retest' ? 'retest' : 'test') + '">' + kindLabel + '</span>' +
           '<span class="svqnum"><b>' + (idx + 1) + '</b> / ' + qs.length + '</span>' + svExitBtn() + '</div>' +
         '<div class="svbar"><i style="width:' + pct + '%"></i></div>' +
@@ -628,7 +661,10 @@
       '<div class="svqcard card">' +
         '<div class="svqtype">' + typeLabel + '</div>' +
         body + fb +
-      '</div>';
+      '</div>' +
+      (kind === 'test'
+        ? '<div class="svquizfoot"><button type="button" class="svbtn ghost small" data-act="svmemagain">📖 단어장 먼저 보기 — 오늘 단어 미리 보기</button></div>'
+        : '');
   }
 
   function finalizeRound(d, kind) {
@@ -1165,6 +1201,7 @@
       e.preventDefault();
       try { if (typeof closeToday === 'function') closeToday(); } catch (err) {}
       SV.tab = 'today';
+      resetTodayToTest();
       if (typeof setMode === 'function') { setMode('vocab'); } else refreshAll();
       SV.tab = 'today';
       if (typeof renderAll === 'function') renderAll();
@@ -1174,6 +1211,7 @@
     if (act === 'svtab') {
       SV.tab = t.dataset.tab || 'today';
       if (SV.tab === 'weak') weakUI.mode = 'list';
+      if (SV.tab === 'today') resetTodayToTest();      /* 오늘 탭 = 시험부터 */
       refreshAll(); topScroll(); return;
     }
     if (act === 'svstar') {
@@ -1350,6 +1388,7 @@
     homeCard: homeCard,
     hwCard: hwCard,
     goToday: goToday,
+    resetTodayToTest: resetTodayToTest,
     learnedCount: learnedCount,
     weakCount: function () { return weakWords().length; },
     todaysInfo: todaysInfo,

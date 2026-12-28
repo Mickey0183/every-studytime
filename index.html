@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="all" onerror="this.remove()">
 <link rel="stylesheet" href="opic-exam.css?v=6.1">
 <link rel="stylesheet" href="tutor-teacher.css?v=6.2">
-<link rel="stylesheet" href="sparta-vocab.css?v=1.1">
+<link rel="stylesheet" href="sparta-vocab.css?v=1.2">
 <link rel="stylesheet" href="study-mastery.css?v=2">
 <link rel="stylesheet" href="toefl-junior.css?v=1.1">
 <link rel="stylesheet" href="english-plus.css?v=1">
@@ -1846,8 +1846,8 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
 <div id="dadMsgModal" role="dialog" aria-modal="true" aria-label="아빠에게서 온 답장"><div class="dadcard" id="dadMsgCard"></div></div>
 <script src="study-data-extra.js?v=8"></script>
 <script src="bus/companies.js"></script>
-<script src="sparta-vocab-data.js?v=1"></script>
-<script src="sparta-vocab.js?v=1.1"></script>
+<script src="sparta-vocab-data.js?v=2"></script>
+<script src="sparta-vocab.js?v=1.2"></script>
 <script src="english-plus-data.js?v=1"></script>
 <script src="english-plus.js?v=1"></script>
 <script src="study-mastery-data.js?v=2"></script>
@@ -3656,7 +3656,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const act=t.dataset.act;
   /* 공통 */
-  if(act==='mode'){ if(t.dataset.mode!=='hw') hwReturn=null; setMode(t.dataset.mode); return; }
+  if(act==='mode'){ if(t.dataset.mode!=='hw') hwReturn=null; if(t.dataset.mode==='vocab'&&window.SV&&SV.tab!=='all'&&SV.tab!=='weak'&&SV.resetTodayToTest){ SV.tab='today'; SV.resetTodayToTest(); } setMode(t.dataset.mode); return; }
   /* 학습 */
   if(act==='subj'){S.subj=t.dataset.subj;S.semTab='all';const _keepM=(lv.tab==='mastery');lv={tab:_keepM?'mastery':'learn',unit:null,step:0,review:null};saveS();document.body.dataset.subj=S.subj;if(_keepM&&window.StudyMastery&&StudyMastery.setSubject)StudyMastery.setSubject(S.subj);renderAll();window.scrollTo({top:0});}
   else if(act==='tab'){lv.tab=t.dataset.tab;lv.review=null;if(lv.tab==='learn')lv.unit=null;if(lv.tab==='mastery'&&window.StudyMastery&&StudyMastery.setSubject)StudyMastery.setSubject(S.subj);renderAll();window.scrollTo({top:0});}
@@ -4343,9 +4343,9 @@ function hwvVocabCard(v){
         <h3>오늘의 20단어 <small>Day ${v.day} · ${esc(v.title)}</small></h3></div>
       ${st}
     </div>
-    <div class="hwvc-meta">새 단어 15 + 복습 5 = <b>20단어</b> · 암기 카드로 외우고 <b>100% 철자 시험 통과</b>해야 오늘 완료!<br>진행 상태: <b>${esc(v.status)}</b></div>
+    <div class="hwvc-meta">새 단어 15 + 복습 5 = <b>20단어</b> · 단어 시험을 먼저 보고 <b>100% 철자 시험 통과</b>해야 오늘 완료!<br>진행 상태: <b>${esc(v.status)}</b></div>
     <div class="hwvc-actions">
-      <button type="button" class="btn ${passed?'ghost':'primary'}" data-act="hwvocab">${passed?'완료한 시험 다시 보기 →':'외우기 · 시험 보러 가기 →'}</button>
+      <button type="button" class="btn ${passed?'ghost':'primary'}" data-act="hwvocab">${passed?'완료한 시험 다시 보기 →':'단어 시험 보러 가기 →'}</button>
     </div>
   </article>`;
 }
@@ -4424,6 +4424,7 @@ function gotoMastery(){
 function hwOpenVocab(tab){
   hwReturn={from:'hw'};
   if(window.SV) SV.tab=tab||'today';
+  if((tab||'today')==='today' && window.SV && SV.resetTodayToTest) SV.resetTodayToTest();
   setMode('vocab');
   window.scrollTo({top:0});
 }
