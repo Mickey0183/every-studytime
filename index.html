@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="study-mastery.css?v=2">
 <link rel="stylesheet" href="toefl-junior.css?v=1.1">
 <link rel="stylesheet" href="english-plus.css?v=1">
+<link rel="stylesheet" href="us-reading.css?v=1">
 <link rel="stylesheet" href="edu-videos.css?v=1">
 <link rel="stylesheet" href="seoul-pass-gift.css?v=1">
 <link rel="stylesheet" href="ticket-celebration.css?v=1">
@@ -2032,6 +2033,7 @@ function renderLearnSub(){
     <button class="chip ${lv.tab==='wrong'?'on':''}" data-act="tab" data-tab="wrong">🔁 오답 <span class="cnt">${w}</span></button>
     <button class="chip ${lv.tab==='mastery'?'on':''}" data-act="tab" data-tab="mastery">🧠 필수암기 15단계</button>
     ${S.subj==='eng'?'<button class="chip '+(lv.tab==='engplus'?'on':'')+'" data-act="tab" data-tab="engplus">📘 영어 기초</button>':''}
+    ${S.subj==='eng'?'<button class="chip '+(lv.tab==='usreading'?'on':'')+'" data-act="tab" data-tab="usreading">🇺🇸 미국교과서 리딩</button>':''}
     <button class="chip educhip" data-edu="open" aria-label="전 과목 교육동영상 열기">🎬 전 과목 영상</button>
     <button class="chip rmchip" data-act="rmopen">🗺️ 전체 단원</button>
     <button class="chip hwchip" data-act="hwopen">${_ap.allDone?'🎉 숙제 완료':'📅 오늘의 숙제 '+_ap.rowsDone+'/'+_ap.rows}</button>
@@ -2052,11 +2054,13 @@ function renderLearn(){
   else if(lv.tab==='wrong') html=wrongView();
   else if(lv.tab==='mastery') html=(window.StudyMastery&&StudyMastery.view)?StudyMastery.view():'<div class="empty"><div class="e">🧠</div><p>필수암기 15단계를 불러오는 중이에요.</p></div>';
   else if(lv.tab==='engplus') html=(window.EP&&EP.view)?EP.view():'<div class="empty"><div class="e">📘</div><p>영어 기초 모듈을 불러오는 중이에요.</p></div>';
+  else if(lv.tab==='usreading') html=(window.USR&&USR.view)?USR.view():'<div class="empty"><div class="e">🇺🇸</div><p>미국교과서 리딩 모듈을 불러오는 중이에요.</p></div>';
   else if(lv.unit) html=unitView();
   else html=homeView();
   v.innerHTML=html;
   if(lv.unit&&lv.step>=1){const uu=unitById(lv.unit); if(uu){const st=Math.min(lv.step,uu.problems.length); if(!S.last||S.last.id!==lv.unit||S.last.step!==st||S.last.subj!==S.subj){S.last={id:lv.unit,step:st,subj:S.subj}; saveS();}}}
   if(lv.tab==='engplus'&&window.EP&&EP.afterRender) EP.afterRender();
+  if(lv.tab==='usreading'){ if(window.USR&&USR.afterRender) USR.afterRender(); } else if(window.USR&&USR.leaveCheck){ USR.leaveCheck(); }
   const pc=v.querySelector('.card.prob'); if(pc) restoreCard(pc);
   updateHwBadges();
 }
@@ -2217,6 +2221,7 @@ function homeView(){
           ${lastInfo?('이어서: '+lastInfo.icon+' '+lastInfo.unit.emoji+' '+esc(lastInfo.unit.title)+' '+lastInfo.step+'번'):('다음: '+(next.u?next.u.emoji+' '+next.u.title:'처음부터'))}<br>${d>=t?'모든 문제를 해결했어요! 🏆':'남은 문제 '+(t-d)+'개'}<br><span class="hardside">🔥 심화 도전 ${hard}문항</span></div>
       </div>
     </div></section>
+    ${(window.USR&&USR.homeCard)?USR.homeCard():''}
     ${roadmapHomeBanner()}
     ${(window.StudyMastery&&StudyMastery.homeBanner)?StudyMastery.homeBanner():''}
     ${(typeof toeflLearnCard==='function')?toeflLearnCard():''}
@@ -4875,4 +4880,6 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="ticket-celebration.js?v=1"></script>
 <script src="day-end.js?v=1"></script>
 <script src="weekly-todo.js?v=1"></script>
+<script src="us-reading-data.js?v=1"></script>
+<script src="us-reading.js?v=1"></script>
 </body></html>
