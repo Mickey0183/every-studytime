@@ -100,6 +100,55 @@
     return { correct: correct, answered: answered, done: done };
   }
 
+  /* ───────────── 오늘의 숙제 연동 (2027-01-01) ─────────────
+     · 추천 규칙: Basic 1(b1-01~b1-36)에서 아직 완료(done)하지 않은 가장 앞 유닛 →
+       Basic 1을 다 마치면 Core 1(c1-01~c1-21)으로 자동으로 이어 간다.
+     · '오늘의 배정 유닛'을 날짜별로 고정하는 기록은 index.html의 오늘의 숙제 기록
+       (jiyong.hw.v3 days[dYYYYMMDD].usr)이 맡는다. 여기서는 진행도 조회·추천·유닛 열기만 제공한다. */
+  function bookUnitsInOrder(bookId) {
+    return unitsOfBook(bookId).slice().sort(function (a, b) { return a.unitNo - b.unitNo; });
+  }
+  function hwUnitInfo(u) {
+    var p = state.units[u.id];
+    var b = BOOK_BY[u.book] || {};
+    return {
+      id: u.id, bookId: u.book, bookName: b.name || '',
+      unitNo: u.unitNo, unitNoLabel: 'UNIT ' + pad2(u.unitNo),
+      title: u.title, titleKo: u.titleKo,
+      done: !!(p && p.done), score: p ? (p.score || 0) : 0, total: u.questions.length,
+      answered: answeredCount(p), at: p ? (p.at || '') : ''
+    };
+  }
+  function hwRecommend() {
+    var all = [];
+    BOOKS.forEach(function (b) { bookUnitsInOrder(b.id).forEach(function (u) { all.push(u); }); });
+    var done = 0, first = null;
+    all.forEach(function (u) {
+      var p = state.units[u.id];
+      if (p && p.done) done++; else if (!first) first = u;
+    });
+    return { allDone: !first, unit: first ? hwUnitInfo(first) : null, doneCount: done, totalCount: all.length };
+  }
+  function hwUnit(id) { var u = UNIT_BY[id]; return u ? hwUnitInfo(u) : null; }
+  function hwOpenUnit(id) {
+    var u = UNIT_BY[id]; if (!u) return false;
+    stopSpeak();
+    UI.book = u.book; UI.chapter = 0; UI.unit = id; UI.showKo = false;
+    state.prefs.book = UI.book; saveState();
+    try {
+      if (typeof lv !== 'undefined' && lv) { lv.tab = 'usreading'; lv.unit = null; lv.step = 0; lv.review = null; }
+      if (typeof S !== 'undefined' && S) { S.subj = 'eng'; try { if (typeof saveS === 'function') saveS(); } catch (e) { } }
+      if (document.body) document.body.dataset.subj = 'eng';
+      if (typeof MODE !== 'undefined' && MODE !== 'learn' && typeof window.setMode === 'function') window.setMode('learn');
+      else if (typeof window.renderAll === 'function') window.renderAll();
+    } catch (e) { }
+    scrollTop();
+    return true;
+  }
+  function notifyHwChanged() {
+    try { if (typeof window.hwUsrChanged === 'function') window.hwUsrChanged(); } catch (e) { }
+  }
+
   /* ───────────── 화면 상태 (메모리) ───────────── */
   var UI = {
     book: state.prefs.book || 'basic1',
@@ -421,6 +470,7 @@
       p.done = true; p.at = new Date().toISOString();
     }
     saveState();
+    notifyHwChanged();
     var ok = ci === u.questions[qi].ans;
     dingSnd(ok);
     refresh();
@@ -438,6 +488,7 @@
     var u = UNIT_BY[UI.unit]; if (!u) return;
     delete state.units[u.id];
     saveState();
+    notifyHwChanged();
     refresh();
     toastMsg('퀴즈를 처음부터 다시 풀어요.');
     try {
@@ -497,10 +548,13 @@
     var b = UI.book || 'basic1';
     var done = doneCount(b);
     var total = unitsOfBook(b).length;
+    var rec = hwRecommend();
     return '<button type="button" class="usr-entry" data-usr="open" aria-label="미국교과서 리딩 (Basic 1 · Core 1) 열기">' +
       '<span class="usr-entry-ic" aria-hidden="true">🇺🇸</span>' +
       '<span class="usr-entry-tx"><b>미국교과서 리딩 <small>(Basic 1 · Core 1)</small></b>' +
-        '<small>키출판사 미국교과서 목차 주제·난이도(630L / 830L)에 맞춰 새로 쓴 자체 제작 지문 · 핵심 단어 · 독해 퀴즈 · 총 57유닛</small></span>' +
+        '<small>키출판사 미국교과서 목차 주제·난이도(630L / 830L)에 맞춰 새로 쓴 자체 제작 지문 · 핵심 단어 · 독해 퀴즈 · 총 57유닛</small>' +
+        (rec.unit ? '<small class="usr-entry-rec">📌 오늘의 추천: 미국교과서 리딩 ' + esc(rec.unit.bookName) + ' ' + esc(rec.unit.unitNoLabel) + ' · ' + esc(rec.unit.title) + '</small>'
+          : '<small class="usr-entry-rec">🎉 미국교과서 리딩 57유닛을 모두 완료했어요!</small>') + '</span>' +
       '<span class="usr-entry-meta">' + esc(BOOK_BY[b] ? BOOK_BY[b].name : 'Basic 1') + ' 완료 ' + done + '/' + total + '<em>들어가기 →</em></span>' +
       '</button>';
   }
@@ -520,7 +574,8 @@
     _ui: function () { return UI; },
     _state: function () { return state; },
     _key: PKEY,
-    _units: UNITS
+    _units: UNITS,
+    hw: { recommend: hwRecommend, unit: hwUnit, openUnit: hwOpenUnit }
   };
 
   document.addEventListener('click', onClick);
@@ -530,6 +585,16 @@
     if (document.body.dataset.mode === 'learn' && typeof window.renderLearn === 'function' &&
       (typeof lv === 'undefined' || (!lv.unit && !lv.review && lv.tab === 'learn'))) {
       window.renderLearn();
+    }
+  } catch (e) { }
+  /* 모듈 로드 직후: 오늘의 숙제 카운터(0/7)·홈 카드·열려 있는 숙제 모달에 미국교과서 리딩 1유닛을 반영 */
+  try { if (typeof window.updateHwBadges === 'function') window.updateHwBadges(); } catch (e) { }
+  try {
+    if (typeof MODE !== 'undefined' && MODE === 'hw' && typeof window.renderHw === 'function') window.renderHw();
+    var _hm = document.getElementById('hwModal');
+    if (_hm && _hm.classList.contains('show')) {
+      var _hb = document.getElementById('hwBox');
+      if (_hb && typeof window.hwModalHtml === 'function') _hb.innerHTML = window.hwModalHtml();
     }
   } catch (e) { }
 })();

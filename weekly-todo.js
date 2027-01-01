@@ -251,6 +251,7 @@
         return '<span class="wt-hw-pill' + (ok ? ' ok' : '') + '">' + s.icon + ' ' + d + '/' + t + '</span>';
       }).join('');
       pills += '<span class="wt-hw-pill' + (P.vocabOk ? ' ok' : '') + '">🔥 ' + (P.vocabOk ? '완료' : '영단어') + '</span>';
+      if (P.usr) pills += '<span class="wt-hw-pill' + (P.usrOk ? ' ok' : '') + '">🇺🇸 ' + (P.usrOk ? '완료' : '리딩') + '</span>';
       return '<div class="wt-hw wt-hw-today"><div class="wt-hw-k">📚 오늘의 숙제 <b>' + P.rowsDone + '/' + P.rows + '</b></div>'
         + '<div class="wt-hw-pills">' + pills + '</div>'
         + '<div class="wt-hw-sub">문제 ' + P.done + '/' + P.total + ' · ' + (P.allDone ? '모두 완료 🎉' : '조금만 더!') + '</div></div>';
@@ -280,6 +281,10 @@
       var vok = !!P.vocabOk;
       var vDay = (P.vocab && P.vocab.day) ? ('Day ' + P.vocab.day) : '20단어';
       rows += '<div class="wt-sum-hwrow ' + (vok ? 'ok' : (P.vocab && P.vocab.d ? 'mid' : '')) + '"><span>🔥 스파르타 영단어 <small>' + esc(vDay) + '</small></span><span class="st">' + (vok ? '✅ 완료' : (P.vocab && P.vocab.d ? '🟡 진행 중' : '⬜ 진행 전')) + '</span></div>';
+      if (P.usr) {
+        var uLab = P.usr.allDone ? '57유닛 모두 완료' : (P.usr.unit ? ('미국교과서 리딩 ' + P.usr.unit.bookName + ' ' + P.usr.unit.unitNoLabel) : '매일 1유닛');
+        rows += '<div class="wt-sum-hwrow ' + (P.usrOk ? 'ok' : '') + '"><span>🇺🇸 미국교과서 리딩 <small>' + esc(uLab) + '</small></span><span class="st">' + (P.usrOk ? '✅ 완료' : '⬜ 진행 전') + '</span></div>';
+      }
       rows += '<div class="wt-sum-empty" style="margin-top:4px">오늘의 숙제 <b>' + P.rowsDone + '/' + P.rows + '</b> 항목 · 문제 <b>' + P.done + '/' + P.total + '</b>' + (P.allDone ? ' · 모두 완료 🎉' : '') + '</div>';
       return rows;
     }

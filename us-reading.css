@@ -13,6 +13,7 @@
 .usr-entry-tx b{display:block;font-size:15px;letter-spacing:-.2px;color:#12244a}
 .usr-entry-tx b small{font-size:12px;font-weight:800;color:#2563eb;margin-left:2px}
 .usr-entry-tx>small{display:block;font-size:12.5px;color:#5b6a85;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.usr-entry-tx>small.usr-entry-rec{color:#1d4ed8;font-weight:800}
 .usr-entry-meta{text-align:right;font-size:11.5px;font-weight:800;color:#2563eb;white-space:nowrap;margin-left:auto}
 .usr-entry-meta em{display:block;font-style:normal;font-weight:900;font-size:12.5px;color:#1d4ed8;margin-top:3px}
 
