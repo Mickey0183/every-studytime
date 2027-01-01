@@ -770,6 +770,11 @@ body[data-mode="trip"] .brand .logo{background:linear-gradient(135deg,#f08c00,#e
 .hrow .hnm b{color:var(--indigo);font-weight:900;margin-right:4px}
 .hrow .hgo{font-size:11px;font-weight:900;color:var(--indigo);background:#eef1ff;padding:4px 8px;border-radius:8px}
 .hrow.done .hgo{color:#0b7c63;background:#e6f8f1}
+.hwgrp-usr{background:linear-gradient(160deg,#eef4ff,#f8fbff);border-color:#cddaff}
+.hwgrp-usr .hgt b{color:#1e3a8a}
+.hwusr-next{margin-top:6px;padding:7px 9px;border-radius:10px;background:#fff;border:1px dashed #bcd0f7;font-size:11.5px;font-weight:800;color:#3346c9;line-height:1.45}
+.hwusr-next b{color:#1e3a8a}
+.hwusr-meta{color:#6b7a93;font-weight:700}
 .hwleft{margin:2px 0 10px;padding:10px 12px;border-radius:13px;background:#fff8ec;border:1px solid #f1d9a8;
   color:#8a5b00;font-size:12.5px;font-weight:800}
 .hwdone{margin:10px 0;padding:12px;border-radius:16px;background:linear-gradient(160deg,#eafaf3,#d9f5ea);border:1px solid #a7e3c8}
@@ -1749,7 +1754,7 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
   </div>
   <nav class="modes" aria-label="모드 선택">
     <button class="mode on" data-act="mode" data-mode="learn"><span>👦</span><span class="ml">지용이 학습</span><span class="ms">지용이</span></button>
-    <button class="mode" data-act="mode" data-mode="hw" title="오늘의 숙제"><span>📅</span><span class="ml">오늘의 숙제</span><span class="ms">숙제</span><b class="hwb" data-hwbadge>0/6</b></button>
+    <button class="mode" data-act="mode" data-mode="hw" title="오늘의 숙제"><span>📅</span><span class="ml">오늘의 숙제</span><span class="ms">숙제</span><b class="hwb" data-hwbadge>0/7</b></button>
     <button class="mode" data-act="mode" data-mode="talk"><span>🗣️</span><span class="ml">AI 영어 대화</span><span class="ms">AI 회화</span></button>
     <button class="mode" data-act="mode" data-mode="tutor"><span>👩‍🏫</span><span class="ml">영어선생님</span><span class="ms">선생님</span></button>
     <button class="mode" data-act="mode" data-mode="vocab" title="스파르타 영단어"><span>🔥</span><span class="ml">스파르타 영단어</span><span class="ms">영단어</span></button>
@@ -1832,7 +1837,7 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
 
 <nav class="bnav" aria-label="주요 메뉴">
   <button class="bn on" data-act="mode" data-mode="learn"><span>👦</span><b>지용이</b></button>
-  <button class="bn" data-act="mode" data-mode="hw"><span>📅</span><b>숙제<i class="hwb" data-hwbadge="short">0/6</i></b></button>
+  <button class="bn" data-act="mode" data-mode="hw"><span>📅</span><b>숙제<i class="hwb" data-hwbadge="short">0/7</i></b></button>
   <button class="bn" data-act="mode" data-mode="talk"><span>🗣️</span><b>AI 회화</b></button>
   <button class="bn" data-act="mode" data-mode="tutor"><span>👩‍🏫</span><b>선생님</b></button>
   <button class="bn" data-act="mode" data-mode="vocab"><span>🔥</span><b>영단어</b></button>
@@ -2191,7 +2196,7 @@ function homeView(){
             <span class="mchip ${streak>0?'hot':''}">🔥 연속 ${streak}일</span>
             <span class="mchip" title="${esc(hwLv.nextText)}">🎚️ ${hwLv.label}</span>
             <span class="mchip">✍️ 오늘 푼 ${ts}</span>
-            <button type="button" class="mchip" data-act="hwopen" title="전과목 숙제 체크리스트 열기">📚 전과목 ${hwVP.done}/${hwVP.total} · 영단어 ${hwVP.vocabOk?'✅':'⬜'}</button>
+            <button type="button" class="mchip" data-act="hwopen" title="전과목 숙제 체크리스트 열기">📚 전과목 ${hwVP.done}/${hwVP.total} · 🇺🇸 리딩 ${hwVP.usrOk?'✅':'⬜'} · 영단어 ${hwVP.vocabOk?'✅':'⬜'}</button>
             <span class="mchip">⭐ ${d} / ${t}</span>
             <a class="mchip" href="bus/" style="text-decoration:none">🎟️ ${TR.tickets} / 20 · 지도 →</a>
             <span class="mchip">🔁 오답 ${w}</span>
@@ -3684,6 +3689,7 @@ document.addEventListener('click',e=>{
   else if(act==='hwpick'){ closeToday(); openUnitFrom(t.dataset.subj,t.dataset.id,+t.dataset.step||0,'hw'); }
   else if(act==='hwconcept'){ closeToday(); openUnitFrom(t.dataset.subj,t.dataset.id,0,'hw'); }
   else if(act==='hwvocab'){ closeToday(); hwOpenVocab('today'); }
+  else if(act==='hwusrgo'){ closeToday(); hwReturn={from:'hw'}; if(window.USR&&USR.hw&&USR.hw.openUnit){ if(!USR.hw.openUnit(t.dataset.id||'')) toast('미국교과서 리딩 유닛을 열지 못했어요'); } else { toast('미국교과서 리딩을 불러오는 중이에요'); } }
   else if(act==='hwmast'){ hwReturn={from:'hw'}; gotoMastery(); }
   else if(act==='hwtoefl'){ hwReturn={from:'hw'}; setMode('toefl'); window.scrollTo({top:0}); }
   else if(act==='hwvideos'){ hwReturn={from:'hw'}; setMode('videos'); window.scrollTo({top:0}); }
@@ -4147,6 +4153,7 @@ function hwModalHtml(){
   const doneAll=p.done>=p.total;
   const pct=Math.round(p.done/p.total*100);
   const groups=`${hwGroupHtml('🧮 수학 3문제','math',hw.math)}${hwGroupHtml('🔤 영어 2문제','eng',hw.eng)}`;
+  const usrGroup=hwUsrGroupHtml();   /* 🇺🇸 미국교과서 리딩 · 오늘의 1유닛 (매일 자동 배정) */
   return `<div class="hwhero">
       <div class="hweyebrow">TODAY'S HOMEWORK · ${dateStr()}</div>
       ${doneAll?'<h2 id="hwTitle">🎉 오늘의 숙제 완료!</h2>\n      <p>수학 3문제 + 영어 2문제, 오늘 5문제를 모두 풀었어요.</p>'
@@ -4156,7 +4163,7 @@ function hwModalHtml(){
       ${(!doneAll&&p.review>0)?`<div class="hwrevnote">📎 오늘 배정된 문제 중 ${p.review}개는 이미 배운 복습 문제예요. 오늘 다시 풀면 숙제 완료로 인정돼요!</div>`:''}
       <div class="hwprog"><div class="hwbar"><i style="width:${pct}%"></i></div><b>${p.done} / ${p.total}</b></div>
       ${(typeof SV!=='undefined'&&SV.hwCard)?SV.hwCard():''}
-      <button class="hwvlinkto" type="button" data-act="hwopenlist">📋 전과목 5과목 + 영단어 체크리스트 보기 →</button>
+      <button class="hwvlinkto" type="button" data-act="hwopenlist">📋 전과목 5과목 + 영단어 + 🇺🇸 리딩 체크리스트 보기 →</button>
       <button class="hwclose" data-act="hwclose" aria-label="닫기">✕</button>
     </div>
     <div class="hwbody">
@@ -4170,7 +4177,7 @@ function hwModalHtml(){
           <button class="btn ghost" data-act="senddad">📤 아빠한테 전송하기</button>
         </div>
         <div class="hd-note">오늘의 버스 회사는 날마다 바뀌어요 · 사진은 Wikimedia Commons의 실제 버스 사진이에요.</div>
-      </div>${hwListToggleHtml()}${hwListOpen?groups:''}`:`${groups}<div class="hwleft">남은 숙제 <b>${p.total-p.done}문제</b> · 모두 풀면 오늘의 버스 회사가 열려요 🚌</div>`}
+      </div>${hwListToggleHtml()}${hwListOpen?groups:''}${usrGroup}`:`${groups}${usrGroup}<div class="hwleft">남은 숙제 <b>${p.total-p.done}문제</b> · 모두 풀면 오늘의 버스 회사가 열려요 🚌</div>`}
       ${doneAll?`<div class="buscard">
         <div class="bustop"><span class="buse">${bus.e}</span>
           <div><div class="bustag">🚌 오늘의 버스 상식 · ${bus.tag}</div><h3>${bus.t}</h3></div></div>
@@ -4283,15 +4290,65 @@ function hwAllSubjects(){
   return HW_SUBJ_KEYS.map(k=>({k:k, name:DATA[k].name, label:hwSubjName(k), icon:DATA[k].icon, items:h[k]||[]}));
 }
 function hwVocabInfo(){ try{ if(window.SV&&SV.todaysInfo) return SV.todaysInfo(); }catch(e){} return null; }
+/* ── 🇺🇸 미국교과서 리딩: 매일 1유닛 자동 배정 (2027-01-01) ──
+   · 추천 = us_reading_progress_v1에서 아직 완료(done)되지 않은 가장 앞 유닛 (Basic 1 → Core 1).
+   · 오늘의 배정 유닛은 그날 처음 필요할 때 jiyong.hw.v3 days[dYYYYMMDD].usr 에 고정한다.
+     → 유닛을 끝내도 오늘 카드에는 완료 체크가 남고, '다음 추천'은 자동으로 다음 유닛으로 넘어간다.
+     → 다음 날에는 새 날짜 기록이 없으므로 그 시점의 다음 유닛이 새로 배정된다.
+   · 핵심 숙제 5문제(수학 3+영어 2)와 버스 잠금 기준(hwProgress·syncHomework)은 건드리지 않는다. */
+function hwUsrApi(){ return (window.USR&&USR.hw&&typeof USR.hw.recommend==='function')?USR.hw:null; }
+function hwUsrInfo(){
+  const api=hwUsrApi(); if(!api) return null;
+  const h=loadHW(), key='d'+daySeed();
+  let rec=h.days[key];
+  let id=(rec&&rec.usr)||null;
+  if(id&&id!=='ALL'&&!api.unit(id)) id=null;          /* 없어진 유닛이면 다시 배정 */
+  const r=api.recommend();
+  if(id==='ALL'&&!r.allDone) id=null;
+  if(!id){
+    id=r.allDone?'ALL':(r.unit?r.unit.id:null);
+    if(id){ if(!rec){ rec={}; h.days[key]=rec; } rec.usr=id; saveHW(h); }
+  }
+  const unit=(id&&id!=='ALL')?api.unit(id):null;
+  const allDone=!!r.allDone||id==='ALL';
+  const done=allDone?true:!!(unit&&unit.done);
+  return {id:id,unit:unit,done:done,allDone:allDone,next:r.unit,doneCount:r.doneCount,totalCount:r.totalCount};
+}
+function hwUsrNextHtml(U){
+  const nx=U&&U.next;
+  if(!nx||!U.done) return '';
+  if(U.unit&&nx.id===U.unit.id) return '';
+  return `<div class="hwusr-next">✅ 오늘 유닛 완료! 다음 추천 → <b>미국교과서 리딩 ${esc(nx.bookName)} ${esc(nx.unitNoLabel)}</b> ${esc(nx.title)}</div>`;
+}
+function hwUsrGroupHtml(){
+  const U=hwUsrInfo(); if(!U) return '';
+  if(U.allDone||!U.unit){
+    return `<div class="hwgroup hwgrp-usr" data-hwusr="ALL">
+      <div class="hgt"><span>🇺🇸 미국교과서 리딩 · 오늘의 1유닛</span><b>🎉 미국교과서 리딩 57유닛 모두 완료!</b><em>1/1</em></div>
+      <div class="hwusr-next">🏆 Basic 1 36유닛 + Core 1 21유닛을 모두 마쳤어요. 정말 대단해요! ${U.doneCount}/${U.totalCount}</div>
+    </div>`;
+  }
+  const u=U.unit, ans=u.answered||0;
+  return `<div class="hwgroup hwgrp-usr" data-hwusr="${esc(u.id)}">
+    <div class="hgt"><span>🇺🇸 미국교과서 리딩 · 오늘의 1유닛</span><b>미국교과서 리딩 ${esc(u.bookName)} · ${esc(u.unitNoLabel)}</b><em>${U.done?'1/1':'0/1'}</em></div>
+    <button type="button" class="hrow ${U.done?'done':''}" data-act="hwusrgo" data-id="${esc(u.id)}">
+      <span class="hchk">${U.done?'✓':''}</span>
+      <span class="hnm"><b>${esc(u.unitNoLabel)}</b> ${esc(u.title)} <span class="hwusr-meta">· 독해 퀴즈 ${u.total}문제${U.done?(' · '+u.score+'/'+u.total+' 정답'):(' · '+ans+'/'+u.total+' 풀었어요')}</span></span>
+      <span class="hgo">${U.done?'다시':'풀기'}</span>
+    </button>
+    ${hwUsrNextHtml(U)}
+  </div>`;
+}
 function hwAllProgress(){
   const subj=hwAllSubjects();
   const items=[].concat.apply([],subj.map(s=>s.items));
   const done=items.filter(hwItemDone).length;
   const vocab=hwVocabInfo(), vocabOk=!!(vocab&&vocab.passed);
-  const rows=subj.length+1;
-  const rowsDone=subj.filter(s=>s.items.length&&s.items.every(hwItemDone)).length+(vocabOk?1:0);
+  const usr=hwUsrInfo(), usrOk=!!(usr&&usr.done);
+  const rows=subj.length+2;                 /* 5과목 + 스파르타 영단어 + 🇺🇸 미국교과서 리딩 1유닛 = 7 */
+  const rowsDone=subj.filter(s=>s.items.length&&s.items.every(hwItemDone)).length+(vocabOk?1:0)+(usrOk?1:0);
   const pct=items.length?Math.round(done/items.length*100):0;
-  return {subj:subj,items:items,done:done,total:items.length,pct:pct,vocab:vocab,vocabOk:vocabOk,rows:rows,rowsDone:rowsDone,allDone:rowsDone>=rows};
+  return {subj:subj,items:items,done:done,total:items.length,pct:pct,vocab:vocab,vocabOk:vocabOk,usr:usr,usrOk:usrOk,rows:rows,rowsDone:rowsDone,allDone:rowsDone>=rows};
 }
 function updateHwBadges(){
   let p=null; try{ p=hwAllProgress(); }catch(e){ return; }
@@ -4299,6 +4356,19 @@ function updateHwBadges(){
     el.textContent=p.allDone?(el.dataset.hwbadge==='short'?'완료':'완료 ✅'):(p.rowsDone+'/'+p.rows);
     el.classList.toggle('done',p.allDone);
   });
+  /* 학습 홈 서브바의 '📅 오늘의 숙제 N/7' 칩도 같이 맞춘다 (리딩 완료 직후·모듈 로드 직후에도 글자가 안 남게) */
+  $$('.chip.hwchip[data-act="hwopen"]').forEach(el=>{
+    el.textContent=p.allDone?'🎉 숙제 완료':'📅 오늘의 숙제 '+p.rowsDone+'/'+p.rows;
+  });
+}
+/* 미국교과서 리딩 진행도가 바뀌면(us-reading.js) 숙제 카운터·모달·숙제 화면을 바로 다시 그린다 */
+function hwUsrChanged(){
+  try{ updateHwBadges(); }catch(e){}
+  try{
+    const m=document.getElementById('hwModal');
+    if(m&&m.classList.contains('show')){ const box=document.getElementById('hwBox'); if(box) box.innerHTML=hwModalHtml(); }
+  }catch(e){}
+  try{ if(MODE==='hw'&&typeof renderHw==='function') renderHw(); }catch(e){}
 }
 function hwProbLabel(it){
   try{ const p=it.prob, q=(p.parts&&p.parts[0]&&p.parts[0].q)||p.q||''; return String(noCircle(plainQ(q))).replace(/\s+/g,' ').trim(); }catch(e){ return ''; }
@@ -4354,6 +4424,47 @@ function hwvVocabCard(v){
     </div>
   </article>`;
 }
+function hwvUsrCard(){
+  const U=hwUsrInfo(); if(!U) return '';
+  if(U.allDone||!U.unit){
+    return `<article class="hwvcard done" data-hwrow="usreading" data-hwusr="ALL">
+      <div class="hwvc-head">
+        <span class="hwvc-ic">🇺🇸</span>
+        <div class="hwvc-tx"><div class="hwvc-kicker">매일 읽기 · 미국교과서 리딩</div>
+          <h3>미국교과서 리딩 <small>57유닛 모두 완료!</small></h3></div>
+        <span class="hwst ok">✅ 완료</span>
+      </div>
+      <div class="hwvc-meta">🏆 Basic 1 36유닛 + Core 1 21유닛을 모두 마쳤어요. 매일 1유닛 읽기를 끝까지 해냈어요!</div>
+      <div class="hwvc-actions">
+        <button type="button" class="btn ghost" data-act="hwusrgo" data-id="b1-01">완료한 유닛 다시 보기 →</button>
+      </div>
+    </article>`;
+  }
+  const u=U.unit, done=U.done, nx=U.next;
+  const st=done?'<span class="hwst ok">✅ 완료</span>':'<span class="hwst todo">⬜ 진행 전</span>';
+  const qLine=done?`독해 퀴즈 ${u.score}/${u.total} 정답 · 마쳤어요!`
+    :(u.answered>0?`독해 퀴즈 ${u.answered}/${u.total} 풀었어요 — 이어서 마저 풀면 완료!`:`독해 퀴즈 ${u.total}문제를 모두 풀면 오늘 완료!`);
+  return `<article class="hwvcard ${done?'done':''}" data-hwrow="usreading" data-hwusr="${esc(u.id)}">
+    <div class="hwvc-head">
+      <span class="hwvc-ic">🇺🇸</span>
+      <div class="hwvc-tx"><div class="hwvc-kicker">매일 읽기 · 미국교과서 리딩 ${esc(u.bookName)} · 1유닛</div>
+        <h3>미국교과서 리딩 <small>${esc(u.bookName)} · ${esc(u.unitNoLabel)}</small></h3></div>
+      ${st}
+    </div>
+    <div class="hwvc-meta"><b>${esc(u.title)}</b> · ${esc(u.titleKo)}<br>${qLine}</div>
+    <div class="hwvc-rows">
+      <button type="button" class="hrow ${done?'done':''}" data-act="hwusrgo" data-id="${esc(u.id)}">
+        <span class="hchk">${done?'✓':''}</span>
+        <span class="hnm"><b>${esc(u.unitNoLabel)}</b> ${esc(u.title)}</span>
+        <span class="hgo">${done?'다시':'풀기'}</span>
+      </button>
+    </div>
+    ${hwUsrNextHtml(U)}
+    <div class="hwvc-actions">
+      <button type="button" class="btn ${done?'ghost':'primary'}" data-act="hwusrgo" data-id="${esc(u.id)}">${done?'완료한 유닛 다시 보기 →':'바로 풀기 →'}</button>
+    </div>
+  </article>`;
+}
 function hwHomeView(){
   const core=syncHomework();                 /* 핵심 숙제(수학 3+영어 2) 기록 갱신 · 버스 잠금과 같은 기준 */
   const P=hwAllProgress(), hl=hwTodayInfo();
@@ -4365,7 +4476,7 @@ function hwHomeView(){
   return `<section class="hwvhero">
       <div class="hwvhero-top"><span class="hwe">TODAY'S HOMEWORK · ${dateStr()}</span><span class="hwvlevel">🎚️ ${hl.label}</span></div>
       <h1>📅 오늘의 숙제</h1>
-      <p class="hwvdesc">${P.allDone?'오늘 숙제를 모두 마쳤어요! 🎉':`전과목 5과목 + 스파르타 영단어 · 6개 항목 중 <b>${P.rowsDone}개 완료</b>`}</p>
+      <p class="hwvdesc">${P.allDone?'오늘 숙제를 모두 마쳤어요! 🎉':`전과목 5과목 + 스파르타 영단어 + 미국교과서 리딩 · 7개 항목 중 <b>${P.rowsDone}개 완료</b>`}</p>
       <div class="hwvstatrow">
         <div class="hwvring" style="--p:${rowPct}%"><div class="in"><b>${P.rowsDone}/${P.rows}</b><span>항목 완료</span></div></div>
         <div class="hwvbars">
@@ -4385,6 +4496,8 @@ function hwHomeView(){
     </section>
     <div class="hwvsect"><h2>🔥 매일 필수 · 스파르타 영단어</h2><span>매일 20단어 암기 → 100% 시험 통과</span></div>
     ${hwvVocabCard(P.vocab)}
+    <div class="hwvsect"><h2>🇺🇸 매일 읽기 · 미국교과서 리딩</h2><span>매일 1유닛 · 독해 퀴즈 3문제를 모두 풀면 완료!</span></div>
+    <div class="hwvgrid">${hwvUsrCard()}</div>
     <div class="hwvsect"><h2>📚 오늘의 전과목 숙제</h2><span>수학 3 + 영어 2 + 국어 2 + 사회(5학년 선행) 2 + 과학(5학년 선행) 2 = ${P.total}문제 · 누르면 바로 그 문제로!</span></div>
     <div class="hwvgrid">${P.subj.map(hwvSubjCard).join('')}</div>
     <div class="hwvsect"><h2>🗺️ 더 넓게 공부하기</h2><span>전체 단원 로드맵과 빠른 연결</span></div>
@@ -4395,7 +4508,7 @@ function hwHomeView(){
       <button type="button" class="hwvlink" data-act="today"><span class="e">🚌</span><span><b>오늘의 버스 상식 · 버스 지도</b><small>핵심 숙제를 마치면 열려요</small></span></button>
       <button type="button" class="hwvlink" data-act="hwvideos"><span class="e">🎬</span><span><b>전 과목 교육동영상</b><small>35개 개념 영상</small></span></button>
     </div>
-    <div class="hwvnote">전과목 숙제는 날짜가 바뀌면 새 단원·새 문제로 바뀌어요. 사회·과학은 날짜와 상관없이 항상 5학년 선행 단원에서만 나와요. 오늘 푼 문제는 과목별 진도에 그대로 쌓여요.</div>`;
+    <div class="hwvnote">전과목 숙제는 날짜가 바뀌면 새 단원·새 문제로 바뀌어요. 사회·과학은 날짜와 상관없이 항상 5학년 선행 단원에서만 나와요. 🇺🇸 미국교과서 리딩은 Basic 1 → Core 1 순서로 아직 끝나지 않은 유닛이 매일 1유닛 배정되고, 독해 퀴즈 3문제를 다 풀면 완료돼요. 오늘 푼 문제는 과목별 진도에 그대로 쌓여요.</div>`;
 }
 function hudHw(){ const n=$('#hwTkN'); if(n) n.textContent=TR.tickets; }
 function renderHw(){ hudHw(); $('#view').innerHTML=hwHomeView(); }
