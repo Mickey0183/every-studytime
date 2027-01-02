@@ -16,6 +16,9 @@
   var TOTAL_DAYS = D.totalDays, TOTAL_WORDS = D.totalWords;
   var NEW_PER_DAY = 15, REVIEW_PER_DAY = 5, TOTAL_Q = NEW_PER_DAY + REVIEW_PER_DAY;
   var SVKEY = 'jiyong.vocab.v1';
+  var SV_SESSION_KEY = 'jiyong.vocab.session.v1';          /* 진행 중인 시험 세션(이어서 풀기) 미러 */
+  var SV_WEAK_SESSION_KEY = 'jiyong.vocab.weaksession.v1'; /* 진행 중인 약점 미니 테스트 세션 */
+  var resumePrompt = false;                                /* 새로 열었을 때 '이어서 풀기 / 새로 시작' 배너 표시 여부 */
   var DRILL_TIMES = 2;               /* 틀린 단어는 철자를 2번 따라 써야 통과 */
 
   /* ───────────── 공용 도우미 ───────────── */
@@ -98,6 +101,7 @@
       while (keys.length > 12) { delete state.days[keys.shift()]; }
     } catch (e) {}
     try { localStorage.setItem(SVKEY, JSON.stringify(state)); } catch (e) {}
+    syncSessionMirror();
   }
   function pget(id) { return state.prog[id] || null; }
   function ensureP(id) {
@@ -268,6 +272,7 @@
       qIndex: 0, answers: {},
       retries: 0, attempts: 0, retest: null,
       wrongIds: [], drillIndex: 0, drill: {}, drillDone: {}, drillHint: {},
+      memFrom: null,                                   /* 📖 단어장 먼저 보기로 잠시 멈출 때 돌아올 단계 */
       passed: passedAlready, passedAt: passedAlready ? new Date().toISOString() : null,
       ticketGiven: dayPassedBefore
     };
@@ -316,17 +321,24 @@
     }
     return d;
   }
-  /* 시험 방식 전환 — 바꾸면 오늘 문제를 새 방식으로 다시 만든다 */
+  /* 시험 방식 전환 — 바꾸면 오늘 문제를 새 방식으로 다시 만든다
+     · 진행 중(푼 문제가 있음)이면 바로 초기화하지 않고 확인 모달을 거친다 */
   function applyTestMode(mode, opts) {
     opts = opts || {};
     var m = (mode === 'mixed') ? 'mixed' : 'spell';
-    state.testMode = m;
     var d = getDay(todayKey());
     if (d.testMode !== m) {
+      if (!d.passed && (isQuizActive(d) || hasAnswers(d)) && !opts.force) {
+        openGuard('mode', quizProgress(d), function () { applyTestMode(mode, { force: true, silent: !!opts.silent }); });
+        return (state.testMode === 'mixed') ? 'mixed' : 'spell';
+      }
+      state.testMode = m;
       d.testMode = m;
       d.questions = makeQuestions((d.newIds || []).concat(d.reviewIds || []), (d.newIds || []).length, (d.date || todayKey()) + ':' + d.day + ':' + m, m);
-      d.qIndex = 0; d.answers = {}; d.retest = null;
-      if (d.stage !== 'done' && d.stage !== 'memorize') d.stage = 'test';
+      d.qIndex = 0; d.answers = {}; d.retest = null; d.memFrom = null;
+      if (d.stage !== 'done') d.stage = 'test';
+    } else {
+      state.testMode = m;
     }
     saveState();
     if (document.body.dataset.mode === 'vocab' && typeof renderAll === 'function') renderAll();
@@ -361,7 +373,7 @@
     if (!d) return 0;
     if (d.stage === 'done') return TOTAL_Q;
     if (d.stage === 'retest' && d.retest) return Object.keys(d.retest.answers || {}).length;
-    if (d.stage === 'memorize') return 0;
+    if (d.stage === 'memorize') return d.memFrom ? Object.keys(d.answers || {}).length : 0;   /* 잠시 멈춘 시험은 푼 개수 유지 */
     return Object.keys(d.answers || {}).length;
   }
   function todaysInfo() {
@@ -372,7 +384,9 @@
     var st = '아직 시작 전';
     if (passed) st = '오늘 100% 통과 완료! 🎉';
     else if (d) {
-      if (d.stage === 'memorize') st = d.mem && d.mem.i > 0 ? ('단어장 먼저 보기 ' + (d.mem.i + 1) + '/20') : '단어장 먼저 보기 중';
+      if (d.stage === 'memorize') st = (d.memFrom || hasAnswers(d))
+        ? ('⏸️ 시험이 잠시 멈춰 있어요 · ' + Object.keys(d.answers || {}).length + '/' + TOTAL_Q)
+        : (d.mem && d.mem.i > 0 ? ('단어장 먼저 보기 ' + (d.mem.i + 1) + '/20') : '단어장 먼저 보기 중');
       else if (d.stage === 'test') {
         var ansN = Object.keys(d.answers || {}).length;
         st = ansN ? ('스파르타 시험 ' + ansN + '/' + TOTAL_Q) : '🔥 단어 시험 볼 차례!';
@@ -480,10 +494,209 @@
   function resetTodayToTest() {
     var d = state.days[todayKey()];
     if (!d || d.passed) return;
-    if (d.stage === 'memorize') {
-      d.stage = 'test'; d.qIndex = 0; d.answers = {}; d.retest = null;
+    if (d.stage !== 'memorize') return;
+    if (hasAnswers(d) || d.memFrom) {
+      /* 풀던 문제가 있으면 그 문제·점수를 그대로 두고 멈춘 단계로 돌아간다 (절대 초기화하지 않음) */
+      resumeFromPause(d);
       saveState();
+      return;
     }
+    d.stage = 'test'; d.qIndex = 0; d.answers = {}; d.retest = null; d.memFrom = null;
+    saveState();
+  }
+
+  /* ───────────── 시험 세션 보호(오클릭 방지) 도우미 ───────────── */
+  function hasAnswers(d) { return !!(d && d.answers && Object.keys(d.answers).length > 0); }
+  function stageOf(d) { return (d.stage === 'memorize') ? (d.memFrom || 'test') : d.stage; }
+  function quizProgress(d) {
+    /* 진행 중인 시험/재시험/드릴의 현재 상태 — '이어서 풀기'·확인 모달·저장에 쓴다.
+       '단어장 먼저 보기'로 잠시 멈춘(memorize) 세션은 memFrom 단계 기준으로 센다. */
+    if (!d || d.passed) return null;
+    var stage = stageOf(d);
+    if (stage === 'test') {
+      var ans = d.answers || {}, n = Object.keys(ans).length, ok = 0;
+      Object.keys(ans).forEach(function (k) { if (ans[k] && ans[k].ok) ok++; });
+      var total = (d.questions || []).length || TOTAL_Q;
+      return { kind: 'test', label: '🔥 스파르타 단어 시험', answered: n, ok: ok, bad: n - ok, total: total,
+               current: Math.min(Math.max(0, d.qIndex || 0), total - 1) + 1, active: n > 0 };
+    }
+    if (stage === 'retest' && d.retest) {
+      var ra = d.retest.answers || {}, rn = Object.keys(ra).length, rok = 0;
+      Object.keys(ra).forEach(function (k) { if (ra[k] && ra[k].ok) rok++; });
+      var rt = (d.retest.questions || []).length || 1;
+      return { kind: 'retest', label: '⚡ 오답 재시험', answered: rn, ok: rok, bad: rn - rok, total: rt,
+               current: Math.min(Math.max(0, d.retest.qIndex || 0), rt - 1) + 1, active: rn > 0 };
+    }
+    if (stage === 'drill' || stage === 'drillintro' || stage === 'retestintro') {
+      var done = 0, all = 0, wl = d.wrongIds || [];
+      wl.forEach(function (id) { all += DRILL_TIMES; done += Math.min(DRILL_TIMES, (d.drill && d.drill[id]) || 0); });
+      return { kind: stage, label: stage === 'retestintro' ? '⚡ 오답 재시험 준비' : '🔥 오답 스파르타 드릴',
+               answered: done, ok: done, bad: 0, total: all || wl.length, current: Math.min((d.drillIndex || 0) + 1, wl.length || 1), active: true };
+    }
+    return null;
+  }
+  function isQuizActive(d) {
+    if (!d || d.stage === 'memorize') return false;
+    var p = quizProgress(d);
+    return !!(p && p.active);
+  }
+  function weakProgress() {
+    var q = weakUI.quiz;
+    if (weakUI.mode !== 'quiz' || !q || !Array.isArray(q.qs) || !q.qs.length) return null;
+    if (q.idx >= q.qs.length) return null;
+    var ans = q.answers || {}, n = Object.keys(ans).length, ok = 0;
+    Object.keys(ans).forEach(function (k) { if (ans[k] && ans[k].ok) ok++; });
+    return { kind: 'weak', label: '⚡ 약점 미니 테스트', answered: n, ok: ok, bad: n - ok, total: q.qs.length,
+             current: Math.min(q.idx || 0, q.qs.length - 1) + 1, active: n > 0 };
+  }
+  function weakQuizActive() { var p = weakProgress(); return !!(p && p.active); }
+  function progressNote(p) {
+    if (!p) return '';
+    return p.label + ' · ' + p.current + ' / ' + p.total + ' 문제' + (p.answered ? (' · 맞힘 ' + p.ok + (p.bad ? ' · 틀림 ' + p.bad : '')) : '');
+  }
+  /* 진행 중인 시험이 있을 때 '단어장 먼저 보기'로 잠시 멈춘다 — 풀던 문제·답은 그대로 보관 */
+  function pauseToMemorize(d) {
+    if (d.stage !== 'memorize') d.memFrom = d.stage;
+    d.stage = 'memorize'; d.mem.i = 0; d.mem.back = false;
+    resumePrompt = false;
+    saveState(); refreshAll(); topScroll();
+  }
+  /* 잠시 멈췄던 시험으로 돌아간다 */
+  function resumeFromPause(d) {
+    var st = d.memFrom || 'test';
+    if (st === 'memorize') st = 'test';
+    if ((st === 'drill' || st === 'drillintro' || st === 'retestintro') && !(d.wrongIds && d.wrongIds.length)) st = 'test';
+    if (st === 'retest' && !d.retest) st = 'test';
+    d.stage = st; d.memFrom = null;
+    if (st === 'test' && (d.qIndex || 0) >= (d.questions || []).length) d.qIndex = 0;
+    resumePrompt = false;
+  }
+  /* 오늘 세션을 처음(1번 문제)부터 다시 — 확인 모달에서 [처음부터 다시]를 골랐을 때만 부른다 */
+  function resetDaySession(d) {
+    d.stage = 'test'; d.qIndex = 0; d.answers = {}; d.retest = null; d.retries = 0; d.attempts = 0;
+    d.wrongIds = []; d.drillIndex = 0; d.drill = {}; d.drillDone = {}; d.drillHint = {};
+    d.memFrom = null; d.mem = { i: 0, back: false, list: false };
+    resumePrompt = false;
+  }
+
+  /* ───────────── 진행 중 시험 세션 저장(이어서 풀기) ─────────────
+     시험 문제 목록·현재 문항·맞힘/틀림 답안을 localStorage에 따로 미러링해 둔다.
+     시험 완료(pass)나 정상 초기화 때는 세션 키를 지운다. */
+  function sessionPayload(d) {
+    var p = quizProgress(d);
+    if (!p || !p.active) return null;
+    return {
+      v: 1, date: d.date, day: d.day, stage: d.stage, memFrom: d.memFrom || null, testMode: d.testMode,
+      qIndex: d.qIndex, answers: d.answers, questions: d.questions, retest: d.retest,
+      retries: d.retries, attempts: d.attempts, wrongIds: d.wrongIds, drillIndex: d.drillIndex,
+      drill: d.drill, drillDone: d.drillDone, drillHint: d.drillHint,
+      updatedAt: new Date().toISOString()
+    };
+  }
+  function syncSessionMirror() {
+    try {
+      var d = state.days[todayKey()];
+      var pl = sessionPayload(d);
+      if (!pl) { localStorage.removeItem(SV_SESSION_KEY); return; }
+      localStorage.setItem(SV_SESSION_KEY, JSON.stringify(pl));
+    } catch (e) {}
+  }
+  /* 페이지가 새로 열렸을 때: 저장된 세션이 오늘 것이면 복원하고 '이어서 풀기 / 새로 시작' 배너를 띄운다 */
+  function restoreSession() {
+    try {
+      var raw = localStorage.getItem(SV_SESSION_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (!s || s.v !== 1 || s.date !== todayKey()) { localStorage.removeItem(SV_SESSION_KEY); return; }
+      var d = state.days[todayKey()];
+      var hasState = !!(d && d.date === s.date && (hasAnswers(d) || d.stage === 'drill' || d.stage === 'drillintro' || d.stage === 'retestintro' || (d.wrongIds && d.wrongIds.length)));
+      if (!hasState) {
+        /* state에는 없고 세션 미러만 남아 있으면 미러로 오늘 세션을 되살린다 */
+        d = buildDay(s.day, s.date, !!(state.passed && state.passed[s.date]));
+        d.stage = s.stage || 'test'; d.memFrom = s.memFrom || null; d.testMode = (s.testMode === 'mixed') ? 'mixed' : 'spell';
+        d.qIndex = Math.max(0, s.qIndex | 0); d.answers = s.answers || {};
+        d.questions = (s.questions && s.questions.length) ? s.questions : d.questions;
+        d.retest = s.retest || null; d.retries = s.retries || 0; d.attempts = s.attempts || 0;
+        d.wrongIds = s.wrongIds || []; d.drillIndex = s.drillIndex || 0;
+        d.drill = s.drill || {}; d.drillDone = s.drillDone || {}; d.drillHint = s.drillHint || {};
+        state.days[s.date] = d;
+      }
+      var p = quizProgress(d);
+      if (p && p.active) resumePrompt = true;
+    } catch (e) {}
+  }
+
+  /* ───────────── 진행 중 이탈 확인 모달 (confirm() 대신 사이트 디자인 인라인) ───────────── */
+  var guardState = { kind: '', proceed: null };
+  var guardOpenedAt = 0;
+  function guardEl() {
+    var el = document.getElementById('svGuard');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'svGuard'; el.className = 'svguard';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'svGuardTitle'); el.setAttribute('aria-describedby', 'svGuardMsg');
+    el.innerHTML = '<div class="svguard-box" role="document">' +
+        '<div class="svguard-ic" id="svGuardIc" aria-hidden="true">🛡️</div>' +
+        '<h3 id="svGuardTitle"></h3>' +
+        '<p id="svGuardMsg"></p>' +
+        '<div class="svguard-prog" id="svGuardProg"></div>' +
+        '<div class="svguard-row">' +
+          '<button type="button" class="svbtn primary big" data-act="svguardstay" id="svGuardStay">계속 풀기</button>' +
+          '<button type="button" class="svbtn ghost" data-act="svguardleave" id="svGuardLeave">잠시 나가기</button>' +
+        '</div>' +
+        '<div class="svguard-note" id="svGuardNote"></div>' +
+      '</div>';
+    /* 바깥(어두운 영역)을 눌러도 '나가기'가 되지 않는다 — 계속 풀기로 남는다.
+       방금 열린 직후(더블탭의 두 번째 택)에는 무시해서 모달이 그대로 보이게 한다. */
+    el.addEventListener('click', function (e) {
+      if (e.target !== el) return;
+      e.preventDefault();
+      if (Date.now() - guardOpenedAt < 400) return;
+      closeGuard(false);
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  function openGuard(kind, p, proceed) {
+    var el = guardEl();
+    var d = state.days[todayKey()];
+    if (!p) p = quizProgress(d);
+    if (!p || !p.active) p = weakProgress();
+    var ic = '🛡️', title = '시험이 진행 중이에요!', msg = '지금 나가면 풀던 문제가 중단돼요.', stay = '계속 풀기', leave = '잠시 나가기';
+    var note = '바깥을 눌러도 닫히지 않아요 · 풀던 문제는 저장돼 있어 다시 오면 이어서 풀 수 있어요.';
+    if (kind === 'day') { title = 'Day를 바꿀까요?'; msg = '지금 Day를 바꾸면 풀던 시험이 중단되고 새 Day가 시작돼요.'; leave = 'Day 바꾸기'; note = '바깥을 눌러도 닫히지 않아요 · 계속 풀려면 [계속 풀기]를 눌러 주세요.'; }
+    else if (kind === 'mode') { ic = '🔀'; title = '시험 방식을 바꿀까요?'; msg = '시험 방식을 바꾸면 지금까지 푼 문제를 처음부터 다시 풀게 돼요.'; leave = '모드 바꾸기'; note = '바깥을 눌러도 닫히지 않아요 · 계속 풀려면 [계속 풀기]를 눌러 주세요.'; }
+    else if (kind === 'restart') { ic = '🔄'; title = '처음부터 다시 풀까요?'; msg = '지금까지 푼 ' + (p ? p.answered : 0) + '문제가 사라지고 1번 문제부터 새로 시작해요.'; leave = '처음부터 다시'; note = '바깥을 눌러도 닫히지 않아요 · 계속 풀려면 [계속 풀기]를 눌러 주세요.'; }
+    var q = function (id) { return el.querySelector(id); };
+    q('#svGuardIc').textContent = ic; q('#svGuardTitle').textContent = title; q('#svGuardMsg').textContent = msg;
+    q('#svGuardProg').textContent = p ? progressNote(p) : '';
+    q('#svGuardProg').style.display = p ? '' : 'none';
+    q('#svGuardStay').textContent = stay; q('#svGuardLeave').textContent = leave; q('#svGuardNote').textContent = note;
+    guardState = { kind: kind, proceed: proceed || null };
+    guardOpenedAt = Date.now();
+    el.classList.add('show');
+    try { document.body.classList.add('svguard-on'); } catch (e) {}
+    try { q('#svGuardStay').focus(); } catch (e) {}
+  }
+  function closeGuard(run) {
+    var el = document.getElementById('svGuard');
+    if (el) el.classList.remove('show');
+    try { document.body.classList.remove('svguard-on'); } catch (e) {}
+    var g = guardState; guardState = { kind: '', proceed: null };
+    if (run && g.proceed) { try { g.proceed(); } catch (e) { console.error('[SV] guard proceed', e); } }
+  }
+  function guardOpen() {
+    var el = document.getElementById('svGuard');
+    return !!(el && el.classList.contains('show'));
+  }
+  /* 진행 중인 시험이 있으면 확인 모달을 띄우고 false(보류)를 돌려준다. 없으면 바로 proceed. */
+  function requestLeave(kind, proceed) {
+    var d = state.days[todayKey()];
+    var p = isQuizActive(d) ? quizProgress(d) : null;
+    if (!p) p = weakQuizActive() ? weakProgress() : null;
+    if (!p) { if (proceed) proceed(); return true; }
+    openGuard('exit', p, proceed);
+    return false;
   }
   function memorizeDeck(d) {
     var out = [], seen = {};
@@ -504,6 +717,19 @@
       : '<span class="svtag rv">' + (d.reviewCold ? '첫날 보너스 복습' : '누적 복습') + '</span>';
     var flipTxt = back ? '🙈 뜻 가리기' : '👀 뜻 보기 (카드 뒤집기)';
     var curMode = (d.testMode === 'mixed') ? 'mixed' : 'spell';
+    var pausedProg = quizProgress(d);
+    var canResume = !d.passed && (hasAnswers(d) || !!d.memFrom);
+    var startTxt, startNote;
+    if (d.passed) {
+      startTxt = '🔥 오늘 시험 다시 풀기 (' + TOTAL_Q + '문제)';
+      startNote = '📖 단어장 먼저 보기 중 — 준비됐으면 아래에서 오늘 시험을 다시 풀어 보세요!';
+    } else if (canResume) {
+      startTxt = '▶ 풀던 시험 이어서 풀기' + (pausedProg && pausedProg.kind === 'test' ? (' (' + pausedProg.current + '번 문제부터)') : (pausedProg ? (' (' + pausedProg.label + ')') : ''));
+      startNote = '💾 풀던 시험이 저장돼 있어요 — <b>' + (pausedProg ? (pausedProg.answered + '문제 풀고 ' + pausedProg.current + '번 문제') : '') + '</b>부터 이어서 풀거나, 처음부터 새로 시작할 수 있어요.';
+    } else {
+      startTxt = '🔥 스파르타 단어 시험 시작 (' + TOTAL_Q + '문제)';
+      startNote = '📖 단어장 먼저 보기 중 — 준비됐으면 아래에서 시험 시작!';
+    }
 
     var heroSteps =
       '<div class="svsteps">' +
@@ -528,7 +754,7 @@
         '<div class="svtop-l"><span class="svkicker">DAY ' + d.day + ' · ' + esc(dayTitle(d.day)) + '</span>' +
           '<h1>🔥 오늘의 스파르타 영단어 <span>20단어</span></h1>' +
           '<p>새 단어 <b>15개</b> + 복습 <b>5개</b>' + (d.reviewCold ? ' <em class="svcold">첫날 보너스 — 오늘 단어 중 5개를 한 번 더 확인해요</em>' : '') +
-            ' <em class="svcold">📖 단어장 먼저 보기 중 — 준비됐으면 아래에서 시험 시작!</em></p>' +
+            ' <em class="svcold">' + startNote + '</em></p>' +
           dayNavHtml(d.day) + '</div>' +
         '<div class="svtop-r"><div class="svring"><b>' + (idx + 1) + '</b><span>/ ' + deck.length + '</span></div><small>단어장 보기</small></div>' +
       '</div>' +
@@ -567,7 +793,8 @@
         '</div>' +
       '</div>' +
       '<div class="svstartrow">' +
-        '<button type="button" class="svbtn primary big" data-act="svteststart">🔥 스파르타 단어 시험 시작 (' + TOTAL_Q + '문제)</button>' +
+        '<button type="button" class="svbtn primary big" data-act="svteststart">' + startTxt + '</button>' +
+        (canResume ? '<button type="button" class="svbtn ghost" data-act="svrestart">🔄 처음부터 새로 시작</button>' : '') +
         '<button type="button" class="svbtn ghost" data-act="svmemlist">' + (d.mem && d.mem.list ? '▲ ' + deck.length + '단어 목록 접기' : '📋 ' + deck.length + '단어 한눈에 보기') + '</button>' +
       '</div>' +
       '<div class="svnote">' + (curMode === 'spell'
@@ -829,15 +1056,31 @@
     }
     return false;
   }
+  /* 새로고침·재방문 뒤 풀던 시험이 저장돼 있을 때 보여 주는 '이어서 풀기 / 새로 시작' 배너 */
+  function resumeBannerHtml(d) {
+    if (!resumePrompt) return '';
+    var p = quizProgress(d);
+    if (!p || !p.active || d.stage === 'memorize' || d.stage === 'done') return '';
+    return '<div class="svresume-banner" role="status" aria-live="polite">' +
+        '<div class="svresume-ic" aria-hidden="true">💾</div>' +
+        '<div class="svresume-tx"><b>풀던 시험이 저장돼 있어요!</b>' +
+          '<span>' + esc(p.label) + ' · ' + p.current + ' / ' + p.total + ' 문제 · 맞힘 ' + p.ok + (p.bad ? ' · 틀림 ' + p.bad : '') + ' — 이어서 풀까요?</span></div>' +
+        '<div class="svresume-btns">' +
+          '<button type="button" class="svbtn primary" data-act="svresumeok">▶ 이어서 풀기</button>' +
+          '<button type="button" class="svbtn ghost" data-act="svresumefresh">🔄 새로 시작</button>' +
+        '</div>' +
+      '</div>';
+  }
   function todayView() {
     var d = getDay(todayKey());
     if (normalizeToday(d)) { d = getDay(todayKey()); }
+    var banner = resumeBannerHtml(d);
     if (d.stage === 'memorize') return memorizeHtml(d);
-    if (d.stage === 'test') return quizHtml(d, 'test');
-    if (d.stage === 'drillintro') return drillIntroHtml(d);
-    if (d.stage === 'drill') return drillHtml(d);
-    if (d.stage === 'retestintro') return retestIntroHtml(d);
-    if (d.stage === 'retest') return quizHtml(d, 'retest');
+    if (d.stage === 'test') return banner + quizHtml(d, 'test');
+    if (d.stage === 'drillintro') return banner + drillIntroHtml(d);
+    if (d.stage === 'drill') return banner + drillHtml(d);
+    if (d.stage === 'retestintro') return banner + retestIntroHtml(d);
+    if (d.stage === 'retest') return banner + quizHtml(d, 'retest');
     return doneHtml(d);
   }
 
@@ -897,6 +1140,29 @@
         '<button type="button" class="svnav" data-act="svweaknext"' + (idx >= list.length - 1 ? ' disabled' : '') + '>다음 →</button></div>' +
       '<div class="svstartrow"><button type="button" class="svbtn primary big" data-act="svweakmode" data-m="quiz">⚡ 이 단어들로 미니 테스트</button>' +
         '<button type="button" class="svbtn ghost" data-act="svweakmode" data-m="list">← 목록으로</button></div>';
+  }
+  /* 약점 미니 테스트도 진행 상태를 localStorage에 저장 — 탭 전환·새로고침으로 날아가지 않게 */
+  function saveWeakSession() {
+    try {
+      var q = weakUI.quiz;
+      if (weakUI.mode === 'quiz' && q && Array.isArray(q.qs) && q.qs.length && q.idx < q.qs.length && Object.keys(q.answers || {}).length) {
+        localStorage.setItem(SV_WEAK_SESSION_KEY, JSON.stringify({ v: 1, date: todayKey(), ids: q.ids, qs: q.qs, idx: q.idx, answers: q.answers }));
+      } else {
+        localStorage.removeItem(SV_WEAK_SESSION_KEY);
+      }
+    } catch (e) {}
+  }
+  function loadWeakSession() {
+    try {
+      var raw = localStorage.getItem(SV_WEAK_SESSION_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (!s || s.v !== 1 || s.date !== todayKey() || !Array.isArray(s.qs) || !s.qs.length || !(s.idx < s.qs.length) || !Object.keys(s.answers || {}).length) {
+        localStorage.removeItem(SV_WEAK_SESSION_KEY); return;
+      }
+      weakUI.quiz = { ids: s.ids || s.qs.map(function (q) { return q.wid; }), qs: s.qs, idx: s.idx | 0, answers: s.answers || {} };
+      weakUI.mode = 'quiz';
+    } catch (e) {}
   }
   function weakQuizEnsure(list) {
     if (weakUI.quiz && Array.isArray(weakUI.quiz.qs)) return weakUI.quiz;
@@ -1119,6 +1385,7 @@
   function topScroll() { try { window.scrollTo(0, 0); } catch (e) {} }
 
   function evalToday(d, kind, val) {
+    resumePrompt = false;                                    /* 답을 쓰기 시작하면 '이어서 풀기' 배너는 자연히 닫힌다 */
     var st = kind === 'retest' ? { qs: d.retest.questions, idx: d.retest.qIndex, ans: d.retest.answers } : { qs: d.questions, idx: d.qIndex, ans: d.answers };
     if (st.ans[st.idx]) return;                              /* 이미 답한 문제 */
     var q = st.qs[st.idx], w = BY_ID[q.wid];
@@ -1141,6 +1408,7 @@
       if (d.qIndex >= d.questions.length - 1) finalizeRound(d, 'test');
       else d.qIndex++;
     }
+    qNavAt = Date.now();
     saveState();
     refreshAll(); topScroll();
   }
@@ -1170,6 +1438,7 @@
   function weakEval(val) {
     var q = weakUI.quiz; if (!q) return;
     if (q.answers[q.idx]) return;
+    resumePrompt = false;
     var qi = q.qs[q.idx], w = BY_ID[qi.wid];
     var ok;
     if (qi.type === 'en2ko') ok = normAnswer(val) === normAnswer(w.meaning);
@@ -1178,22 +1447,38 @@
     q.answers[q.idx] = { ok: !!ok, val: String(val == null ? '' : val).slice(0, 60) };
     recordAnswer(qi.wid, ok);
     saveState();
+    saveWeakSession();
     try { if (typeof ding === 'function') ding(!!ok); } catch (e) {}
     refreshAll();
   }
   function weakNext() {
     var q = weakUI.quiz; if (!q) return;
     q.idx++;
+    qNavAt = Date.now();
     saveState();
+    saveWeakSession();
     refreshAll(); topScroll();
   }
 
+  /* 더블탭 방지: 문제를 넘긴 직후 아주 짧은 동안(200ms) 답안·다음 버튼 클릭을 무시한다.
+     빠르게 두 번 눌러도 다음 문제의 보기를 의도치 않게 고르거나 두 번 넘어가지 않는다. */
+  var qNavAt = 0;
+  function justAdvanced(act) {
+    if (act !== 'svopt' && act !== 'svcheck' && act !== 'svnext' && act !== 'svwopt' && act !== 'svwcheck' && act !== 'svwnext') return false;
+    return (Date.now() - qNavAt) < 200;
+  }
   function onClick(e) {
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!t) return;
     var act = t.dataset.act || '';
     if (act.indexOf('sv') !== 0) return;
     var d, today = todayKey();
+
+    /* 확인 모달 (이탈·재시작 방지) */
+    if (act === 'svguardstay') { e.preventDefault(); closeGuard(false); return; }
+    if (act === 'svguardleave') { e.preventDefault(); closeGuard(true); return; }
+    if (guardOpen()) { e.preventDefault(); return; }   /* 모달이 떠 있으면 뒤쪽 버튼은 눌리지 않는다 */
+    if (justAdvanced(act)) { e.preventDefault(); return; }
 
     /* 공통 */
     if (act === 'svsay') { e.preventDefault(); svSpeak(t.dataset.t, t.dataset.slow === '1'); return; }
@@ -1209,17 +1494,49 @@
       return;
     }
     if (act === 'svtab') {
-      SV.tab = t.dataset.tab || 'today';
-      if (SV.tab === 'weak') weakUI.mode = 'list';
-      if (SV.tab === 'today') resetTodayToTest();      /* 오늘 탭 = 시험부터 */
-      refreshAll(); topScroll(); return;
+      var wantTab = t.dataset.tab || 'today';
+      var goTab = function () {
+        if (wantTab === 'today' && SV.tab === 'today') { resetTodayToTest(); refreshAll(); topScroll(); return; }
+        SV.tab = wantTab;
+        if (SV.tab === 'weak') { if (weakUI.mode !== 'quiz' || !weakUI.quiz) weakUI.mode = 'list'; }
+        if (SV.tab === 'today') resetTodayToTest();      /* 오늘 탭 = 시험부터 (풀던 게 있으면 이어서) */
+        refreshAll(); topScroll();
+      };
+      if (SV.tab === 'today' && wantTab !== 'today' && isQuizActive(state.days[today])) {
+        openGuard('exit', quizProgress(state.days[today]), goTab); return;
+      }
+      if (SV.tab === 'weak' && wantTab !== 'weak' && weakQuizActive()) {
+        openGuard('exit', weakProgress(), goTab); return;
+      }
+      goTab(); return;
     }
     if (act === 'svstar') {
       var p = ensureP(t.dataset.w); p.star = !p.star; saveState();
       try { if (typeof toast === 'function') toast(p.star ? '⭐ 헷갈려요에 담았어요 — 복습 때 우선으로 나와요' : '헷갈려요에서 뺐어요'); } catch (err) {}
       refreshAll(); return;
     }
-    if (act === 'svweakgo') { SV.tab = 'weak'; weakUI.mode = 'list'; refreshAll(); topScroll(); return; }
+    if (act === 'svweakgo') { SV.tab = 'weak'; if (weakUI.mode !== 'quiz' || !weakUI.quiz) weakUI.mode = 'list'; refreshAll(); topScroll(); return; }
+
+    /* 이어서 풀기 / 새로 시작 (새로고침 뒤 저장된 세션 배너) */
+    if (act === 'svresumeok') { resumePrompt = false; refreshAll(); topScroll(); return; }
+    if (act === 'svresumefresh') {
+      d = getDay(today);
+      openGuard('restart', quizProgress(d), function () {
+        resetDaySession(d); saveState(); refreshAll(); topScroll();
+        try { if (typeof toast === 'function') toast('🔄 처음부터 새로 시작!'); } catch (err) {}
+      });
+      return;
+    }
+    if (act === 'svrestart') {
+      d = getDay(today);
+      if (isQuizActive(d) || hasAnswers(d) || (d.wrongIds && d.wrongIds.length && d.stage !== 'done')) {
+        openGuard('restart', quizProgress(d), function () {
+          resetDaySession(d); saveState(); refreshAll(); topScroll();
+          try { if (typeof toast === 'function') toast('🔄 처음부터 새로 시작!'); } catch (err) {}
+        });
+      } else { resetDaySession(d); saveState(); refreshAll(); topScroll(); }
+      return;
+    }
 
     /* 오늘의 20단어 — 암기 카드 */
     if (act === 'svflip') { d = getDay(today); d.mem.back = !d.mem.back; saveState(); refreshAll(); return; }
@@ -1232,22 +1549,50 @@
     if (act === 'svmemlist') { d = getDay(today); d.mem.list = !d.mem.list; saveState(); refreshAll(); return; }
     if (act === 'svteststart') {
       d = getDay(today);
-      if (!d.passed) { d.stage = 'test'; d.qIndex = 0; d.answers = {}; }
-      else { d.stage = 'test'; d.qIndex = 0; d.answers = {}; }   /* 다시 풀기(티켓 중복 적립 없음) */
+      if (d.passed) {
+        /* 통과한 뒤 '오늘 시험 다시 풀기' — 티켓은 중복 적립되지 않음 */
+        resetDaySession(d);
+        saveState(); refreshAll(); topScroll();
+        try { if (typeof toast === 'function') toast('🔥 오늘 시험 다시 풀기! 100%를 맞혀야 통과!'); } catch (err) {}
+        return;
+      }
+      if (d.stage === 'memorize' && (hasAnswers(d) || d.memFrom)) {
+        /* ★ 풀던 시험이 있으면 절대 초기화하지 않고 이어서 푼다 */
+        resumeFromPause(d);
+        saveState(); refreshAll(); topScroll();
+        try { if (typeof toast === 'function') toast('▶ 풀던 데서 이어서!' + (d.stage === 'test' ? (' ' + ((d.qIndex || 0) + 1) + '번 문제') : '')); } catch (err) {}
+        return;
+      }
+      d.stage = 'test'; d.qIndex = 0; d.answers = {}; d.retest = null; d.memFrom = null;
       saveState(); refreshAll(); topScroll();
       try { if (typeof toast === 'function') toast('🔥 스파르타 단어 시험 시작! 100%를 맞혀야 통과!'); } catch (err) {}
       return;
     }
-    if (act === 'svmemagain') { d = getDay(today); d.stage = 'memorize'; d.mem.i = 0; d.mem.back = false; saveState(); refreshAll(); topScroll(); return; }
+    if (act === 'svmemagain') {
+      d = getDay(today);
+      if (d.stage === 'memorize') { refreshAll(); return; }
+      if (isQuizActive(d)) { openGuard('exit', quizProgress(d), function () { pauseToMemorize(d); }); return; }
+      pauseToMemorize(d); return;
+    }
 
-    /* Day 전환 — 이전/다음/직접 선택 */
-    if (act === 'svprevday') { d = getDay(today); setDay(d.day - 1); return; }
-    if (act === 'svnextday') { d = getDay(today); setDay(d.day + 1); return; }
-    if (act === 'svsetday') {
-      d = getDay(today); var wantDay = +t.dataset.d;
-      if (wantDay >= 1 && wantDay <= TOTAL_DAYS && wantDay !== d.day) setDay(wantDay);
-      else { try { if (typeof toast === 'function') toast('이미 Day ' + d.day + '이에요'); } catch (err) {} }
-      return;
+    /* Day 전환 — 이전/다음/직접 선택 (진행 중이면 확인 모달) */
+    if (act === 'svprevday' || act === 'svnextday' || act === 'svsetday') {
+      d = getDay(today);
+      var targetDay;
+      if (act === 'svprevday') targetDay = d.day - 1;
+      else if (act === 'svnextday') targetDay = d.day + 1;
+      else {
+        targetDay = +t.dataset.d;
+        if (!(targetDay >= 1 && targetDay <= TOTAL_DAYS) || targetDay === d.day) {
+          try { if (typeof toast === 'function') toast('이미 Day ' + d.day + '이에요'); } catch (err) {}
+          return;
+        }
+      }
+      var goDay = function () { setDay(targetDay); };
+      if (isQuizActive(d) || (d.stage === 'memorize' && hasAnswers(d))) {
+        openGuard('day', quizProgress(d) || { label: '🔥 스파르타 단어 시험', answered: 0, ok: 0, bad: 0, total: TOTAL_Q, current: 1, active: true }, goDay); return;
+      }
+      goDay(); return;
     }
     if (act === 'svmode') { applyTestMode(t.dataset.m || 'spell'); return; }
 
@@ -1292,6 +1637,7 @@
     if (act === 'svweakmode') {
       weakUI.mode = t.dataset.m || 'list'; weakUI.i = 0; weakUI.back = false;
       if (weakUI.mode === 'quiz' && t.dataset.m === 'quiz') weakUI.quiz = null;
+      saveWeakSession();
       refreshAll(); topScroll(); return;
     }
     if (act === 'svweakflip') { weakUI.back = !weakUI.back; refreshAll(); return; }
@@ -1300,7 +1646,7 @@
     if (act === 'svwopt') { weakEval(t.dataset.v); return; }
     if (act === 'svwcheck') { var wi = document.getElementById('svWeakIn'); if (!wi) return; if (!wi.value.trim()) { try { if (typeof toast === 'function') toast('영단어 철자를 먼저 써 보세요!'); } catch (err) {} wi.focus(); return; } weakEval(wi.value); return; }
     if (act === 'svwnext') { weakNext(); return; }
-    if (act === 'svweakquizagain') { weakUI.quiz = null; weakUI.mode = 'quiz'; refreshAll(); topScroll(); return; }
+    if (act === 'svweakquizagain') { weakUI.quiz = null; weakUI.mode = 'quiz'; saveWeakSession(); refreshAll(); topScroll(); return; }
 
     /* 전체 단어장 */
     if (act === 'svday') { lib.day = t.dataset.d || 'all'; lib.limit = 60; refreshAll(); return; }
@@ -1321,6 +1667,12 @@
     }
   }
   function onKeydown(e) {
+    if (e.key === 'Escape' && guardOpen()) { e.preventDefault(); closeGuard(false); return; }   /* Esc = 계속 풀기 */
+    if (guardOpen()) {
+      /* 모달이 떠 있으면 Enter = 기본 버튼(계속 풀기). 단 [잠시 나가기]에 포커스가 있을 때만 그 버튼으로 나간다 */
+      if (e.key === 'Enter' && !(e.target && e.target.id === 'svGuardLeave')) { e.preventDefault(); closeGuard(false); }
+      return;
+    }
     if (e.key !== 'Enter') return;
     var id = e.target && e.target.id;
     if (id === 'svSpell') {
@@ -1395,14 +1747,21 @@
     syncSnapshot: syncSnapshot,
     hydrate: hydrate,
     speak: svSpeak,
+    requestLeave: requestLeave,
     setTestMode: function (mode, silent) { return applyTestMode(mode, { silent: !!silent }); },
     getTestMode: function () { return state.testMode || 'spell'; },
     /* 테스트/디버그용 */
     _state: function () { return state; },
     _weak: function () { return weakUI; },
+    _guard: function () { return guardState.kind; },
+    _resumePrompt: function () { return resumePrompt; },
+    _progress: function () { return quizProgress(state.days[todayKey()]); },
+    _keys: { session: SV_SESSION_KEY, weakSession: SV_WEAK_SESSION_KEY },
     _words: WORDS, _days: DAYS
   };
 
+  restoreSession();
+  loadWeakSession();
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
   document.addEventListener('keydown', onKeydown);

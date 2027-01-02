@@ -6,11 +6,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="all" onerror="this.remove()">
 <link rel="stylesheet" href="opic-exam.css?v=6.1">
 <link rel="stylesheet" href="tutor-teacher.css?v=6.2">
-<link rel="stylesheet" href="sparta-vocab.css?v=1.2">
+<link rel="stylesheet" href="sparta-vocab.css?v=1.3">
 <link rel="stylesheet" href="study-mastery.css?v=2">
 <link rel="stylesheet" href="toefl-junior.css?v=1.1">
 <link rel="stylesheet" href="english-plus.css?v=1">
-<link rel="stylesheet" href="us-reading.css?v=1">
+<link rel="stylesheet" href="us-reading.css?v=2">
 <link rel="stylesheet" href="edu-videos.css?v=1">
 <link rel="stylesheet" href="seoul-pass-gift.css?v=1">
 <link rel="stylesheet" href="ticket-celebration.css?v=1">
@@ -1853,7 +1853,7 @@ body[data-mode="hw"] .bn.on{background:var(--soft);color:var(--indigo)}
 <script src="study-data-extra.js?v=8"></script>
 <script src="bus/companies.js"></script>
 <script src="sparta-vocab-data.js?v=2"></script>
-<script src="sparta-vocab.js?v=1.2"></script>
+<script src="sparta-vocab.js?v=1.3"></script>
 <script src="english-plus-data.js?v=1"></script>
 <script src="english-plus.js?v=1"></script>
 <script src="study-mastery-data.js?v=2"></script>
@@ -3666,7 +3666,13 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]'); if(!t) return;
   const act=t.dataset.act;
   /* 공통 */
-  if(act==='mode'){ if(t.dataset.mode!=='hw') hwReturn=null; if(t.dataset.mode==='vocab'&&window.SV&&SV.tab!=='all'&&SV.tab!=='weak'&&SV.resetTodayToTest){ SV.tab='today'; SV.resetTodayToTest(); } setMode(t.dataset.mode); return; }
+  if(act==='mode'){
+    if(t.dataset.mode!=='hw') hwReturn=null;
+    const goMode=()=>{ if(t.dataset.mode==='vocab'&&window.SV&&SV.tab!=='all'&&SV.tab!=='weak'&&SV.resetTodayToTest){ SV.tab='today'; SV.resetTodayToTest(); } setMode(t.dataset.mode); };
+    /* 🛡️ 단어 시험 진행 중에 모드(탭)를 잘못 누르면 확인 모달 — [계속 풀기] / [잠시 나가기] */
+    if(MODE==='vocab'&&t.dataset.mode!=='vocab'&&window.SV&&SV.requestLeave&&!SV.requestLeave('exit',goMode)) return;
+    goMode(); return;
+  }
   /* 학습 */
   if(act==='subj'){S.subj=t.dataset.subj;S.semTab='all';const _keepM=(lv.tab==='mastery');lv={tab:_keepM?'mastery':'learn',unit:null,step:0,review:null};saveS();document.body.dataset.subj=S.subj;if(_keepM&&window.StudyMastery&&StudyMastery.setSubject)StudyMastery.setSubject(S.subj);renderAll();window.scrollTo({top:0});}
   else if(act==='tab'){lv.tab=t.dataset.tab;lv.review=null;if(lv.tab==='learn')lv.unit=null;if(lv.tab==='mastery'&&window.StudyMastery&&StudyMastery.setSubject)StudyMastery.setSubject(S.subj);renderAll();window.scrollTo({top:0});}
@@ -3685,7 +3691,7 @@ document.addEventListener('click',e=>{
   else if(act==='hwgo'){closeToday();S.subj=t.dataset.subj;document.body.dataset.subj=S.subj;lv.tab='learn';lv.unit=t.dataset.id;lv.step=+t.dataset.step;lv.review=null;saveS();renderAll();window.scrollTo({top:0});}
   else if(act==='hwopen'){ setMode('hw'); }
   else if(act==='hwopenlist'){ closeToday(); setMode('hw'); }
-  else if(act==='hwreturn'){ hwReturn=null; setMode('hw'); }
+  else if(act==='hwreturn'){ const _go=()=>{ hwReturn=null; setMode('hw'); }; if(MODE==='vocab'&&window.SV&&SV.requestLeave&&!SV.requestLeave('exit',_go)) return; _go(); }
   else if(act==='hwpick'){ closeToday(); openUnitFrom(t.dataset.subj,t.dataset.id,+t.dataset.step||0,'hw'); }
   else if(act==='hwconcept'){ closeToday(); openUnitFrom(t.dataset.subj,t.dataset.id,0,'hw'); }
   else if(act==='hwvocab'){ closeToday(); hwOpenVocab('today'); }
@@ -3933,7 +3939,12 @@ $('#setSave').addEventListener('click',()=>{
   saveT(); $('#setModal').classList.remove('show');
   toast(TS.ai&&!TS.key?'키가 없어 내장 튜터로 대화해요':(TS.ai?'OpenAI 대화를 켰어요':'내장 튜터로 대화해요'));
 });
-document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');}));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{
+  if(e.target!==m) return;
+  /* 🛡️ 숙제·로드맵 팝업은 바깥(backdrop) 오클릭으로 닫히지 않는다 — ✕ 닫기 버튼으로만 닫는다 */
+  if(m.id==='hwModal'||m.id==='rmModal'){ try{toast('바깥을 눌러도 닫히지 않아요 — ✕ 닫기 버튼을 눌러 주세요');}catch(_){} return; }
+  m.classList.remove('show');
+}));
 $('#exportBtn').addEventListener('click',()=>{
   $('#exportCode').value=buildExport();
   $('#exportModal').classList.add('show');
@@ -4994,5 +5005,5 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="day-end.js?v=1"></script>
 <script src="weekly-todo.js?v=1"></script>
 <script src="us-reading-data.js?v=1"></script>
-<script src="us-reading.js?v=1"></script>
+<script src="us-reading.js?v=2"></script>
 </body></html>
