@@ -208,3 +208,15 @@
   .usr-unav .usr-btn{flex:1 1 100%}
   .usr-done .usr-btn{flex:1 1 100%}
 }
+
+/* 🛡️ 오클릭 방지: 미국교과서 리딩 퀴즈 "다시 풀기" 인라인 확인 */
+.usr-retryask{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px;padding:12px 14px;border-radius:16px;
+  background:#fff7ed;border:2px solid #fbd3a8}
+.usr-retryask-ic{flex:0 0 36px;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:#fff;border:1.5px solid #fbd3a8}
+.usr-retryask-tx{flex:1 1 200px;min-width:0;font-size:13.5px;font-weight:700;color:#7c2d12;line-height:1.5}
+.usr-retryask-tx b{display:block;font-size:15px;font-weight:900}
+.usr-retryask-btns{display:flex;gap:8px;flex-wrap:wrap}
+.usr-retryask-btns .usr-btn{min-height:44px}
+.usr-btn.greedy{background:#fff;border-color:#f0b27a;color:#9a3412}
+.usr-btn.greedy:hover{border-color:#d9480f}
+@media (max-width:479px){ .usr-retryask-btns{width:100%} .usr-retryask-btns .usr-btn{flex:1 1 120px} }

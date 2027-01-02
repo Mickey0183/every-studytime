@@ -155,6 +155,7 @@
     chapter: 0,
     unit: null,
     showKo: false,
+    confirmRetry: false,
     rate: (state.prefs.rate === 0.85) ? 0.85 : 1
   };
 
@@ -384,6 +385,16 @@
         '<div class="usr-done-tx"><b>완료!</b> <span>' + score + ' / ' + u.questions.length + '문항 정답' + (perfect ? ' · 만점이에요! 🏆' : ' — 해설을 읽고 다시 풀어 보세요.') + '</span></div>' +
         '<button type="button" class="usr-btn ghost" data-usr="retry">🔄 다시 풀기</button>' +
         '</div>';
+      /* 🛡️ 오클릭 방지: "다시 풀기"는 바로 지우지 않고 [계속 보기] / [다시 풀기]를 먼저 묻는다 */
+      if (UI.confirmRetry) {
+        doneBanner += '<div class="usr-retryask" role="alertdialog" aria-label="다시 풀기 확인">' +
+          '<span class="usr-retryask-ic" aria-hidden="true">🛡️</span>' +
+          '<span class="usr-retryask-tx"><b>퀴즈를 처음부터 다시 풀까요?</b> 지금까지 맞힌 답이 사라져요.</span>' +
+          '<span class="usr-retryask-btns">' +
+            '<button type="button" class="usr-btn primary" data-usr="retryno">계속 보기</button>' +
+            '<button type="button" class="usr-btn greedy" data-usr="retryyes">🔄 다시 풀기</button>' +
+          '</span></div>';
+      }
     }
     return '<section class="usr-step" id="usrStep3" aria-label="STEP 3 독해 퀴즈">' +
       '<div class="usr-sh"><span class="usr-sn">STEP 3</span><h2>✏️ 독해 퀴즈</h2><span class="usr-hint">' + answered + ' / ' + u.questions.length + ' 문항 풀었어요</span></div>' +
@@ -506,7 +517,7 @@
     if (act === 'book') {
       var bid = t.getAttribute('data-id');
       if (!BOOK_BY[bid] || UI.book === bid) return;
-      UI.book = bid; UI.chapter = 0; UI.unit = null; UI.showKo = false;
+      UI.book = bid; UI.chapter = 0; UI.unit = null; UI.showKo = false; UI.confirmRetry = false;
       stopSpeak(); savePrefs(); refresh(); scrollTop(); return;
     }
     if (act === 'chapter') {
@@ -516,11 +527,11 @@
     if (act === 'unit') {
       var uid = t.getAttribute('data-id');
       if (!UNIT_BY[uid]) return;
-      UI.unit = uid; UI.showKo = false;
+      UI.unit = uid; UI.showKo = false; UI.confirmRetry = false;
       stopSpeak(); refresh(); scrollTop(); return;
     }
     if (act === 'back') {
-      UI.unit = null; stopSpeak(); refresh(); scrollTop(); return;
+      UI.unit = null; UI.confirmRetry = false; stopSpeak(); refresh(); scrollTop(); return;
     }
     if (act === 'ko') {
       UI.showKo = !UI.showKo; refresh(); return;
@@ -540,7 +551,9 @@
       pickAnswer(Number(t.getAttribute('data-q')), Number(t.getAttribute('data-c')));
       return;
     }
-    if (act === 'retry') { e.preventDefault(); retryUnit(); return; }
+    if (act === 'retry') { e.preventDefault(); UI.confirmRetry = true; refresh(); return; }
+    if (act === 'retryno') { e.preventDefault(); UI.confirmRetry = false; refresh(); return; }
+    if (act === 'retryyes') { e.preventDefault(); UI.confirmRetry = false; retryUnit(); return; }
   }
 
   /* ───────────── 홈 진입 카드 · 공개 API ───────────── */
