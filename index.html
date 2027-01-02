@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="us-reading.css?v=2">
 <link rel="stylesheet" href="edu-videos.css?v=1">
 <link rel="stylesheet" href="seoul-pass-gift.css?v=1">
+<link rel="stylesheet" href="jiyong-2027-cheer.css?v=1">
 <link rel="stylesheet" href="ticket-celebration.css?v=1">
 <link rel="stylesheet" href="day-end.css?v=1">
 <link rel="stylesheet" href="weekly-todo.css?v=1">
@@ -2181,7 +2182,7 @@ function homeView(){
     return `<button class="semtab ${k===sem?'on':''}" data-act="sem" data-sem="${k}" aria-pressed="${k===sem}"><span class="dot"></span>${k==='all'?'전체 학기':(SEMNAME[k]||k)}<span class="n">${dd}/${tt}</span></button>`;
   }).join('')}</div>`:'';
   const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
-  return `<section class="hero2" data-sj="${S.subj}"><i class="glow a"></i><i class="glow b"></i><i class="grid"></i>
+  return `${(window.JYC2027&&JYC2027.homeBanner)?JYC2027.homeBanner():''}<section class="hero2" data-sj="${S.subj}"><i class="glow a"></i><i class="glow b"></i><i class="grid"></i>
     <div class="inner">
       <div class="hcol">
         <div class="eyebrow">TODAY'S MISSION · ${new Date().getMonth()+1}월 ${new Date().getDate()}일</div>
@@ -5001,6 +5002,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 <script src="edu-videos-data.js?v=1"></script>
 <script src="edu-videos.js?v=1"></script>
 <script src="seoul-pass-gift.js?v=1"></script>
+<script src="jiyong-2027-cheer.js?v=1"></script>
 <script src="ticket-celebration.js?v=1"></script>
 <script src="day-end.js?v=1"></script>
 <script src="weekly-todo.js?v=1"></script>
